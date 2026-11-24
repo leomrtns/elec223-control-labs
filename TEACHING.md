@@ -1,0 +1,34 @@
+# Teaching with the graphical activities
+The activities use the notation and worked examples in the supplied ELEC223 Marp decks. Ask students to commit to a sketch or prediction before moving a control. Reveal the interpretation after they have explained the observed change. During a demonstration, change one quantity while keeping the comparison curve visible.
+## Lectures 5–7: from poles to response shape
+Start with ζ=0.4 and ωₙ=2 rad s⁻¹. Compare ζ=0.8 at the same natural frequency: the pole radius stays fixed while decay and oscillation change. Ask students to locate the peak and explain why the imaginary part determines its timing.
+
+Switch to the same damping ratio and increase the comparison natural frequency. Students should identify a change in time scale with unchanged percentage overshoot. Under the same-real-part constraint, both pairs remain in the underdamped range, so their real parts coincide while oscillation frequency changes. For ζ=0 the envelope is constant.
+
+Set ζ=0, 1 and 2 to connect undamped, critically damped and overdamped responses to their pole patterns. The 4/(ζωₙ) settling-time expression is presented as an approximation for the underdamped case. Extend the plotted time window before claiming that a response has settled. In the first-order experiment, cross a=0 to compare exponential decay, integration and exponential growth; the numerator remains 1, so stable DC gain changes with a.
+## Lecture 8: construct before tracing
+The examples “One pole and one zero”, “Conjugate poles and zeros”, “Two poles and one zero”, “Three poles: asymptotes” and “Three poles: stability crossing” reproduce the explicit transfer functions in lecture 8. “Two poles: breakaway” supplies the algebraically checkable locus used in the final figure.
+
+For 1/[s(s+2)], ask for real-axis segments before increasing K from zero. At K=1 the poles meet at −1. For larger gain their real parts stay at −1. Compare the resulting step responses and distinguish faster oscillation from faster exponential decay.
+
+For 1/[s(s+1)(s+2)], ask students to derive the Routh condition before setting K=6. The crossing pair is ±j√2; K>6 produces growing oscillations. The boundary label refers to characteristic roots. A simple imaginary pair has bounded free oscillations but is not asymptotically stable or BIBO stable.
+
+The candidate-pole tool separates the angle test from the gain calculation. Try −1+j for 1/[s(s+2)]: its angle satisfies the condition and K=2. Move the candidate off the vertical branch and explain why changing positive gain cannot repair the angle mismatch. The numerical acceptance tolerance is 0.1°.
+## Lecture 14: build the Bode curve
+Begin with K=10 and a=1, leaving the zero and integrator off. This gives 10/(s+1), matching the final worked figure in lecture 14. At the corner, the exact magnitude is about 3 dB below the intersecting asymptotes. Use hover to compare the gain contribution, pole contribution and total.
+
+Add a zero and predict the change in high-frequency slope. Reflect it into the right half-plane: the magnitude stays fixed while phase changes sign. Add the integrator to identify its −20 dB/decade and −90° contributions. The time-domain probe displays the sinusoidal particular solution; an integrator can retain an offset under zero initial conditions, so this curve is not presented as the complete transient response.
+## Lectures 9 and 14–16: compensate and verify
+Start with P(s)=1/(s+1), PI zero 0.2 rad s⁻¹ and intended crossover 2 rad s⁻¹. Automatic gain gives Kp≈2.225, Ki≈0.445 and phase margin ≈110.85°, reproducing lecture 15. Move the zero towards crossover and observe the phase loss while gain is recalculated to retain unity magnitude at the intended frequency. Inspect the actual step response before inferring transient performance from crossover alone.
+
+For lead, use 30° at 4 rad s⁻¹. The activity gives zero −2.309, pole −6.928 and magnitude √3 at maximum phase, matching lecture 16. Ask why adding this network also requires a gain change. For lag, zero 0.2 and DC boost 10 give pole −0.02; compare the low-frequency improvement with the negative phase near crossover.
+
+Switch to the three-pole plant and proportional control. Disable automatic gain and set K=6, then K=10. Relate the margin display to the root-locus crossing from lecture 8. Every finite positive-frequency crossover is listed. Check the characteristic roots independently when interpreting margins. Steady-state error is reported only for an asymptotically stable loop.
+
+The uncompensated comparison retains the same scalar gain as the compensated loop. Lead is normalised to unity DC gain before K. Lag is normalised to unity high-frequency gain before K; its DC boost is z/p. These conventions match the worked lecture examples and must be considered when comparing controller magnitudes.
+## Lectures 10–13: sampling and numerical stability
+Map the stable pole s=−1 with T=0.5, 2 and 3 s. Exact sampling remains inside the unit circle. Forward Euler reaches z=−1 at T=2 and gives z=−2 at T=3, producing alternating numerical growth. The plotted sequences are free responses from x₀=1, allowing the magnitude and sign of each discrete pole to be interpreted directly.
+
+In the aliasing experiment, retain the lecture settings f=70 Hz and fs=100 Hz. The 30 Hz cosine passes through every sample. Turn on the hold trace to show the values maintained between sample instants. A hold does not reconstruct the original continuous waveform.
+
+At crossover 20 rad s⁻¹ and fs=100 Hz, hold phase loss is about 5.73°. Increasing the sample rate towards 115 Hz brings this below 5°, consistent with T≤0.00873 s in lecture 13. Discuss why the sampling theorem's minimum rate is insufficient to guarantee acceptable phase loss in a control loop.
