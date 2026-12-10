@@ -1,19 +1,10 @@
 # ELEC223 Interactive Control Labs
 Streamlit activities for graphical interpretation in the ELEC223 lectures. The examples follow the slide decks in `../elec223-control-systems-marp/`. Each activity begins with a prediction, offers controls for a specific relationship, and includes an interpretation that can be revealed after discussion. Plots support zooming, hovering and PNG export.
 ## Run the course application
-With the supplied local environment:
-
-```bash
-cd /home/leo/Academic/Codex/EEE/elec223-control-labs
-.venv/bin/streamlit run lecture_app.py
-```
-
-For a fresh installation:
-
 ```bash
 python -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/streamlit run lecture_app.py
+.venv/bin/streamlit run lecture_app.py # can be run afterwards without reinstalling
 ```
 
 Alternatively, create and activate the Conda environment in `environment.yml`. The application uses the same dependencies as the original apps.
