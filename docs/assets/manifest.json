@@ -642,7 +642,7 @@
         "kp": 0.0,
         "ki": 10.0,
         "kd": 0.0,
-        "horizon": 12.0,
+        "horizon": 8.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
@@ -655,7 +655,7 @@
         "kp": 0.0,
         "ki": 100.0,
         "kd": 0.0,
-        "horizon": 12.0,
+        "horizon": 8.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
@@ -668,34 +668,34 @@
         "kp": 0.0,
         "ki": 100.0,
         "kd": 0.0,
-        "horizon": 12.0,
+        "horizon": 8.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
       },
-      "static_caption": "Lecture 1 · I: Kp = 0, Ki = 100, Kd = 0 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 12 s",
+      "static_caption": "Lecture 1 · I: Kp = 0, Ki = 100, Kd = 0 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 8 s",
       "axis_limits": {
         "gif": {
           "0.x": [
             0.0,
-            12.0
+            8.0
           ]
         },
         "still": {
           "0.x": [
             0.0,
-            12.0
+            8.0
           ]
         }
       },
-      "axis_rationale": "I: Ki=10→100 has worst observed 2% settling≈7.86 s; 12 s retains the oscillatory tail.",
+      "axis_rationale": "I: Ki=10→100 is shown over a 0..8 s response window. Timing measures describe only that displayed interval.",
       "filenames": {
         "png": "pid-i.png",
         "gif": "pid-i.gif"
       },
       "bytes": {
-        "png": 73539,
-        "gif": 1190259
+        "png": 75047,
+        "gif": 1234354
       }
     },
     "pid-d": {
@@ -708,7 +708,7 @@
         "kp": 0.0,
         "ki": 0.0,
         "kd": 5.0,
-        "horizon": 20.0,
+        "horizon": 10.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
@@ -721,7 +721,7 @@
         "kp": 0.0,
         "ki": 0.0,
         "kd": 50.0,
-        "horizon": 20.0,
+        "horizon": 10.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
@@ -734,17 +734,17 @@
         "kp": 0.0,
         "ki": 0.0,
         "kd": 50.0,
-        "horizon": 20.0,
+        "horizon": 10.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
       },
-      "static_caption": "Lecture 1 · D: Kp = 0, Ki = 0, Kd = 50 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 20 s",
+      "static_caption": "Lecture 1 · D: Kp = 0, Ki = 0, Kd = 50 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 10 s",
       "axis_limits": {
         "gif": {
           "0.x": [
             0.0,
-            20.0
+            10.0
           ],
           "0.x2": [
             0.0,
@@ -758,7 +758,7 @@
         "still": {
           "0.x": [
             0.0,
-            20.0
+            10.0
           ],
           "0.x2": [
             0.0,
@@ -770,14 +770,14 @@
           ]
         }
       },
-      "axis_rationale": "D: Kd=5→50 creates a fast pulse and a slower return toward zero. The 20 s window shows the long tail; a labelled initial 1 s inset shows the same trace's rapid rise. Final error stays 1 m; normalized rise, settling and overshoot are undefined for a zero final displacement.",
+      "axis_rationale": "D: Kd=5→50 is shown over a 0..10 s response window. A labelled initial 1 s inset shows the same trace's rapid rise. Final error stays 1 m; normalized rise, settling and overshoot are undefined for a zero final displacement.",
       "filenames": {
         "png": "pid-d.png",
         "gif": "pid-d.gif"
       },
       "bytes": {
-        "png": 77101,
-        "gif": 1344444
+        "png": 76754,
+        "gif": 1293803
       }
     },
     "pid-pi": {
@@ -790,7 +790,7 @@
         "kp": 30.0,
         "ki": 10.0,
         "kd": 0.0,
-        "horizon": 20.0,
+        "horizon": 12.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
@@ -803,7 +803,7 @@
         "kp": 30.0,
         "ki": 70.0,
         "kd": 0.0,
-        "horizon": 20.0,
+        "horizon": 12.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
@@ -816,34 +816,34 @@
         "kp": 30.0,
         "ki": 70.0,
         "kd": 0.0,
-        "horizon": 20.0,
+        "horizon": 12.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
       },
-      "static_caption": "Lecture 1 · PI: Kp = 30, Ki = 70, Kd = 0 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 20 s",
+      "static_caption": "Lecture 1 · PI: Kp = 30, Ki = 70, Kd = 0 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 12 s",
       "axis_limits": {
         "gif": {
           "0.x": [
             0.0,
-            20.0
+            12.0
           ]
         },
         "still": {
           "0.x": [
             0.0,
-            20.0
+            12.0
           ]
         }
       },
-      "axis_rationale": "PI: fixed Kp=30, Ki=10→70 requires 20 s to retain the slow initial 14.25 s settling tail; final value 1 m.",
+      "axis_rationale": "PI: fixed Kp=30, Ki=10→70 is shown over a 0..12 s response window. A longer calculation can establish the remaining settling requirement.",
       "filenames": {
         "png": "pid-pi.png",
         "gif": "pid-pi.gif"
       },
       "bytes": {
-        "png": 65545,
-        "gif": 1239902
+        "png": 64922,
+        "gif": 1190529
       }
     },
     "pid-id": {
@@ -856,7 +856,7 @@
         "kp": 0.0,
         "ki": 70.0,
         "kd": 0.0,
-        "horizon": 20.0,
+        "horizon": 12.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
@@ -869,7 +869,7 @@
         "kp": 0.0,
         "ki": 70.0,
         "kd": 30.0,
-        "horizon": 20.0,
+        "horizon": 12.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
@@ -882,34 +882,34 @@
         "kp": 0.0,
         "ki": 70.0,
         "kd": 30.0,
-        "horizon": 20.0,
+        "horizon": 12.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
       },
-      "static_caption": "Lecture 1 · ID: Kp = 0, Ki = 70, Kd = 30 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 20 s",
+      "static_caption": "Lecture 1 · ID: Kp = 0, Ki = 70, Kd = 30 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 12 s",
       "axis_limits": {
         "gif": {
           "0.x": [
             0.0,
-            20.0
+            12.0
           ]
         },
         "still": {
           "0.x": [
             0.0,
-            20.0
+            12.0
           ]
         }
       },
-      "axis_rationale": "ID: fixed Ki=70, Kd=0→30 reduces overshoot but increases settling from≈5.08 to 12.85 s; 20 s retains both tails.",
+      "axis_rationale": "ID: fixed Ki=70, Kd=0→30 is shown over a 0..12 s response window. Timing measures remain unconfirmed when appropriate; final error is theoretical.",
       "filenames": {
         "png": "pid-id.png",
         "gif": "pid-id.gif"
       },
       "bytes": {
-        "png": 71782,
-        "gif": 1224872
+        "png": 67624,
+        "gif": 1179066
       }
     },
     "pid-pid": {
@@ -922,7 +922,7 @@
         "kp": 350.0,
         "ki": 300.0,
         "kd": 0.0,
-        "horizon": 2.0,
+        "horizon": 1.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
@@ -935,7 +935,7 @@
         "kp": 350.0,
         "ki": 300.0,
         "kd": 50.0,
-        "horizon": 2.0,
+        "horizon": 1.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
@@ -948,34 +948,34 @@
         "kp": 350.0,
         "ki": 300.0,
         "kd": 50.0,
-        "horizon": 2.0,
+        "horizon": 1.0,
         "comparison": false,
         "overlays": [],
         "measure_guides": true
       },
-      "static_caption": "Lecture 1 · PID: Kp = 350, Ki = 300, Kd = 50 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 2 s",
+      "static_caption": "Lecture 1 · PID: Kp = 350, Ki = 300, Kd = 50 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 1 s",
       "axis_limits": {
         "gif": {
           "0.x": [
             0.0,
-            2.0
+            1.0
           ]
         },
         "still": {
           "0.x": [
             0.0,
-            2.0
+            1.0
           ]
         }
       },
-      "axis_rationale": "PID: fixed Kp=350, Ki=300, Kd=0→50 needs 2 s because initial settling≈1.071 s exceeds 1 s; final settling≈.831 s.",
+      "axis_rationale": "PID: fixed Kp=350, Ki=300, Kd=0→50 is shown over a 0..1 s response window. The close-up resolves the early transient; timing labels describe the displayed interval and the theoretical DC error remains visible.",
       "filenames": {
         "png": "pid-pid.png",
         "gif": "pid-pid.gif"
       },
       "bytes": {
-        "png": 68481,
-        "gif": 1295383
+        "png": 67535,
+        "gif": 1222595
       }
     }
   }

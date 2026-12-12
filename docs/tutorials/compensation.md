@@ -1,16 +1,18 @@
 # Margins and compensation
 
+[Tutorial home and interactive workflow](../README.md)
+
 ## Summary and place in the course
 
 Lectures 9 and 14–16 connect compensator pole/zero placement with frequency
-response and closed-loop behaviour. This activity lets you set PI, lead,
-lag, or proportional control, choose an intended crossover, and verify the
-result using margins, characteristic roots, and the step response.
+response and closed-loop behaviour. These examples examine PI, lead, lag,
+and proportional control. A chosen crossover and controller shape are
+assessed through margins, characteristic roots, and the step response.
 
 The important design habit is to check the whole loop after changing a
-controller. A compensator changes magnitude as well as phase, so the
-crossover generally moves unless the gain is adjusted. A favourable single
-margin is not a substitute for checking closed-loop stability.
+controller. A compensator changes magnitude as well as phase, so preserving
+a selected crossover generally requires a gain adjustment. Stability
+assessment also requires the complete set of closed-loop characteristic roots.
 
 ## Equations and parameter meanings
 
@@ -21,16 +23,17 @@ L(s)=C(s)P(s),\qquad T(s)=\frac{L(s)}{1+L(s)},\qquad
 S(s)=\frac{1}{1+L(s)}.
 $$
 
-If $F(s)$ denotes the controller shape before scalar gain $K$, automatic
-gain implements the selected crossover $\omega_c$ by
+If $F(s)$ denotes the controller shape before scalar gain $K$, the gain
+required at the selected crossover $\omega_c$ is
 
 $$
 K=\frac{1}{|F(j\omega_c)P(j\omega_c)|}.
 $$
 
-This enforces unity magnitude at the selected frequency. It does not prove
-there are no additional crossovers. The app lists all finite crossovers and
-checks the roots of the complete characteristic polynomial.
+This enforces unity magnitude at the selected frequency. Additional
+crossovers can be found by inspecting the complete frequency response.
+Their margins and the complete characteristic polynomial together support
+the stability assessment.
 
 PI uses $C(s)=K_p(1+\omega_i/s)$, with $K_i=K_p\omega_i$.
 For the Lecture 15 worked design,
@@ -62,16 +65,16 @@ $p\approx6.9282$, and $|F(j\omega_m)|=\sqrt3$.
 The lag shape is $F_{\rm lag}(s)=(s+z)/(s+p)$ with $0<p<z$.
 It has unity high-frequency gain and DC boost $z/p$. For $z=0.2$,
 $p=0.02$, the boost is 10 and phase at 2 rad s$^{-1}$ is about
-$-5.14^\circ$. Positive corner controls describe negative real pole/zero
-locations. Frequencies are in rad s$^{-1}$; displayed lead angles are degrees.
+$-5.14^\circ$. Positive corner parameters describe negative real pole/zero
+locations. Frequencies are in rad s$^{-1}$; lead angles are in degrees.
 
 ## Engineering method and interpretation
 
 Begin with the steady-state requirement and intended crossover, then select
 a controller shape and include its exact magnitude when setting scalar gain.
 Check every crossover, the characteristic roots, and the time response
-before accepting a design. This prevents a locally attractive phase change
-from concealing a moved crossover or an unstable closed loop.
+before accepting a design. These checks relate the local frequency-domain
+design to the complete loop's stability and transient performance.
 
 | Quantity | Static PI design | Animated lead design |
 |---|---|---|
@@ -79,48 +82,50 @@ from concealing a moved crossover or an unstable closed loop.
 | Controller shape | $1+0.2/s$ | $(1+s/z)/(1+s/p)$ |
 | Design target $\omega_c$ | 2 rad s$^{-1}$ | Fixed at 2 rad s$^{-1}$ |
 | Shape parameter | PI zero 0.2 rad s$^{-1}$ | Maximum lead $5^\circ$ to $60^\circ$ |
-| Lead centre $\omega_m$ | Not applicable | Fixed at 4 rad s$^{-1}$ |
+| Lead centre $\omega_m$ | — | Fixed at 4 rad s$^{-1}$ |
 | Scalar gain | $K_p\approx2.22497$ | Recomputed for each lead shape |
-| Animation playback | Not applicable | 8 s, looping |
+| Physical response window | 30 s | Fixed at 3 s |
+| Animation playback | — | 8 s, looping |
 
 For the PI design, $K_i\approx0.444994$ eliminates unit-step error in the
 stable closed loop. The phase margin is approximately $110.85^\circ$.
 Moving the PI zero closer to crossover increases its phase penalty, so
 greater integral action should be weighed against transient performance.
-Zero step error alone does not establish a satisfactory settling time.
+Step error and settling time are separate design requirements.
 
 ![PI crossover design with plant 1/(s+1), zero 0.2 and intended crossover 2 rad/s](../assets/compensation.png)
 
 The static figure shows the Lecture 15 PI design. Its proportional-only
 comparison retains the same scalar gain and therefore isolates the effect
-of the controller shape. It is not an independently optimised alternative.
-The characteristic polynomial confirms stability before a final-value
-argument is used to interpret the step response.
+of the controller shape. The characteristic polynomial confirms stability
+before a final-value argument is used to interpret the step response.
 
 ![Lead maximum phase sweeps from 5 to 60 degrees with automatic crossover gain](../assets/compensation.gif)
 
 The eight-second loop illustrates the Lecture 16 lead relationship while
 holding the design crossover fixed. Increasing maximum lead separates the
 pole and zero; its magnitude boost also changes, so scalar gain must be
-recomputed in every frame. Maximum phase occurs at 4 rad s$^{-1}$, not at
-the 2 rad s$^{-1}$ crossover. The achieved phase margin therefore depends
-on the phase contribution at crossover, not simply on adding the displayed
-maximum-lead angle to an earlier margin.
+recomputed in every frame. Maximum phase occurs at 4 rad s$^{-1}$.
+The achieved phase margin depends on the compensator's contribution at
+the chosen crossover of 2 rad s$^{-1}$, evaluated for the current gain.
 
 This experiment exposes a practical tradeoff. More lead can improve phase
-near crossover, but its normalised shape also increases high-frequency
+near crossover and its normalised shape also increases high-frequency
 gain and potential sensitivity to measurement noise. A useful inspection
 band is 0.01–100 rad s$^{-1}$: it includes the PI corner, target crossover,
-and the lead pole/zero locations without compressing the phase transition
-into a small part of an unnecessarily wide axis.
+and all moving lead pole/zero locations. The fixed 3 s response window
+contains the observed 2% settling of both the compensated and same-gain
+baseline responses throughout this sweep; the longest is approximately
+1.894 s. The separate PI figure uses 30 s to show its slower tail.
 
 The worked lag alternative, $(s+0.2)/(s+0.02)$, gives tenfold DC boost at
 the cost of approximately $5.14^\circ$ lag at 2 rad s$^{-1}$. Place both
 corners below crossover, then verify the resulting margin and settling.
 As a separate stability check, proportional control of
 $1/[s(s+1)(s+2)]$ reaches the boundary at $K=6$ and is unstable at $K=10$.
-Neither case permits a stable finite final-value claim. The GIF's 8 s
-playback is separate from the physical time displayed in each step response.
+The sustained oscillation at the boundary and growth above it preclude a
+stable finite final value. The GIF's 8 s playback is separate from the
+physical time displayed in each step response.
 
 ## Reproduce the calculation in Python
 
@@ -196,8 +201,8 @@ plt.show()
 
 ## Equivalent calculation in MATLAB
 
-This code requires MATLAB Control System Toolbox. It has not been executed
-in the Python development environment.
+This code requires MATLAB Control System Toolbox. MATLAB execution remains
+unverified in the Python development environment.
 
 ```matlab
 clear; close all;

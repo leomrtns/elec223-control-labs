@@ -5,8 +5,8 @@
 Lectures 7–9 connect the Routh–Hurwitz test, pole locations and feedback design.
 Root-locus analysis makes that connection visible: increasing gain moves the
 characteristic roots and changes the response to a reference step. The simple
-three-pole example below applies the same method as the crossing example in the
-supplied Lecture 8 notes; the plants and numerical crossing gains are different.
+three-pole example below uses $1/[s(s+1)(s+2)]$. The supplied Lecture 8 notes
+also apply the crossing method to $1/(s^3+5s^2+8s+6)$, discussed below.
 
 ## Equations
 
@@ -20,7 +20,7 @@ $$
 
 Here $K\geq0$ is a scalar loop gain, the input is a unit reference step, and all
 initial conditions are zero. The root locus solves the **complete characteristic
-equation**, rather than cancelling factors in an input–output transfer function:
+equation**, retaining all of its roots:
 
 $$
 D(s)+KN(s)=s^3+3s^2+2s+K=0.
@@ -39,11 +39,11 @@ K=6:\qquad (s+3)(s^2+2)=0,
 \qquad s=-3,\;\pm j\sqrt2.
 $$
 
-The imaginary pair has no exponential decay. This boundary is neither
-asymptotically stable nor BIBO stable. For $K>6$, two roots lie in the right half
-plane and the response grows. At $K=0$, the characteristic roots are $0,-1,-2$,
-the locus start points; the zero-initial-condition **reference response is zero**
-because $T(s)=0$. These are distinct observations.
+The imaginary pair supports sustained oscillation. Its poles on the imaginary
+axis violate the requirements for asymptotic and BIBO stability. For $K>6$,
+two roots lie in the right half plane and the response grows. At $K=0$, the
+characteristic roots $0,-1,-2$ locate the locus start points, and the
+zero-initial-condition **reference response is zero** because $T(s)=0$.
 
 There are three branches and no finite open-loop zeros. The real-axis segments
 are $(-\infty,-2)$ and $(-1,0)$. The asymptote centroid and angles are
@@ -55,11 +55,11 @@ $$
 
 ## Engineering interpretation
 
-Suppose gain is available to tune the transient response of this fixed plant.
-The objective is reference tracking with decaying free modes; the failure to
-avoid is a fast-looking initial movement followed by sustained or growing
-oscillation. In this type-one loop, every stable positive gain already gives
-zero unit-step steady-state error, so that error alone cannot select a good gain.
+Gain adjustment tunes the transient response of this fixed plant. The design
+objective combines reference tracking with decaying free modes and acceptable
+oscillation. In this type-one loop, every stable positive gain gives zero
+unit-step steady-state error. Gain selection therefore depends on the
+required transient performance as well as stability.
 
 | Quantity | Values in the example | Purpose |
 |---|---|---|
@@ -67,44 +67,44 @@ zero unit-step steady-state error, so that error alone cannot select a good gain
 | Initial conditions | Zero | Isolate the reference-step response |
 | Reference | Unit step | Compare the same tracking task |
 | Response interval | 0–4 s | Show early transient; extend to 12 s to check longer behaviour |
-| Animation playback | 8 s, repeating | Compare parameter settings rather than advance physical time |
+| Animation playback | 8 s, repeating | Compare separate constant-gain models |
 
 ![Root locus and reference response at the K=6 stability boundary](../assets/root-locus.png)
 
-The figure at $K=6$ links the imaginary-axis roots to a response that does not
-settle. The crosses are the open-loop poles; the selected markers are roots of
+The figure at $K=6$ links the imaginary-axis roots to sustained oscillation.
+The crosses are the open-loop poles; the selected markers are roots of
 $D+KN$. Green real-axis guides and dotted asymptotes explain the shape of the
-blue locus. They describe geometry, not extra poles or time-domain trajectories.
+blue locus. These guides describe the geometric constraints on the branches.
 
 Compare $K=3$ with $K=8$: the conjugate pair moves from the left half plane into
 the right half plane. This predicts decay versus growth before a response is
-simulated. Keep the same pole-plane scale across the comparison so that motion
-near the imaginary axis is visible; distant asymptote tips should not determine
-the useful zoom. At $K=0$, check both the locus start points and the zero reference
-response rather than interpreting zero output as proof of internal stability.
+simulated. A common pole-plane scale keeps motion near the imaginary axis
+visible throughout the comparison. At $K=0$, the complete characteristic roots
+identify a mode at the origin while the reference response remains zero.
+Assessing internal stability requires the characteristic-root calculation.
 
 ![Gain sweep from K=0 to K=8 through the root-locus stability crossing](../assets/root-locus.gif)
 
 The repeating **8 s parameter loop** sweeps $K$ from 0 to 8. Each frame is a
-separate constant-gain calculation over 0–4 s of physical response time, not a
-simulation in which a controller changes its gain during one run. Fixed axes
-let the root crossing and its associated response be compared directly.
+separate constant-gain calculation over 0–4 s of physical response time.
+Fixed axes let the root crossing and its associated response be compared
+directly throughout the parameter sweep.
 
 Before accepting a gain, calculate all roots of the complete characteristic
-polynomial and inspect a sufficiently long response. A finite plotted locus
-does not show its infinite-gain limit, and one short transient does not prove
-settling. For this example, $0<K<6$ is necessary for asymptotic stability; a
-particular stable gain still needs a separate transient-performance assessment.
+polynomial and inspect a sufficiently long response. The plotted locus covers
+a finite gain interval; its asymptotes describe the infinite-gain behaviour.
+For this example, $0<K<6$ gives asymptotic stability. A settling-time estimate
+also requires a response interval long enough to observe the final decay.
 
 The notes also use $G_0(s)=1/(s^3+5s^2+8s+6)$, whose crossing is $K=34$ at
-$s=\pm2\sqrt2j$. Applying a crossing gain from one plant to the other is incorrect.
+$s=\pm2\sqrt2j$. Each crossing gain follows from its own characteristic polynomial.
 For the related frequency-domain view, see [Margins and compensation](compensation.md).
 
 ## Standalone Python calculations
 
 Run the following with Python, NumPy, Matplotlib and python-control installed.
 It uses public numerical APIs and checks the characteristic roots independently
-of the reference-response calculation. No app module or downloaded note is needed.
+of the reference-response calculation. Its model is fully specified in the script.
 
 ```python
 import control as ct
@@ -161,8 +161,8 @@ plt.show()
 
 ## Equivalent MATLAB calculations
 
-This standalone script requires MATLAB's **Control System Toolbox**. It has not
-been executed in the cloud environment, where MATLAB is unavailable.
+This standalone script requires MATLAB's **Control System Toolbox**.
+MATLAB execution remains unverified in the cloud environment.
 
 ```matlab
 clear; close all;

@@ -1,7 +1,7 @@
 # ELEC223 Interactive Control Labs
-Streamlit activities for graphical interpretation in the ELEC223 lectures. The examples follow the supplied lecture notes and the slide decks in `../elec223-control-systems-marp/` (a separate checkout is not needed). Each activity begins with a prediction and offers controls for a specific relationship. Plots support zooming, hovering and PNG export; recording mode produces labelled GIFs for Marp slides.
+Streamlit activities for graphical interpretation in the ELEC223 lectures. The examples follow the supplied lecture notes and the slide decks in `../elec223-control-systems-marp/`. Each activity includes its numerical model and runs independently of that slide checkout. Activities begin with a prediction and offer controls for a specific relationship. Plots support zooming, hovering and PNG export; recording mode produces labelled GIFs for Marp slides.
 ## Run the course application
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if it is not already available. From the repository root:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) as needed. From the repository root:
 
 ```bash
 uv venv --python 3.12 .venv
@@ -9,9 +9,9 @@ uv pip install --python .venv/bin/python -r requirements-dev.txt
 uv run --no-project --python .venv/bin/python python -m streamlit run lecture_app.py
 ```
 
-`uv` manages the environment and package installation; Python dependencies still live in `.venv`. Activation is unnecessary. For an application-only installation, use `requirements.txt` instead of `requirements-dev.txt`. Run the final command again on later visits without reinstalling. Alternatively, create and activate the Conda environment in `environment.yml`.
+`uv` manages the environment and package installation; Python dependencies live in `.venv`. The commands use its interpreter directly. An application-only installation uses `requirements.txt`; `requirements-dev.txt` also supplies the test runner. Run the final command again on later visits with the prepared environment. The Conda environment in `environment.yml` provides another installation option.
 
-Dependencies declare minimum supported releases rather than exact versions. `requirements-tested.txt` records a historical verification environment and is not used by the normal installation. The app uses public numerical APIs, and the chart adapter detects the Streamlit sizing API instead of comparing version numbers. Run the verification suite after dependency upgrades; minimum bounds cannot guarantee compatibility with every future release.
+Dependencies declare minimum supported releases. `requirements-tested.txt` records a historical verification environment; normal installation uses `requirements.txt` or `requirements-dev.txt`. The app uses public numerical APIs, and the chart adapter detects the available Streamlit sizing API. Run the verification suite after dependency upgrades to assess compatibility with the installed releases.
 
 The CI workflow exercises both the minimum supported Streamlit release and the latest compatible releases with the existing numerical and application tests.
 
@@ -24,7 +24,7 @@ export PYTHONDONTWRITEBYTECODE=1
 uv pip install --link-mode=hardlink --python .venv/bin/python -r requirements-dev.txt
 ```
 
-The last variable avoids retaining Python bytecode and trades a little startup time for disk space. uv also skips bytecode precompilation by default. The system's Python interpreter is reused, but package dependencies remain isolated: merely exposing system site packages does not make uv's resolver reuse all their versions. Streamlit and the numerical libraries still account for substantial storage; switching installers cannot remove those runtime dependencies. No database, credentials, or separate slide-deck checkout is needed.
+The last variable avoids retaining Python bytecode and trades a little startup time for disk space. uv also skips bytecode precompilation by default. The environment reuses the system's Python interpreter and resolves an isolated package dependency set. A shared cache and hardlinks can reduce duplicate storage; Streamlit and the numerical libraries account for most installed package data. The application runs locally with these Python dependencies, without a database or application credentials.
 ## Activities and lecture alignment
 | Activity | Lectures | Graphical relationship | Standalone application |
 |---|---|---|---|
@@ -48,7 +48,7 @@ See [LECTURE_REVIEW.md](LECTURE_REVIEW.md) for the review of all six supplied le
 
 The [Docsify tutorials](docs/README.md) cover all seven activities with course context, equations, worked settings, labelled figures and GIFs, executable Python calculations, and equivalent MATLAB commands. To read them as a site, run `python3 -m http.server 8000 --directory docs` from this repository and open `http://localhost:8000` in your browser. The rendered site uses CDN-hosted Docsify and MathJax; the tutorial Markdown and media are kept in the repository.
 
-Run `uv run --no-project --python .venv/bin/python python scripts/check_docs.py` to execute all tutorial Python examples and check local media and links. MATLAB examples require Control System Toolbox and were reviewed rather than executed in this environment. See the documentation home page for asset regeneration and optional GitHub Pages setup.
+Run `uv run --no-project --python .venv/bin/python python scripts/check_docs.py` to execute all tutorial Python examples and check local media and links. MATLAB examples require Control System Toolbox; they have been reviewed against the equations and remain unexecuted in MATLAB in this environment. See the documentation home page for asset regeneration and optional GitHub Pages setup.
 
 ## Export an animated GIF for Marp
 
@@ -64,9 +64,11 @@ Run `uv run --no-project --python .venv/bin/python python scripts/check_docs.py`
 
 Both snapshots must use the same model, experiment, controller family, input and display options. Use separate GIFs when switching equations, for example PI to lead or first order to second order. Captures belong to their activity and remain available as you adjust the controls. Capturing either state again invalidates the previous export. Changing playback duration requires generating again.
 
-Frames recompute the numerical model at linearly interpolated control values; curves are not blended. Automatic crossover gain and constrained comparison parameters are recalculated for each frame. The exported 1280 × 720 looping GIF defaults to eight seconds, changes at five frames/s, and pauses at both endpoints for readable values. It uses stable axis limits across the sweep, physical axis labels, trace legends, the model equation and current swept parameter values. GIF playback duration is separate from the response's time window and physical initial conditions. Large unstable responses can dominate a fixed linear axis; use a shorter response window or a smaller sweep to keep the relationship visible. The documentation examples include explicitly audited viewports, including 0–1 s for the P and PD transients and longer windows where integral action has a slow tail.
+Frames recompute the numerical model at linearly interpolated control values. Automatic crossover gain and constrained comparison parameters are recalculated for each frame. The exported 1280 × 720 looping GIF defaults to eight seconds, changes at five frames/s, and holds for one second at each endpoint. Physical axis labels, trace legends, the model equation and current swept parameter values remain visible. GIF playback, the response's physical-time interval and the state initial conditions are specified independently.
 
-Rendering uses the existing Matplotlib and Pillow dependencies and does not require Chrome, Kaleido, ffmpeg, or an external service. Generation takes longer for multi-panel frequency-response activities. The raster export preserves the lecture plots and labels; interactive zoom and hover remain features of the app.
+Live plot ranges follow the calculated model data and selected response interval. GIF export normally uses the union of all frames to choose common axis bounds; explicit scene ranges take precedence. The documentation recipes specify reproducible views, including 0–1 s P, PD and PID close-ups and longer integral-response intervals. A close-up can end before a response tail has settled. A longer calculation supports that settling check. Adjust the recipe ranges or response interval for a new design and inspect the full sweep; [axis and animation choices](docs/axis-ranges.md) explain the published views.
+
+Rendering runs locally with Matplotlib and Pillow. Generation takes longer for multi-panel frequency-response activities. The raster export preserves the lecture plots and labels; interactive zoom and hover remain features of the app.
 ## Verification
 Install `requirements-dev.txt` as above, then run:
 

@@ -25,9 +25,9 @@ f_{\rm alias}=\left|\left((f+f_s/2)\bmod f_s\right)-f_s/2\right|.
 $$
 
 At $f=70$ Hz and $f_s=100$ Hz, this gives 30 Hz. The curves differ between
-samples. A zero-order hold keeps each sample constant until the next update;
-it does not reconstruct the original 70 Hz cosine. Its response, normalised to
-unity DC gain, is
+samples. A zero-order hold keeps each sample constant until the next update,
+producing a staircase between measurements. Its response, normalised to unity
+DC gain, is
 
 $$
 H_{\rm hold}(j\omega)=e^{-j\omega T/2}
@@ -37,10 +37,10 @@ $$
 Below the first hold zero, its phase is $-\omega T/2$ radians. Thus
 $\omega_c=20$ rad/s and $f_s=100$ Hz give a phase contribution of
 $-0.1$ rad, or $-5.73^\circ$. A separate one-sample computation delay adds
-$-\omega T$, not another half-sample delay. Limiting the hold contribution to
+$-\omega T$ radians. Limiting the hold contribution to
 $5^\circ$ requires $T\leq8.73$ ms, or $f_s\geq114.6$ Hz. Ideal reconstruction
-of a signal band-limited to 70 Hz additionally requires **$f_s>140$ Hz**; meeting
-the hold-phase condition alone is insufficient.
+of a signal band-limited to 70 Hz additionally requires **$f_s>140$ Hz**.
+Both requirements must be met for this measurement and control task.
 
 For the separate free-decay experiment, $\dot x=-ax$, $a>0$, with $x_0=1$ and
 zero input. Each method gives $x_k=z^k x_0$:
@@ -51,18 +51,18 @@ z_{\rm BE}=\frac{1}{1+aT},\quad
 z_{\rm trap}=\frac{1-aT/2}{1+aT/2}.
 $$
 
-A sampled free mode decays only when $|z|<1$. Exact sampling preserves stability
+A nonzero sampled free mode decays for $|z|<1$. Exact sampling preserves stability
 for every positive $T$. Forward Euler needs $0<aT<2$: with $a=1$, $T=2$ puts its
-pole at $-1$, and $T=3$ puts it at $-2$. Stability of an approximation does not
-guarantee accurate decay; backward Euler and trapezoidal results also change with $T$.
+pole at $-1$, and $T=3$ puts it at $-2$. Approximation accuracy also depends
+on $T$, including for stable backward Euler and trapezoidal models.
 
 ## Engineering interpretation
 
 A digital loop needs samples that retain the intended signal information and
-a sampled model that represents the plant usefully. Avoid treating these as one
-test: an accurate integrator cannot undo aliasing, and a high sample rate does
-not excuse an incorrect discrete model. First identify the signal bandwidth and
-phase budget, then examine the pole map and response of the chosen implementation.
+a discrete model that represents the plant accurately over the relevant
+frequencies. Identify the signal bandwidth and phase budget, then examine
+the pole map and response of the chosen numerical implementation. Signal
+reconstruction and integration accuracy each require a separate assessment.
 
 | Quantity | Values in the example | Purpose |
 |---|---|---|
@@ -76,31 +76,31 @@ phase budget, then examine the pole map and response of the chosen implementatio
 
 ![A 70 Hz cosine and its 30 Hz alias share samples at 100 samples per second](../assets/sampling.png)
 
-The static figure shows why a measurement alone cannot distinguish the 70 Hz
-cosine from the 30 Hz cosine: every sample lies on both continuous curves.
-The staircase represents held samples, not ideal reconstruction. To design an
-anti-aliasing measurement chain, check the maximum analogue signal frequency,
+In the static figure, every sample lies on both the 70 Hz and 30 Hz continuous
+curves. The staircase shows how those measurements are held between updates.
+To design an anti-aliasing measurement chain, check the maximum analogue signal frequency,
 allow an appropriate filter transition band, and choose the sample rate above
 the strict reconstruction limit. At 115 Hz, the hold-phase allowance at 20 rad/s
-is met, but a 70 Hz measurement still fails the separate Nyquist condition.
+is met, and reconstruction of a general 70 Hz signal still requires a rate
+above 140 Hz.
 
-The next experiment has no sinusoidal input. It compares free-decay multipliers
-for $\dot x=-x$. At $T=0.5$ s all four multipliers have magnitude below one.
+The free-decay experiment evaluates $\dot x=-x$ with zero input and $x_0=1$.
+At $T=0.5$ s all four multipliers have magnitude below one.
 At $T=2$ s, Forward Euler reaches $-1$, giving sustained alternation. At $T=3$ s
 it reaches $-2$, giving alternating growth, while the exact pole stays positive
-inside the unit circle. Keep the circle and $z=-2$ visible on the same scale;
-zooming around zero alone would hide the instability mechanism.
+inside the unit circle. A common scale containing the unit circle and $z=-2$
+shows the stability boundary and the unstable endpoint together.
 
 ![Exact and approximate pole maps as T increases from 0.5 to 3 seconds with a=1](../assets/sampling.gif)
 
 The repeating **8 s parameter loop** sweeps $T$ from 0.5 to 3 s at fixed $a=1$.
-Each frame recomputes a separate discrete model. Playback time is neither the
-sample interval nor elapsed time in one physical run. The response plot shows
-actual state values in a fixed 0–15 s view. Stable or boundary sequences can have
-later samples outside that view; their disappearance beyond 15 s does not mean
-that a mode has decayed. Separately, a shorter computed display sequence and its
-omitted-samples label prevent explosive growth from hiding other methods. The
-standalone calculations below retain their complete selected sample sequences.
+Each frame recomputes a separate discrete model whose sampling interval is $T$.
+The response plot shows actual state values in a fixed 0–15 s view. Stable or
+boundary sequences can continue beyond that interval. The plotted time extent
+therefore needs to be considered alongside each mode's multiplier. For growing
+modes, a shorter displayed sequence and its omitted-samples label retain a
+useful view of all methods. The standalone calculations below retain their
+complete selected sample sequences.
 
 Check $|z|$ for stability, compare the multiplier with $e^{-aT}$ for accuracy,
 and compare the resulting time histories. Stable Backward Euler and trapezoidal
@@ -111,10 +111,10 @@ For the continuous-pole interpretation, see [Poles and time response](poles.md).
 
 ## Standalone Python calculations
 
-This script uses NumPy, Matplotlib and python-control, without importing the app.
+This standalone script uses NumPy, Matplotlib and python-control.
 It checks the numerical values, draws the aliasing experiment and compares the
 four mappings. As in the app, explosive free modes use a shorter displayed
-sequence with actual sample values; no amplitude clipping or normalisation is used.
+sequence containing the actual, unscaled sample values.
 
 ```python
 import control as ct
@@ -181,7 +181,7 @@ plt.show()
 ## Equivalent MATLAB calculations
 
 This standalone script requires **Control System Toolbox** for `ss`, `c2d` and
-`pole`. It has not been executed in the cloud environment, where MATLAB is unavailable.
+`pole`. MATLAB execution remains unverified in the cloud environment.
 
 ```matlab
 clear; close all;

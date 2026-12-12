@@ -1,5 +1,7 @@
 # Bode construction and the meaning of frequency response
 
+[Tutorial home and interactive workflow](../README.md)
+
 ## Summary and place in the course
 
 Lecture 14 builds Bode plots by adding the contributions of individual
@@ -8,13 +10,14 @@ approximations, and a sinusoidal input/output probe at one selected frequency.
 
 The connection between the frequency-domain graph and the time-domain
 sinusoid is central: a point on the Bode plot describes an amplitude ratio
-and a phase difference. It does not describe a system's entire transient
-response. This distinction prepares the ground for the compensation designs
-in Lectures 15–16.
+and a phase difference for a sinusoidal particular solution. The complete
+time response also includes the contribution of initial conditions and input
+transients. These relationships underpin the compensation designs in Lectures
+15–16.
 
 ## Equations and parameter meanings
 
-With the optional zero and integrator disabled, the app uses
+The basic first-order model is
 
 $$
 G(s)=\frac{K}{1+s/a}=\frac{Ka}{s+a},\qquad K>0,\ a>0.
@@ -33,16 +36,16 @@ $$
 \angle G(ja)=-45^\circ.
 $$
 
-The complete selectable model is
+The factorised model, including an optional zero and integrator, is
 
 $$
 G(s)=\frac{K(1\pm s/b)}{(1+s/a)s^q},\qquad q\in\{0,1\}.
 $$
 
-The zero factor is omitted when **Add a zero** is off. A plus sign gives a
-zero at $-b$; a minus sign gives a zero at $+b$. Both have the same magnitude
-but opposite phase contributions because the factors are normalised to +1
-at DC. The optional integrator corresponds to $q=1$.
+The basic model omits the zero factor. A plus sign gives a zero at $-b$;
+a minus sign gives a zero at $+b$. The factors have equal magnitudes and
+phase contributions of opposite sign because both are normalised to +1
+at DC. The integrator corresponds to $q=1$.
 
 | Factor | Magnitude contribution | Phase contribution |
 |---|---|---|
@@ -59,15 +62,16 @@ y_p(t)=|G(j\omega)|\sin\bigl(\omega t+\angle G(j\omega)\bigr).
 $$
 
 A stable system's transients decay towards that solution. With an
-integrator, the zero-initial-condition output can retain a constant offset;
-the probe is not a claim that this transient or offset has been included.
+integrator, the zero-initial-condition output can retain a constant offset.
+The displayed probe evaluates $y_p$; evaluating the full response additionally
+requires this offset and any transient terms.
 
 ## Engineering method and interpretation
 
 Use a factorised model to predict where a design changes gain or phase,
 then evaluate the exact response near the frequencies that matter. A
-straight-line asymptote is useful for structure and slope; it is inaccurate
-near a corner and should not be used as an exact amplitude measurement there.
+straight-line asymptote describes the limiting slopes. Exact evaluation
+quantifies the departure from those limits near each corner.
 
 | Quantity | Static example | Animated sweep |
 |---|---|---|
@@ -75,14 +79,14 @@ near a corner and should not be used as an exact amplitude measurement there.
 | Gain $K$ | 10 | Fixed at 10 |
 | Pole corner $a$ | 1 rad s$^{-1}$ | 0.2 to 5 rad s$^{-1}$ |
 | Probe frequency $\omega$ | 1 rad s$^{-1}$ | Fixed at 1 rad s$^{-1}$ |
-| Extra zero / integrator | Neither | Neither |
-| Animation playback | Not applicable | 8 s, looping |
+| Extra zero / integrator | Absent | Absent |
+| Animation playback | — | 8 s, looping |
 
 The static calculation at the corner gives 16.9897 dB, amplitude ratio
 $5\sqrt2\approx7.0711$, and phase $-45^\circ$. The 3.0103 dB separation
-from the intersecting magnitude asymptotes is the expected corner error,
-not a numerical defect. The sinusoidal probe translates these two Bode
-coordinates into the relative amplitude and timing of a measured output.
+from the intersecting magnitude asymptotes is the expected corner error.
+The sinusoidal probe translates these two Bode coordinates into the relative
+amplitude and timing of a measured output.
 
 ![Bode construction and sinusoidal probe for K=10 and pole corner 1 rad/s](../assets/bode.png)
 
@@ -96,20 +100,20 @@ The eight-second loop moves the pole left while preserving DC gain.
 At the fixed 1 rad s$^{-1}$ probe, amplitude ratio rises from approximately
 1.961 to 9.806 and phase changes from $-78.69^\circ$ to $-11.31^\circ$.
 The output follows the input more closely at this frequency as the pole
-corner moves above it. This illustrates increasing bandwidth without
-confounding the comparison by changing low-frequency gain.
+corner moves above it. The normalised model isolates the effect of increased
+bandwidth at fixed low-frequency gain.
 
 The normalisation matters for engineering interpretation: varying $a$ in
 $K/(s+a)$ would change DC gain as well. Here the numerator is $Ka$, so the
 constant 20 dB low-frequency level is an intentional design constraint.
-A frequency band around the corners and the probe, such as 0.01–100
-rad s$^{-1}$, exposes the transition more clearly than several unnecessary
-decades of asymptotic behaviour.
+The displayed 0.01–100 rad s$^{-1}$ band includes all moving corners and
+the probe frequency, with sufficient space to identify their limiting slopes.
 
 For further analysis, compare left- and right-half-plane zeros at the same
-$b=5$ rad s$^{-1}$. Identical magnitude does not imply identical phase or
-feedback performance. Adding an integrator illustrates greater low-frequency
-gain and a $-90^\circ$ phase penalty. In that case, interpret the sinusoidal
+$b=5$ rad s$^{-1}$. Their opposite phase contributions produce different
+feedback behaviour despite equal magnitudes. Adding an integrator illustrates
+greater low-frequency gain and a $-90^\circ$ phase penalty. In that case,
+interpret the sinusoidal
 probe as a particular solution; it omits any offset retained from initial
 conditions. The GIF playback time is independent of the sinusoid's time axis.
 
@@ -172,8 +176,8 @@ plt.show()
 
 ## Equivalent calculation in MATLAB
 
-MATLAB Control System Toolbox is required. This is an equivalent independent
-calculation; MATLAB was not executed during the Python environment checks.
+MATLAB Control System Toolbox is required. This equivalent independent
+calculation remains unverified in the Python development environment.
 
 ```matlab
 clear; close all;

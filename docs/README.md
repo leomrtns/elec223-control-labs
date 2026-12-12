@@ -4,7 +4,7 @@ These tutorials connect the seven activities to the ELEC223 lectures. Each expla
 
 | Activity | Course connection | Recreate and investigate |
 |---|---|---|
-| [Physical models and PID](tutorials/pid.md) | Lectures 1–4 | Investigate all seven P/I/D combinations, practical circuit or firmware knobs, transient performance and zero-error tracking. |
+| [Physical models and PID](tutorials/pid.md) | Lectures 1–4 | Investigate all seven P/I/D combinations, circuit and firmware parameters, transient performance and zero-error tracking. |
 | [Poles and time response](tutorials/poles.md) | Lectures 5–7 | Link damping and natural frequency to pole locations and time-domain responses. |
 | [Root-locus construction](tutorials/root-locus.md) | Lectures 8–9 | Follow characteristic roots through breakaway and a stability boundary as gain changes. |
 | [Bode construction](tutorials/bode.md) | Lecture 14 | Combine gain, pole, zero and integrator contributions; interpret one frequency in time. |
@@ -14,13 +14,13 @@ These tutorials connect the seven activities to the ELEC223 lectures. Each expla
 
 ## Use each figure as engineering evidence
 
-The “expected usage” sections describe the method and interpretation, rather than a sequence of software buttons:
+The engineering interpretation sections develop a method for using each result:
 
 1. Specify the plant, feedback sign, input, output units and initial state. Decide what acceptable tracking, damping, error or bandwidth would mean for that experiment.
 2. Predict the change in poles, frequency response or sampled behaviour before varying one parameter. Retain a meaningful baseline under the same input.
-3. Read the entire relationship: a faster rise can accompany larger overshoot; a quiet sensor can hide an unstable state; a visually smooth waveform can be an alias.
-4. Check stability and the conditions behind a final-value or settling claim. A short response window does not prove zero error or eventual decay. Challenge the result with a longer window when needed.
-5. Translate a promising ideal model into actuator, sensor, noise, sampling and implementation constraints. The plots do not model every hardware limitation.
+3. Read the entire relationship: a faster rise can accompany larger overshoot; a decaying measured output can coexist with an unstable internal state; a visually smooth waveform can be an alias.
+4. Check stability and the conditions behind a final-value or settling claim. Assess the transient over a sufficiently long interval and inspect its remaining tail.
+5. Assess actuator, sensor, noise, sampling and implementation constraints alongside the ideal model. The model assumptions define which hardware effects require further analysis.
 
 Each worked example states its settings in a compact table. [Axis and animation choices](axis-ranges.md) explain which views emphasise the relevant motion and which require a longer physical-time window.
 
@@ -34,7 +34,7 @@ uv pip install --python .venv/bin/python -r requirements-dev.txt
 uv run --no-project --python .venv/bin/python python -m streamlit run lecture_app.py
 ```
 
-Run each tutorial's **complete Python block** from the repository root, either in an interactive Python session or after saving it as a `.py` file. The snippets import NumPy, Matplotlib, SciPy and `control` as needed. The PID tutorial also imports the app's `step_metrics` helper to reproduce its conservative settling check exactly. Python plots call `plt.show()`; an interactive Matplotlib backend opens them locally. In a headless cloud session, save a figure with `plt.savefig("example.png", dpi=160)` before `plt.show()`.
+Run each tutorial's **complete Python block** in an interactive Python session or after saving it as a `.py` file. The self-contained examples import NumPy, Matplotlib, SciPy and `control` as needed. The PID example introduces a single PI design using public `control.step_info` calculations; changing the plant or gains provides a further exercise. Python plots call `plt.show()`; an interactive Matplotlib backend opens them locally. In a headless cloud session, save a figure with `plt.savefig("example.png", dpi=160)` before `plt.show()`.
 
 ```bash
 uv run --no-project --python .venv/bin/python python example.py
@@ -48,9 +48,9 @@ uv run --no-project --python .venv/bin/python python scripts/check_docs.py
 
 ## MATLAB equivalents
 
-Use MATLAB with **Control System Toolbox** for `tf`, `feedback`, `step`, `bode`, `margin`, `ss`, `ctrb`, `obsv` and `stepinfo`. Each MATLAB block is a complete example. The MATLAB snippets are written against public toolbox functions and reviewed against the equations; they have **not been executed in MATLAB** in this cloud environment. Do not assume Octave compatibility or identical last digits across numerical solvers.
+Use MATLAB with **Control System Toolbox** for `tf`, `feedback`, `step`, `bode`, `margin`, `ss`, `ctrb`, `obsv` and `stepinfo`. Each MATLAB block is a complete example using public toolbox functions. The snippets have been reviewed against the equations and remain **unexecuted in MATLAB** in this cloud environment. Numerical solvers can differ in their last digits; Octave compatibility requires separate verification.
 
-Rise time is measured from 10% to 90% of the **theoretical final output**. Settling uses a 2% band about that output. Steady-state error compares final output with the position reference. In the app, settling is only reported when the displayed samples and a conservative remaining-transient bound support it. MATLAB's sampled `stepinfo` may report a value sooner: use a long enough window, provide the theoretical final value, and check stability separately. Overshoot and timing inferred from sampled curves are numerical estimates.
+Rise time spans the first 10% and 90% crossings of the **total change from initial to theoretical final output**. Settling requires the response to enter and remain within a stated band about the final output; a 2% band has half-width 0.02 times that total change, and 5% is another common criterion. The step examples start from rest, so their initial output is zero. Steady-state error compares final output with the position reference. The app reports settling when the calculated samples and a conservative remaining-transient bound support it. Public `control.step_info` and MATLAB `stepinfo` use sampled-response criteria and can therefore give different timing estimates. Provide the theoretical final value, use a sufficiently long calculation interval and check stability separately. A published close-up can show a shorter interval than the calculation used for a numerical timing check; the figure settings and range manifest record its display interval.
 
 ## Read the Docsify site
 
@@ -62,17 +62,17 @@ python3 -m http.server 8000 --directory docs
 
 Then open `http://localhost:8000` in your own browser. Docsify, MathJax, syntax highlighting and search load from `cdn.jsdelivr.net`, so the rendered site requires access to that CDN. The figures and GIFs are committed locally under `docs/assets/`. Stop animations or use the still images when motion is distracting; a GIF loops automatically when its page is open.
 
-For GitHub Pages, the prepared source is branch `main`, folder `/docs`. A repository administrator can select that source under **Settings → Pages**. Adding these files does not enable or publish a Pages site by itself.
+For GitHub Pages, the prepared source is branch `main`, folder `/docs`. A repository administrator can enable that source under **Settings → Pages**.
 
 ## Recreate the figures and animations
 
-The images are generated from the app's numerical scene builders, not from manually interpolated curves or screenshots of unrelated examples:
+The image generator evaluates the app's numerical scene builders at each parameter setting:
 
 ```bash
 uv run --no-project --python .venv/bin/python python scripts/generate_docs_assets.py
 ```
 
-The generator also supports `--only pid pid-pi` and `--stills-only`; use `--help` for the complete example names. It writes thirteen PNG/GIF pairs, including all seven PID term combinations, and an [auditable parameter/range manifest](assets/manifest.json). Regeneration overwrites those generated files. Every documentation GIF loops over **eight seconds**, with a five-frame/s transition and about one second at each endpoint to read the values. Axes remain fixed across each sweep. Playback time is separate from physical response time on a plot: the PD example shows 0–1 s, while a slower integral loop needs a longer view.
+The generator also supports `--only pid pid-pi` and `--stills-only`; use `--help` for the complete example names. It writes thirteen PNG/GIF pairs, including all seven PID term combinations, and a [parameter and range manifest](assets/manifest.json). Regeneration overwrites those generated files. Every documentation GIF loops over **eight seconds**, with a five-frame/s transition and a one-second hold at each endpoint. Axes remain fixed across each sweep. Playback and physical response time have independent units: the P, PD and PID close-ups show 0–1 s; I shows 0–8 s, D 0–10 s with a 1 s inset, and PI and ID 0–12 s. [Axis and animation choices](axis-ranges.md) describe the transient features and remaining tails in these views.
 
 The app is an optional way to explore the same model. To make your own export there, use **Record GIF** to capture two numerical settings of the same experiment and create/download the result; its playback duration defaults to eight seconds and includes endpoint pauses. Keep the model, input, controller family and overlays the same in both snapshots. A saved GIF can be inserted in Marp with an ordinary Markdown image:
 
@@ -86,7 +86,7 @@ The app is an optional way to explore the same model. To make your own export th
 - Transfer-function responses start from rest. The state-space tutorial deliberately uses nonzero initial conditions.
 - Angular frequencies use rad/s; ordinary sampling frequencies use Hz, with $\omega=2\pi f$.
 - Positive corner parameters denote pole/zero locations at negative real $s$, except the explicitly selected right-half-plane zero.
-- The ideal linear models omit saturation, quantisation, measurement noise and derivative filters. Results demonstrate the stated model rather than hardware guarantees.
-- A stable-looking output does not establish internal stability. Check complete characteristic roots or state eigenvalues, including modes hidden by cancellations.
+- The ideal linear models omit saturation, quantisation, measurement noise and derivative filters. Hardware design requires an additional assessment of these effects.
+- Assess internal stability using the complete characteristic roots or state eigenvalues, including modes hidden from a measured output by cancellations.
 
 The supplied notes sometimes use a different numerical plant to illustrate the same method. Tutorials identify the actual app plant and distinguish companion examples from exact lecture settings.

@@ -1,5 +1,7 @@
 # Poles and time response
 
+[Tutorial home and interactive workflow](../README.md)
+
 ## Summary and place in the course
 
 Lectures 5–7 connect pole locations with the shape of a response. This activity
@@ -20,7 +22,7 @@ $$
 G(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}.
 $$
 
-For an underdamped system, $0\leq\zeta<1$, its poles are
+For $0\leq\zeta<1$, its poles are
 
 $$
 p_{1,2}=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^2}.
@@ -41,23 +43,22 @@ t_p=\frac{\pi}{\omega_n\sqrt{1-\zeta^2}},\qquad
 t_s\approx\frac{4}{\zeta\omega_n}.
 $$
 
-The settling-time expression is a 2% approximation for the underdamped model;
-it is not a formula for every system. At $\zeta=0$ oscillations do not decay.
-At $\zeta=1$ the poles coincide; above 1 they separate along the negative real
-axis. Do not extend the underdamped peak-time formula into these regimes.
+The settling-time expression approximates the 2% criterion for the underdamped
+model. At $\zeta=0$ oscillations persist. At $\zeta=1$ the poles coincide;
+above 1 they separate along the negative real axis. The peak-time formula
+applies over $0<\zeta<1$, where the response has an oscillatory first peak.
 
 The optional first-order model is $G(s)=1/(s+a)$. Its pole is $-a$;
 for $a>0$, $\tau=1/a$ and the unit-step final output is $1/a$.
-The lecture's normalised form $a/(s+a)$ has the same time constant but final
-output 1. The app keeps the numerator at 1, so changing $a$ changes both decay
+The lecture's normalised form $a/(s+a)$ has the same time constant and final
+output 1. Here the numerator remains 1, so changing $a$ changes both decay
 rate and DC gain. At $a=0$ a step produces a ramp; $a<0$ gives growth.
 
 ## Engineering method and interpretation
 
-Separate the design questions before comparing responses: how much overshoot
-is acceptable, how quickly should the output settle, and what oscillation
-frequency can the application tolerate? Changing several quantities together
-can obscure which parameter improved one requirement at the expense of another.
+Specify acceptable overshoot, settling time, and oscillation frequency before
+comparing responses. A controlled parameter comparison then identifies the
+effect of each design change and the resulting tradeoffs.
 
 | Quantity | Static comparison | Animated sweep |
 |---|---|---|
@@ -65,13 +66,13 @@ can obscure which parameter improved one requirement at the expense of another.
 | Natural frequency $\omega_n$ | 2 rad s$^{-1}$ for both systems | Fixed at 2 rad s$^{-1}$ |
 | Damping ratio $\zeta$ | 0.4 compared with 0.8 | 0.1 to 1.2; one varying system |
 | Response time window | 12 s | Fixed at 12 s |
-| Animation playback | Not applicable | 8 s, looping |
+| Animation playback | — | 8 s, looping |
 
 At fixed $\omega_n$, increasing $\zeta$ from 0.4 to 0.8 reduces overshoot
-from approximately 25.38% to 1.52%. The first peak occurs later, at 2.618 s
-rather than 1.714 s, even though the approximate 2% settling time decreases
-from 5 s to 2.5 s. An engineer should therefore state which measure of
-"faster" matters instead of treating peak time and settling time as synonyms.
+from approximately 25.38% to 1.52%. The first-peak time increases from
+1.714 s to 2.618 s, while the approximate 2% settling time decreases from
+5 s to 2.5 s. Each measure describes a different aspect of transient
+performance and should be assessed against its own requirement.
 
 ![Second-order pole and step-response comparison at natural frequency 2 rad/s](../assets/poles.png)
 
@@ -83,23 +84,22 @@ only when the response subsequently remains inside the band.
 
 The eight-second loop passes through underdamping, critical damping, and
 overdamping. Below critical damping the poles move around a circle of radius
-$\omega_n$; beyond it they split along the real axis. More damping does not
-keep making the response faster: for $\zeta>1$ the dominant real pole moves
-towards the origin. This is why avoiding overshoot alone is an incomplete
-transient specification.
+$\omega_n$; beyond it they split along the real axis. For $\zeta>1$ the
+dominant real pole moves towards the origin and its decay becomes slower.
+Specifying both overshoot and settling time captures this tradeoff.
 
 The common 12 s axis makes the change visible without resizing each frame.
 At $\zeta=0.1$, the approximate 2% settling time is 20 s, so its early frames
-deliberately show an incompletely settled response. Extend the analysis window
-before making a settling-time claim. An 8 s playback is not an 8 s experiment;
-each frame represents a different system's response over the labelled 12 s.
+show an incompletely settled response. A settling-time assessment requires a
+longer analysis interval in this case. Each frame represents a separate
+system's response over the labelled 12 s; the full parameter sweep plays in 8 s.
 
 Two additional controlled comparisons distinguish the underlying effects.
 At fixed $\zeta$, increasing $\omega_n$ scales response time without changing
 percentage overshoot. At fixed $\zeta\omega_n$, underdamped systems have the
-same exponential decay rate but can have different oscillation and peak
-times. These are useful checks when a design change appears to improve one
-feature while another remains unchanged.
+same exponential decay rate and can have different oscillation and peak
+times. These comparisons help identify which performance measures change
+under a proposed design adjustment.
 
 ## Reproduce the calculation in Python
 
@@ -168,9 +168,9 @@ plt.show()
 
 ## Equivalent calculation in MATLAB
 
-This example requires MATLAB Control System Toolbox. It uses the same
-transfer functions and parameters; MATLAB execution was not part of the
-Python environment validation.
+This example requires MATLAB Control System Toolbox and uses the same
+transfer functions and parameters. MATLAB execution remains unverified in
+the Python development environment.
 
 ```matlab
 clear; close all;
@@ -213,7 +213,7 @@ fprintf('First order: tau=%.3f s, final output=%.3f\n', 1/a, 1/a);
 ## Questions to take back to the lectures
 
 - Why does increasing $\omega_n$ at fixed $\zeta$ preserve percentage overshoot?
-- Can two systems have the same exponential decay but different peak times?
+- How can two systems have the same exponential decay and different peak times?
 - Why is a first-order response's final value sensitive to whether the
   numerator is 1 or $a$?
 

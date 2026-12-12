@@ -8,8 +8,8 @@ script, so the command also works from another working directory.
 
 The PNGs show the representative lecture settings below. The eight-second GIFs
 recompute the same physical models at five frames per second, using the same
-renderer as the app's recording mode, with a pause at each endpoint. They do not
-interpolate plotted curves. ``docs/assets/manifest.json`` records the recipes,
+renderer as the app's recording mode, with a pause at each endpoint.
+``docs/assets/manifest.json`` records the recipes,
 viewports and timing so the examples can be audited and checked automatically.
 """
 
@@ -169,21 +169,24 @@ def examples():
     pid_cases = {
         "pid-p": ("P", 20., 0., 0., {"kp": 300.}, 1.,
                   "P: Kp=20→300 changes final displacement .5→.9375 m and increases overshoot; 1 s retains the transient."),
-        "pid-i": ("I", 0., 10., 0., {"ki": 100.}, 12.,
-                  "I: Ki=10→100 has worst observed 2% settling≈7.86 s; 12 s retains the oscillatory tail."),
-        "pid-d": ("D", 0., 0., 5., {"kd": 50.}, 20.,
-                  "D: Kd=5→50 creates a fast pulse and a slower return toward zero. The 20 s window "
-                  "shows the long tail; a labelled initial 1 s inset shows the same trace's rapid rise. "
+        "pid-i": ("I", 0., 10., 0., {"ki": 100.}, 8.,
+                  "I: Ki=10→100 is shown over a 0..8 s response window. "
+                  "Timing measures describe only that displayed interval."),
+        "pid-d": ("D", 0., 0., 5., {"kd": 50.}, 10.,
+                  "D: Kd=5→50 is shown over a 0..10 s response window. "
+                  "A labelled initial 1 s inset shows the same trace's rapid rise. "
                   "Final error stays 1 m; normalized rise, settling and overshoot "
                   "are undefined for a zero final displacement."),
-        "pid-pi": ("PI", 30., 10., 0., {"ki": 70.}, 20.,
-                   "PI: fixed Kp=30, Ki=10→70 requires 20 s to retain the slow initial 14.25 s settling tail; final value 1 m."),
-        "pid-id": ("ID", 0., 70., 0., {"kd": 30.}, 20.,
-                   "ID: fixed Ki=70, Kd=0→30 reduces overshoot but increases settling from≈5.08 to 12.85 s; "
-                   "20 s retains both tails."),
-        "pid-pid": ("PID", 350., 300., 0., {"kd": 50.}, 2.,
-                    "PID: fixed Kp=350, Ki=300, Kd=0→50 needs 2 s because initial settling≈1.071 s "
-                    "exceeds 1 s; final settling≈.831 s."),
+        "pid-pi": ("PI", 30., 10., 0., {"ki": 70.}, 12.,
+                   "PI: fixed Kp=30, Ki=10→70 is shown over a 0..12 s response window. "
+                   "A longer calculation can establish the remaining settling requirement."),
+        "pid-id": ("ID", 0., 70., 0., {"kd": 30.}, 12.,
+                   "ID: fixed Ki=70, Kd=0→30 is shown over a 0..12 s response window. "
+                   "Timing measures remain unconfirmed when appropriate; final error is theoretical."),
+        "pid-pid": ("PID", 350., 300., 0., {"kd": 50.}, 1.,
+                    "PID: fixed Kp=350, Ki=300, Kd=0→50 is shown over a 0..1 s response window. "
+                    "The close-up resolves the early transient; timing labels describe the displayed interval "
+                    "and the theoretical DC error remains visible."),
     }
     for name, (kind, kp, ki, kd, changes, horizon, rationale) in pid_cases.items():
         initial = dict(kind=kind, mass=1., damping=10., stiffness=20., kp=kp, ki=ki, kd=kd,
@@ -203,7 +206,7 @@ def _figures(example, parameters, *, still=False):
     """Apply documented viewports without changing the numerical model."""
     figures = example.renderer(deepcopy(parameters))
     if example.activity == "pid" and parameters.get("kind") == "D":
-        # The full 20 s view is needed to see the return toward zero, while
+        # The requested 10 s view shows the return toward zero, while
         # the early rise is sub-second. Repeat exactly the existing trace in
         # a labelled inset; no amplitudes, samples or model parameters change.
         pulse = deepcopy(figures[0].data[0])

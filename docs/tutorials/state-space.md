@@ -7,14 +7,13 @@
 Lectures 17–18 introduce state variables, internal modes, controllability and
 observability. This activity connects those ideas to the nonzero initial
 conditions in Lecture 4 and the poles and stability studied earlier in the
-course. It shows why a plausible measured output does not prove that every
-internal state is stable.
+course. The examples assess internal stability through the complete state
+model and relate its modes to the measured output.
 
 The two experiments answer complementary questions. The mass–spring–damper
 model gives states physical meanings: displacement and velocity. The hidden-mode
-model separates what the actuator can excite from what the sensor can see. Ask
-students to predict the output before revealing the second state, then change
-the input and sensor couplings independently.
+model separates actuator reachability from sensor observability. Independent
+variation of the input and sensor couplings identifies the role of each.
 
 ## Equations and parameters
 
@@ -35,9 +34,10 @@ $$
 G(s)=C(sI-A)^{-1}B+D.
 $$
 
-A transfer function can hide a mode that the input cannot reach or the output
-cannot measure. It also omits a separate contribution from a nonzero initial
-state; setting $G(s)$ alone does not specify that initial condition.
+The transfer function describes the zero-initial-condition input response.
+A mode can disappear from this description when it is unreachable from the
+input or unobservable at the output. A specified nonzero initial state adds
+a free-response contribution determined by $A$ and $x_0$.
 
 ### The lecture's hidden unstable mode
 
@@ -50,7 +50,8 @@ C=\begin{bmatrix}1&C_2\end{bmatrix},\quad D=0.
 $$
 
 At $\lambda_2=2,\ B_2=C_2=0$, the zero-state transfer is $G(s)=1/(s+1)$,
-but the internal eigenvalues are −1 and +2. With $u=0$ and $x_0=[1,1]^T$,
+and the complete internal eigenvalue set is −1 and +2 s⁻¹.
+With $u=0$ and $x_0=[1,1]^T$,
 
 $$
 x_1(t)=e^{-t},\qquad x_2(t)=e^{2t},\qquad y(t)=e^{-t}.
@@ -90,17 +91,16 @@ decaying initial-state transient.
 
 ## Engineering interpretation
 
-Suppose a measured output appears to return to equilibrium. The engineering
-question is whether the complete plant is safe to leave unforced, and whether
-the available actuator and sensor can affect and reveal every relevant mode.
-Avoid concluding that internal stability follows from a stable reduced transfer
-function or from one well-behaved output trace. Nonzero initial conditions can
-excite a mode that the input cannot reach.
+Assessing a plant at equilibrium requires the full eigenvalue set and the
+actuator and sensor couplings. Internal stability determines the free motion;
+controllability and observability determine which modes can be influenced and
+measured. Nonzero initial conditions can excite an unreachable mode, giving
+these distinctions direct consequences for the response.
 
 | Quantity | Values in the example | Purpose |
 |---|---|---|
 | Fixed eigenvalue $\lambda_1$ | −1 s⁻¹ | Stable, measured reference mode |
-| Second eigenvalue $\lambda_2$ | +2 s⁻¹ in the still; −0.8→+0.8 s⁻¹ in the GIF | Contrast hidden growth with a stability crossing |
+| Second eigenvalue $\lambda_2$ | +2 s⁻¹ in the still; −0.8→+0.8 s⁻¹ in the GIF | Examine hidden growth and a stability crossing |
 | Couplings $B_2$, $C_2$ | Both zero | Hide the second mode from actuator and sensor |
 | Input and initial state | $u=0$, $x_0=[1,1]^T$ | Expose free motion without input forcing |
 | Physical response interval | 0–4 s | Compare both states and the measured output |
@@ -111,12 +111,12 @@ excite a mode that the input cannot reach.
 In the static figure, $\lambda_2=2$ gives $x_2(4)\approx2981$, while
 $y(4)=x_1(4)\approx0.0183$. The output and hidden state need separate vertical
 axes: a common 0–3000 scale would make the measured decay look artificially flat.
-The eigenvalue plot shows both modes regardless of whether the sensor sees them.
-Neither changing plotting scale nor cancelling the hidden pole makes it stable.
+The eigenvalue plot includes both modes. Their stability follows from the
+eigenvalues of the complete matrix $A$ and is independent of the sensor coupling.
 
 ![Second eigenvalue crosses the stability boundary while the output hides it](../assets/state-space.gif)
 
-The repeating **8 s parameter loop** instead sweeps $\lambda_2$ from −0.8 to
+The repeating **8 s parameter loop** sweeps $\lambda_2$ from −0.8 to
 +0.8 s⁻¹, with couplings, input and initial state fixed. Each frame evaluates a
 separate constant-matrix model over 0–4 s of physical time. The second mode changes
 from decay to a constant at zero and then growth; the output stays $e^{-t}$.
@@ -126,14 +126,15 @@ animation uses a different useful vertical range from the $\lambda_2=2$ still.
 To distinguish observation from actuation, hold $\lambda_2=2$ and vary $C_2$
 alone: the initial growing mode becomes visible in $y$ without changing the
 eigenvalues. Vary $B_2$ separately to check reachability. With zero input,
-changing $B_2$ does not alter these free responses; a rank test or a separate
-input experiment is needed to assess controllability. Check both rank matrices
-and the full eigenvalue set rather than inferring either property from one curve.
+the free responses depend on $A$ and $x_0$. Assessing the effect of $B_2$
+requires the controllability rank test or a separate driven-input experiment.
+The rank matrices and eigenvalues together describe actuator access,
+sensor access, and internal stability.
 
 For physical initial states, a mass released with nonzero velocity and zero
 force provides an independent check: displacement and velocity must evolve
 consistently with the same state equations. Reducing positive damping to zero
-removes decay, rather than changing the meaning of the initial condition.
+produces sustained free oscillation while preserving the specified initial state.
 
 ## Python: internal modes, rank and physical initial conditions
 
@@ -202,14 +203,15 @@ plt.show()
 ```
 
 At 4 s, $y\approx0.0183$ while $x_2\approx2980.96$. Setting the two
-couplings to one gives full rank for these distinct eigenvalues, but it does not
-make the positive eigenvalue stable. Rank and stability answer different questions.
+couplings to one gives full rank for these distinct eigenvalues. The positive
+eigenvalue remains +2 s⁻¹: rank determines actuator and sensor access to that
+mode, and its eigenvalue determines growth.
 
 ## MATLAB equivalent
 
-This complete example requires **Control System Toolbox** and has not been run
-in this Python cloud environment. `lsim` receives the initial state explicitly;
-using `step` alone would instead select zero initial state.
+This complete example requires **Control System Toolbox**. MATLAB execution
+remains unverified in this Python cloud environment. `lsim` receives the
+initial state explicitly and evaluates its contribution together with the input.
 
 ```matlab
 clear; close all;
