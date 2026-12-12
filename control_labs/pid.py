@@ -134,7 +134,7 @@ def pid_scene(params):
         # Reserve a footer for the readouts: an in-plot box can hide the lower
         # conjugate pole when derivative gain moves the roots through that area.
         poles.update_yaxes(domain=[.24, 1.])
-        poles.add_annotation(x=.5, y=.08, xref="paper", yref="paper", showarrow=False,
+        poles.add_annotation(x=.5, y=0., xref="paper", yref="paper", showarrow=False,
                              text=f"Rise 10–90%: {metric_text(metrics, 'rise_time')} · "
                                   f"Settle 2%: {metric_text(metrics, 'settling_time')}<br>"
                                   f"Overshoot: {metric_text(metrics, 'overshoot')} · Final error: {error}",
