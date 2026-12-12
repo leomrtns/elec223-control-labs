@@ -1,7 +1,9 @@
 # Sampling: aliases, held signals and numerical pole maps
 
+[Tutorial home and interactive workflow](../README.md)
+
 Lectures 10–13 explain why a digital controller must be assessed at its chosen
-sampling period. The **Sampling and the z-plane** activity separates two issues:
+sampling period. The examples below separate two issues:
 different continuous signals can share samples, and a numerical integration rule
 can make a stable continuous model unstable. These experiments distinguish loss
 of signal information from numerical approximation error.
@@ -54,33 +56,58 @@ for every positive $T$. Forward Euler needs $0<aT<2$: with $a=1$, $T=2$ puts its
 pole at $-1$, and $T=3$ puts it at $-2$. Stability of an approximation does not
 guarantee accurate decay; backward Euler and trapezoidal results also change with $T$.
 
-## Expected usage
+## Engineering interpretation
 
-1. Open **Sampling and the z-plane** and choose **Aliasing and hold**. Use
-   $f=70$ Hz, $f_s=100$ Hz and a 0.1 s signal window. Predict the alias before
-   revealing the interpretation. The sample markers lie on both cosine curves.
-2. Enable **Show zero-order hold**. Compare the staircase with the continuous
-   curves. Set **Loop crossover** to 20 rad/s and inspect the hold-phase value.
-   Increase $f_s$ to 115 Hz to meet the 5° hold allowance, then go above 140 Hz
-   to satisfy the separate strict sampling condition for a 70 Hz signal.
+A digital loop needs samples that retain the intended signal information and
+a sampled model that represents the plant usefully. Avoid treating these as one
+test: an accurate integrator cannot undo aliasing, and a high sample rate does
+not excuse an incorrect discrete model. First identify the signal bandwidth and
+phase budget, then examine the pole map and response of the chosen implementation.
+
+| Quantity | Values in the example | Purpose |
+|---|---|---|
+| Cosine $f$, sampling rate $f_s$ | 70 Hz, 100 Hz | Demonstrate a 30 Hz alias |
+| Signal interval | 0–0.1 s | Resolve continuous curves between samples |
+| Crossover $\omega_c$ | 20 rad/s | Quantify hold-phase loss separately |
+| Continuous decay $a$ | 1 s⁻¹, $x_0=1$, zero input | Compare the same free mode |
+| Pole-map period $T$ | 0.5, 2, 3 s; animated sweep 0.5→3 s | Cross Forward Euler's stability boundary |
+| GIF response view | 0–15 s of physical time | Keep the early free-response samples visible at a common scale |
+| Animation playback | 8 s, repeating | Compare periods; the physical axes retain their own units |
 
 ![A 70 Hz cosine and its 30 Hz alias share samples at 100 samples per second](../assets/sampling.png)
 
-3. Switch **Experiment** to **Map a continuous pole**, set $a=1$ s⁻¹ and move
-   $T$ through 0.5, 2 and 3 s. Predict which method leaves the unit circle.
-   Negative discrete poles give alternating samples; magnitude above one gives growth.
-4. To reproduce the animation below, select **Record GIF**, capture $T=0.5$ s
-   as the initial state and $T=3$ s as the final state, and leave $a=1$ fixed.
-   Choose a 3 s GIF duration. The app solves every intermediate model and keeps
-   axes fixed. It shortens the displayed sequence when growth would hide the
-   other traces; the omitted-samples label explains the shorter window.
+The static figure shows why a measurement alone cannot distinguish the 70 Hz
+cosine from the 30 Hz cosine: every sample lies on both continuous curves.
+The staircase represents held samples, not ideal reconstruction. To design an
+anti-aliasing measurement chain, check the maximum analogue signal frequency,
+allow an appropriate filter transition band, and choose the sample rate above
+the strict reconstruction limit. At 115 Hz, the hold-phase allowance at 20 rad/s
+is met, but a 70 Hz measurement still fails the separate Nyquist condition.
+
+The next experiment has no sinusoidal input. It compares free-decay multipliers
+for $\dot x=-x$. At $T=0.5$ s all four multipliers have magnitude below one.
+At $T=2$ s, Forward Euler reaches $-1$, giving sustained alternation. At $T=3$ s
+it reaches $-2$, giving alternating growth, while the exact pole stays positive
+inside the unit circle. Keep the circle and $z=-2$ visible on the same scale;
+zooming around zero alone would hide the instability mechanism.
 
 ![Exact and approximate pole maps as T increases from 0.5 to 3 seconds with a=1](../assets/sampling.gif)
 
-The PNG illustrates **aliasing**; the GIF illustrates **numerical pole mapping**.
-The GIF's 3 s playback is independent of the physical sample interval $T$.
-Insert it into Marp with `![Pole mapping](sampling.gif)`. For the continuous
-pole interpretation, see [Poles and time response](poles.md).
+The repeating **8 s parameter loop** sweeps $T$ from 0.5 to 3 s at fixed $a=1$.
+Each frame recomputes a separate discrete model. Playback time is neither the
+sample interval nor elapsed time in one physical run. The response plot shows
+actual state values in a fixed 0–15 s view. Stable or boundary sequences can have
+later samples outside that view; their disappearance beyond 15 s does not mean
+that a mode has decayed. Separately, a shorter computed display sequence and its
+omitted-samples label prevent explosive growth from hiding other methods. The
+standalone calculations below retain their complete selected sample sequences.
+
+Check $|z|$ for stability, compare the multiplier with $e^{-aT}$ for accuracy,
+and compare the resulting time histories. Stable Backward Euler and trapezoidal
+models can still have inaccurate decay or alternating signs. In an actual
+feedback loop, also include hold and computation delay, check the complete
+sampled-loop poles, and keep frequency units consistent: $\omega=2\pi f$.
+For the continuous-pole interpretation, see [Poles and time response](poles.md).
 
 ## Standalone Python calculations
 

@@ -16,6 +16,7 @@ def test_capture_export_and_invalidate_old_download():
     app.button(key="capture_initial_poles").click().run()
     app.slider(key="poles_zeta").set_value(0.8).run()
     app.button(key="capture_final_poles").click().run()
+    assert app.slider(key="gif_duration_poles").value == 8.0
     app.slider(key="gif_duration_poles").set_value(3.0).run()
     app.button(key="create_gif_poles").click().run(timeout=90)
     assert not app.exception, [e.value for e in app.exception]
@@ -25,13 +26,15 @@ def test_capture_export_and_invalidate_old_download():
     duration, data = snapshots["gif"]
     assert duration == 3.0
     with Image.open(BytesIO(data)) as gif:
-        assert gif.n_frames == 30
+        assert 2 <= gif.n_frames <= 15
         assert gif.size == (1280, 720)
+        assert gif.info["duration"] >= 800
         elapsed = 0
         for i in range(gif.n_frames):
             gif.seek(i)
             elapsed += gif.info["duration"]
         assert elapsed == 3000
+        assert gif.info["duration"] >= 800
     assert len(app.get("download_button")) == 1
     app.button(key="capture_final_poles").click().run()
     assert "gif" not in app.session_state["recording_snapshots_poles"]

@@ -62,36 +62,56 @@ A stable system's transients decay towards that solution. With an
 integrator, the zero-initial-condition output can retain a constant offset;
 the probe is not a claim that this transient or offset has been included.
 
-## Expected usage
+## Engineering method and interpretation
 
-1. Choose **Bode construction**, $K=10$, $a=1$ rad s$^{-1}$, with the zero
-   and integrator disabled. Enable **Show magnitude asymptote**.
-2. Set **Probe frequency log₁₀(ω)** to 0, meaning $\omega=1$ rad s$^{-1}$.
-   Expect magnitude 16.9897 dB, amplitude ratio $5\sqrt2\approx7.0711$,
-   and phase $-45^\circ$.
-3. Increase $a$. Predict how the corner moves before inspecting the curve.
-   The low-frequency level stays at 20 dB because $K$ remains 10.
-4. Add a zero at $b=5$ rad s$^{-1}$. Reflect it into the right half-plane.
-   The magnitude curve stays the same while the phase curve changes.
-5. Add an integrator and identify its $-20$ dB/decade slope and
-   $-90^\circ$ phase contribution.
+Use a factorised model to predict where a design changes gain or phase,
+then evaluate the exact response near the frequencies that matter. A
+straight-line asymptote is useful for structure and slope; it is inaccurate
+near a corner and should not be used as an exact amplitude measurement there.
+
+| Quantity | Static example | Animated sweep |
+|---|---|---|
+| Model | $K/(1+s/a)$ | Same normalised factor |
+| Gain $K$ | 10 | Fixed at 10 |
+| Pole corner $a$ | 1 rad s$^{-1}$ | 0.2 to 5 rad s$^{-1}$ |
+| Probe frequency $\omega$ | 1 rad s$^{-1}$ | Fixed at 1 rad s$^{-1}$ |
+| Extra zero / integrator | Neither | Neither |
+| Animation playback | Not applicable | 8 s, looping |
+
+The static calculation at the corner gives 16.9897 dB, amplitude ratio
+$5\sqrt2\approx7.0711$, and phase $-45^\circ$. The 3.0103 dB separation
+from the intersecting magnitude asymptotes is the expected corner error,
+not a numerical defect. The sinusoidal probe translates these two Bode
+coordinates into the relative amplitude and timing of a measured output.
 
 ![Bode construction and sinusoidal probe for K=10 and pole corner 1 rad/s](../assets/bode.png)
 
-The static example uses the Lecture 14 first-order worked setting. The
-amplitude and phase readout should agree with the time-domain probe.
+The static figure uses the Lecture 14 first-order worked setting. Compare
+the exact curve with its asymptote near 1 rad s$^{-1}$, and connect the
+phase lag with the displacement of the output sinusoid.
 
 ![Pole corner moves from 0.2 to 5 rad/s while gain and probe frequency stay fixed](../assets/bode.gif)
 
-The GIF sweeps $a=0.2\rightarrow5$ rad s$^{-1}$ at $K=10$, with a fixed
-probe frequency $\omega=1$ rad s$^{-1}$. As the pole moves left, attenuation
-and phase lag at the selected frequency decrease. The axes and labels stay
-present so the moving corner can be interpreted quantitatively.
+The eight-second loop moves the pole left while preserving DC gain.
+At the fixed 1 rad s$^{-1}$ probe, amplitude ratio rises from approximately
+1.961 to 9.806 and phase changes from $-78.69^\circ$ to $-11.31^\circ$.
+The output follows the input more closely at this frequency as the pole
+corner moves above it. This illustrates increasing bandwidth without
+confounding the comparison by changing low-frequency gain.
 
-To recreate the GIF, keep the zero and integrator disabled and set the probe
-slider to 0. Enter **Record GIF**, capture $a=0.2$, change only $a$ to 5,
-and capture the final state. Choose 3–8 seconds, then use **Create GIF** and
-**Download GIF**. Keep the factor toggles unchanged between snapshots.
+The normalisation matters for engineering interpretation: varying $a$ in
+$K/(s+a)$ would change DC gain as well. Here the numerator is $Ka$, so the
+constant 20 dB low-frequency level is an intentional design constraint.
+A frequency band around the corners and the probe, such as 0.01–100
+rad s$^{-1}$, exposes the transition more clearly than several unnecessary
+decades of asymptotic behaviour.
+
+For further analysis, compare left- and right-half-plane zeros at the same
+$b=5$ rad s$^{-1}$. Identical magnitude does not imply identical phase or
+feedback performance. Adding an integrator illustrates greater low-frequency
+gain and a $-90^\circ$ phase penalty. In that case, interpret the sinusoidal
+probe as a particular solution; it omits any offset retained from initial
+conditions. The GIF playback time is independent of the sinusoid's time axis.
 
 ## Reproduce the calculation in Python
 

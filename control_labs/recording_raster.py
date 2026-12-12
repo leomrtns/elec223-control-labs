@@ -16,6 +16,7 @@ from threading import RLock
 import numpy as np
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
+from matplotlib.font_manager import FontProperties
 from matplotlib.patches import Ellipse, Rectangle
 from matplotlib.transforms import blended_transform_factory
 from PIL import Image
@@ -82,6 +83,7 @@ def scene_bounds(all_frames) -> Bounds:
     receive identical limits, including the shared frequency axes of Bode plots.
     """
     extrema = defaultdict(lambda: [float("inf"), -float("inf")])
+    explicit = {}
     settings = {}
     matches = {}
 
@@ -101,6 +103,15 @@ def scene_bounds(all_frames) -> Bounds:
             for xref, yref in _axis_refs(figure):
                 for reference in (xref, yref):
                     settings[(index, reference)] = axis = _axis(layout, reference)
+                    if axis.get("range") is not None and axis.get("autorange") is not True:
+                        values = _values(axis["range"])
+                        if values.size == 2 and np.isfinite(values).all():
+                            if axis.get("type") == "log":
+                                values = np.power(10., values)
+                            if np.isfinite(values).all():
+                                previous = explicit.get((index, reference), values)
+                                explicit[(index, reference)] = [min(*previous, *values),
+                                                                 max(*previous, *values)]
                     if axis.get("matches"):
                         matches[(index, reference)] = (index, axis["matches"])
                     extrema[(index, reference)]
@@ -114,6 +125,16 @@ def scene_bounds(all_frames) -> Bounds:
                     if reference != "paper" and "domain" not in reference:
                         collect(index, reference, [shape.get(dimension + "0"), shape.get(dimension + "1")])
 
+    # A documentation viewport is intentional: respect its range even when
+    # contextual asymptotes or off-band frequency data extend much further.
+    # Linked subplots inherit that same viewport, not their off-band data limits.
+    for _ in range(len(matches) + 1):
+        for left, right in matches.items():
+            if left in explicit or right in explicit:
+                low, high = explicit.get(left, explicit.get(right))
+                other_low, other_high = explicit.get(right, (low, high))
+                explicit[left] = explicit[right] = [min(low, other_low), max(high, other_high)]
+    extrema.update(explicit)
     # A small union is enough here: scenes have at most a few Cartesian axes.
     for _ in range(len(matches) + 1):
         for left, right in matches.items():
@@ -121,7 +142,8 @@ def scene_bounds(all_frames) -> Bounds:
             hi = max(extrema[left][1], extrema[right][1])
             extrema[left] = [lo, hi]
             extrema[right] = [lo, hi]
-    return {key: _limits(*values, settings.get(key, {}).get("type") == "log")
+    return {key: tuple(map(float, explicit[key])) if key in explicit else
+            _limits(*values, settings.get(key, {}).get("type") == "log")
             for key, values in extrema.items()}
 
 
@@ -147,6 +169,25 @@ def _panels(count):
     rows = int(np.ceil(count / columns))
     return [(0.075 + 0.5 * (i % columns), 0.18 + (rows - i // columns - 1) * 0.58 / rows,
              0.385, 0.43 / rows) for i in range(count)]
+
+
+def _wrap_title(value, renderer, available_width):
+    """Keep model subtitles separate and fit dynamic values into their panel."""
+    font = FontProperties(size=11, weight="bold")
+    lines = []
+    for paragraph in _text(value).splitlines():
+        current = ""
+        for word in paragraph.split():
+            candidate = (current + " " + word).strip()
+            measured_width = renderer.get_text_width_height_descent(candidate, font, ismath=False)[0]
+            if current and measured_width > available_width:
+                lines.append(current)
+                current = word
+            else:
+                current = candidate
+        if current:
+            lines.append(current)
+    return "\n".join(lines)
 
 
 def _draw_shapes(axis, shapes, xref, yref):
@@ -241,7 +282,8 @@ def render_frame(figures, *, title, caption, bounds=None, width=1280, height=720
             panel_title = _text(layout.get("title", {}).get("text", ""))
             if panel_title:
                 canvas_figure.text(left + panel_width / 2, bottom + panel_height + 0.04,
-                                   "\n".join(textwrap.wrap(panel_title, width=58)), ha="center", va="bottom",
+                                   _wrap_title(panel_title, canvas.get_renderer(), panel_width * width - 8),
+                                   ha="center", va="bottom",
                                    fontsize=11, fontweight="bold")
             axes = {}
             for xref, yref in _axis_refs(figure):

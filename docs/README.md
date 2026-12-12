@@ -1,16 +1,28 @@
 # Recreate the control-lab calculations
 
-These tutorials connect the seven Streamlit activities to the ELEC223 lectures. Each explains why the experiment matters, states its equations, gives a worked set of controls with a figure and animation, and recreates the calculations in **Python** and **MATLAB**. Try predicting the result before running the calculation or moving a control.
+These tutorials connect the seven activities to the ELEC223 lectures. Each explains why the experiment matters, states its equations, and uses figures, parameter tables and animations to develop an **engineering method**. Python and MATLAB examples let you reproduce the calculations independently of the app. Predict what should change before running an experiment.
 
 | Activity | Course connection | Recreate and investigate |
 |---|---|---|
-| [Physical models and PID](tutorials/pid.md) | Lectures 1–4 | Compare P, PI, PD and PID on a mass–spring–damper plant; measure rise, settling, overshoot and tracking error. |
+| [Physical models and PID](tutorials/pid.md) | Lectures 1–4 | Investigate all seven P/I/D combinations, practical circuit or firmware knobs, transient performance and zero-error tracking. |
 | [Poles and time response](tutorials/poles.md) | Lectures 5–7 | Link damping and natural frequency to pole locations and time-domain responses. |
 | [Root-locus construction](tutorials/root-locus.md) | Lectures 8–9 | Follow characteristic roots through breakaway and a stability boundary as gain changes. |
 | [Bode construction](tutorials/bode.md) | Lecture 14 | Combine gain, pole, zero and integrator contributions; interpret one frequency in time. |
 | [Margins and compensation](tutorials/compensation.md) | Lectures 9, 14–16 | Size PI, lead and lag controllers, reset crossover gain, then verify the full loop. |
 | [Sampling and the z-plane](tutorials/sampling.md) | Lectures 10–13 | Recreate aliasing, hold phase loss, and stable or unstable numerical pole maps. |
 | [State space and hidden modes](tutorials/state-space.md) | Lectures 4, 17–18 | Set initial states, distinguish internal stability from output behaviour, and test controllability/observability. |
+
+## Use each figure as engineering evidence
+
+The “expected usage” sections describe the method and interpretation, rather than a sequence of software buttons:
+
+1. Specify the plant, feedback sign, input, output units and initial state. Decide what acceptable tracking, damping, error or bandwidth would mean for that experiment.
+2. Predict the change in poles, frequency response or sampled behaviour before varying one parameter. Retain a meaningful baseline under the same input.
+3. Read the entire relationship: a faster rise can accompany larger overshoot; a quiet sensor can hide an unstable state; a visually smooth waveform can be an alias.
+4. Check stability and the conditions behind a final-value or settling claim. A short response window does not prove zero error or eventual decay. Challenge the result with a longer window when needed.
+5. Translate a promising ideal model into actuator, sensor, noise, sampling and implementation constraints. The plots do not model every hardware limitation.
+
+Each worked example states its settings in a compact table. [Axis and animation choices](axis-ranges.md) explain which views emphasise the relevant motion and which require a longer physical-time window.
 
 ## Run the app and Python examples
 
@@ -60,9 +72,9 @@ The images are generated from the app's numerical scene builders, not from manua
 uv run --no-project --python .venv/bin/python python scripts/generate_docs_assets.py
 ```
 
-The generator also supports `--only pid` and `--stills-only`; use `--help` for the complete activity names. It writes the seven PNGs and seven GIFs referenced by the tutorials. Regeneration overwrites those generated files. GIFs are three-second parameter sweeps at 10 frames/s, with fixed axes, physical labels, equations and changing values. Playback time is separate from response time in seconds on a plot.
+The generator also supports `--only pid pid-pi` and `--stills-only`; use `--help` for the complete example names. It writes thirteen PNG/GIF pairs, including all seven PID term combinations, and an [auditable parameter/range manifest](assets/manifest.json). Regeneration overwrites those generated files. Every documentation GIF loops over **eight seconds**, with a five-frame/s transition and about one second at each endpoint to read the values. Axes remain fixed across each sweep. Playback time is separate from physical response time on a plot: the PD example shows 0–1 s, while a slower integral loop needs a longer view.
 
-To make your own in the app, choose **Record GIF**, capture initial and final numerical settings of the same experiment, choose **3–8 seconds**, then create and download. Keep the model, input, controller family and overlays the same in both snapshots. A saved GIF can be inserted in Marp with an ordinary Markdown image:
+The app is an optional way to explore the same model. To make your own export there, use **Record GIF** to capture two numerical settings of the same experiment and create/download the result; its playback duration defaults to eight seconds and includes endpoint pauses. Keep the model, input, controller family and overlays the same in both snapshots. A saved GIF can be inserted in Marp with an ordinary Markdown image:
 
 ```markdown
 ![Effect of derivative gain](assets/pid.gif)

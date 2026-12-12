@@ -6,9 +6,11 @@ Use ``--only pid state-space`` to rebuild selected activities, or
 ``--stills-only`` for a quick static-image check. Paths resolve relative to this
 script, so the command also works from another working directory.
 
-The PNGs show the representative lecture settings below. The three-second GIFs
-recompute the same physical models at 30 parameter snapshots, using the same
-renderer as the app's recording mode. They do not interpolate plotted curves.
+The PNGs show the representative lecture settings below. The eight-second GIFs
+recompute the same physical models at five frames per second, using the same
+renderer as the app's recording mode, with a pause at each endpoint. They do not
+interpolate plotted curves. ``docs/assets/manifest.json`` records the recipes,
+viewports and timing so the examples can be audited and checked automatically.
 """
 
 from __future__ import annotations
@@ -16,6 +18,8 @@ from __future__ import annotations
 import argparse
 from copy import deepcopy
 from dataclasses import dataclass
+import json
+import math
 import os
 from pathlib import Path
 import sys
@@ -39,8 +43,9 @@ from control_labs.recording_scenes import scene_figures  # noqa: E402
 from control_labs.state_space import state_space_scene  # noqa: E402
 
 
-GIF_SECONDS = 3.0
-GIF_FPS = 10
+GIF_SECONDS = 8.0
+GIF_FPS = 5
+ENDPOINT_HOLD_SECONDS = .8
 DIMENSIONS = (1280, 720)
 
 
@@ -52,63 +57,175 @@ class Example:
     still: dict
     still_caption: str
     renderer: Callable
+    axis_limits: dict
+    still_axis_limits: dict
+    axis_rationale: str
 
 
-def _example(activity, initial, final_changes, still_changes, still_caption):
+def _example(activity, initial, final_changes, still_changes, still_caption, *,
+             axis_limits=None, still_axis_limits=None, axis_rationale=""):
     """Keep one complete parameter schema at both GIF endpoints."""
     renderer = {"pid": pid_scene, "state_space": state_space_scene}.get(activity)
     if renderer is None:
         renderer = lambda values: scene_figures(activity, values)
     return Example(activity, initial, dict(initial, **final_changes),
-                   dict(initial, **still_changes), still_caption, renderer)
+                   dict(initial, **still_changes), still_caption, renderer,
+                   axis_limits or {}, still_axis_limits if still_axis_limits is not None else axis_limits or {},
+                   axis_rationale)
 
 
 def examples():
     """Lecture recipes; numerical values use the app's physical units."""
-    return {
+    recipes = {
         "poles": _example(
             "poles",
             dict(family="Second order", constraint="Same natural frequency", zeta=.1,
                  omega=2., comparison=False, kind="Step", horizon=12.),
             dict(zeta=1.2), dict(zeta=.4, comparison=True, other_zeta=.8),
-            "Lectures 5–7 · ζ = 0.4 versus ζ = 0.8 at ωₙ = 2 rad/s · unit step · zero initial conditions"),
+            "Lectures 5–7 · ζ = 0.4 versus ζ = 0.8 at ωₙ = 2 rad/s · unit step · zero initial conditions",
+            axis_limits={"0.x": [-4.2, .4], "0.y": [-2.3, 2.3], "1.x": [0., 12.], "1.y": [-.05, 1.8]},
+            still_axis_limits={"0.x": [-2.5, .3], "0.y": [-2.3, 2.3], "1.x": [0., 12.], "1.y": [-.05, 1.4]},
+            axis_rationale="The pole view includes the entire ζ=.1→1.2 trajectory at ωₙ=2. "
+                           "The response range retains the ζ=.1 peak≈1.729. The common 12 s window "
+                           "does not imply that this low-damping response has settled; its approximate "
+                           "2% settling time is 20 s."),
         "root-locus": _example(
             "root",
             dict(index=3, gain=0., show_rules=True, horizon=4.),
             dict(gain=8.), dict(gain=6.),
-            "Lecture 8 · K = 6 · characteristic roots −3, ±j√2 · stability boundary"),
+            "Lecture 8 · K = 6 · characteristic roots −3, ±j√2 · stability boundary",
+            axis_limits={"0.x": [-3.6, .6], "0.y": [-1.9, 1.9], "1.x": [0., 4.]},
+            axis_rationale="The pole view contains all selected characteristic roots for K=0→8, "
+                           "including the origin and the K=6 crossing. Distant asymptote guides and "
+                           "the rest of the contextual K≤15 locus do not set the viewport. The 4 s response "
+                           "window shows the emerging unstable oscillation without huge late growth."),
         "bode": _example(
             "bode",
             dict(gain=10., a=.2, add_zero=False, integrator=False,
                  show_asymptote=True, show_phase=False, selected=1.),
             dict(a=5.), dict(a=1.),
-            "Lecture 14 · G(s) = 10/(1+s) · probe ω = 1 rad/s · corner magnitude −3 dB relative to DC"),
+            "Lecture 14 · G(s) = 10/(1+s) · probe ω = 1 rad/s · corner magnitude −3 dB relative to DC",
+            axis_limits={"0.x": [.01, 100.], "0.x2": [.01, 100.], "0.y": [-60., 25.],
+                         "0.y2": [-100., 10.], "1.x": [0., 8*math.pi], "1.y": [-10.5, 10.5]},
+            axis_rationale="The 0.01–100 rad/s band surrounds every moving corner a=.2→5. In this band "
+                           "the pole contribution reaches −53.98 dB and total magnitude spans −33.98..20 dB; "
+                           "phase stays within −89.89..0°. Fixed y limits exclude off-band data and "
+                           "the irrelevant −180° construction guide. Every signal value inside the "
+                           "visible frequency band remains in view. The probe shows four full periods."),
         "compensation": _example(
             "compensation",
             dict(plant_name="1/(s+1) · PI example", kind="Lead", phi=5., centre=4.,
-                 target=2., auto_gain=True, horizon=8.),
+                 target=2., auto_gain=True, horizon=3.),
             dict(phi=60.), dict(kind="PI", zero=.2, pole=.02, horizon=30.),
-            "Lecture 15 · P(s) = 1/(s+1) · PI zero ωᵢ = 0.2 rad/s · target crossover 2 rad/s · Kp ≈ 2.225, Ki ≈ 0.445"),
+            "Lecture 15 · P(s) = 1/(s+1) · PI zero ωᵢ = 0.2 rad/s · target crossover 2 rad/s · Kp ≈ 2.225, Ki ≈ 0.445",
+            axis_limits={"0.x": [.01, 100.], "0.x2": [.01, 100.], "0.y": [-45., 40.],
+                         "0.y2": [-190., 70.], "2.x": [0., 3.], "2.y": [-.05, 1.05]},
+            still_axis_limits={"0.x": [.01, 100.], "0.x2": [.01, 100.], "0.y": [-45., 40.],
+                               "0.y2": [-190., 70.], "2.x": [0., 30.], "2.y": [-.05, 1.05]},
+            axis_rationale="The 0.01–100 rad/s band includes the PI zero at .2, crossover at 2 and all "
+                           "Lead breaks (about 1.07..14.93 rad/s). Y limits retain every visible factor, "
+                           "the PI low-frequency boost and the −180° margin reference. The Lead sweep "
+                           "and same-gain baseline have worst 2% settling≈1.894 s, so a 3 s response "
+                           "window is sufficient. The separate PI still uses 30 s to show its slow tail."),
         "sampling": _example(
             "sampling",
             dict(mode="Map a continuous pole", a=1., interval=.5),
             dict(interval=3.),
             dict(mode="Aliasing and hold", frequency=70., sample_rate=100., duration=.1,
                  show_hold=True, crossover=20.),
-            "Lectures 10–13 · 70 Hz and 30 Hz cosines share their 100 Hz samples · zero-order hold shown"),
+            "Lectures 10–13 · 70 Hz and 30 Hz cosines share their 100 Hz samples · zero-order hold shown",
+            axis_limits={"0.x": [-2.3, 1.3], "0.y": [-1.3, 1.3], "1.x": [0., 15.]},
+            still_axis_limits={"0.x": [0., .1], "0.y": [-1.1, 1.1]},
+            axis_rationale="The z-plane retains the entire unit circle and the FE endpoint z=−2. "
+                           "The common 0..15 s response view is explicitly labelled; later time samples are "
+                           "outside the viewport. The app's independent bounded-growth sample cutoff and "
+                           "its warning remain unchanged; amplitudes are never rescaled. All final T=3 s "
+                           "displayed samples through 12 s remain visible. The PNG instead shows aliasing over 0.1 s."),
         "pid": _example(
             "pid",
             dict(kind="PD", mass=1., damping=10., stiffness=20., kp=300., ki=0., kd=0.,
-                 horizon=2., comparison=False, overlays=["P"], measure_guides=True),
+                 horizon=1., comparison=False, overlays=["P"], measure_guides=True),
             dict(kd=10.), dict(kd=10.),
-            "Lecture 1 · m = 1 kg, b = 10 N s/m, k = 20 N/m · PD: Kp = 300, Kd = 10 · P overlay: Kp = 300"),
+            "Lecture 1 · m = 1 kg, b = 10 N s/m, k = 20 N/m · PD: Kp = 300, Kd = 10 · P overlay: Kp = 300",
+            axis_limits={"0.x": [0., 1.]},
+            axis_rationale="PD with Kd=0→10 settles in about .772→.290 s, so 0..1 s displays the "
+                           "transient and its tail. Fixed y bounds include all swept overshoots and the "
+                           "unchanged P comparator. Derivative action does not remove the .0625 m final error."),
         "state-space": _example(
             "state_space",
             dict(model="Hidden mode", hidden_rate=-.8, input_coupling=0., output_coupling=0.,
                  force=0., x1_initial=1., x2_initial=1., horizon=4.),
             dict(hidden_rate=.8), dict(hidden_rate=2.),
-            "Lectures 17–18 · A = diag(−1, 2), B₂ = C₂ = 0 · u = 0 · x(0) = [1, 1]ᵀ · y = x₁"),
+            "Lectures 17–18 · A = diag(−1, 2), B₂ = C₂ = 0 · u = 0 · x(0) = [1, 1]ᵀ · y = x₁",
+            axis_limits={"0.x": [-1.3, 1.1], "0.y": [-1.1, 1.1], "1.x": [0., 4.],
+                         "1.x2": [0., 4.], "1.y": [0., 1.1], "1.y2": [0., 26.]},
+            still_axis_limits={"0.x": [-1.3, 2.3], "0.y": [-1.4, 1.4], "1.x": [0., 4.],
+                               "1.x2": [0., 4.], "1.y": [0., 1.1], "1.y2": [0., 3100.]},
+            axis_rationale="The common 4 s window separates measured y=x₁=e^(−t) from hidden x₂=e^(λ₂t). "
+                           "The GIF hidden-state maximum is exp(3.2)≈24.53; the separate lecture λ₂=2 PNG "
+                           "reaches exp(8)≈2981 and needs its own 0..3100 scale. The measured output "
+                           "remains visible on its own axis in both cases."),
     }
+    pid_cases = {
+        "pid-p": ("P", 20., 0., 0., {"kp": 300.}, 1.,
+                  "P: Kp=20→300 changes final displacement .5→.9375 m and increases overshoot; 1 s retains the transient."),
+        "pid-i": ("I", 0., 10., 0., {"ki": 100.}, 12.,
+                  "I: Ki=10→100 has worst observed 2% settling≈7.86 s; 12 s retains the oscillatory tail."),
+        "pid-d": ("D", 0., 0., 5., {"kd": 50.}, 20.,
+                  "D: Kd=5→50 creates a fast pulse and a slower return toward zero. The 20 s window "
+                  "shows the long tail; a labelled initial 1 s inset shows the same trace's rapid rise. "
+                  "Final error stays 1 m; normalized rise, settling and overshoot "
+                  "are undefined for a zero final displacement."),
+        "pid-pi": ("PI", 30., 10., 0., {"ki": 70.}, 20.,
+                   "PI: fixed Kp=30, Ki=10→70 requires 20 s to retain the slow initial 14.25 s settling tail; final value 1 m."),
+        "pid-id": ("ID", 0., 70., 0., {"kd": 30.}, 20.,
+                   "ID: fixed Ki=70, Kd=0→30 reduces overshoot but increases settling from≈5.08 to 12.85 s; "
+                   "20 s retains both tails."),
+        "pid-pid": ("PID", 350., 300., 0., {"kd": 50.}, 2.,
+                    "PID: fixed Kp=350, Ki=300, Kd=0→50 needs 2 s because initial settling≈1.071 s "
+                    "exceeds 1 s; final settling≈.831 s."),
+    }
+    for name, (kind, kp, ki, kd, changes, horizon, rationale) in pid_cases.items():
+        initial = dict(kind=kind, mass=1., damping=10., stiffness=20., kp=kp, ki=ki, kd=kd,
+                       horizon=horizon, comparison=False, overlays=[], measure_guides=True)
+        final = dict(initial, **changes)
+        caption = (f"Lecture 1 · {kind}: Kp = {final['kp']:g}, Ki = {final['ki']:g}, Kd = {final['kd']:g} · "
+                   f"m = 1 kg, b = 10 N s/m, k = 20 N/m · response window {horizon:g} s")
+        limits = {"0.x": [0., horizon]}
+        if kind == "D":
+            limits.update({"0.x2": [0., 1.], "0.y2": [0., .9]})
+        recipes[name] = _example("pid", initial, changes, changes, caption,
+                                 axis_limits=limits, axis_rationale=rationale)
+    return recipes
+
+
+def _figures(example, parameters, *, still=False):
+    """Apply documented viewports without changing the numerical model."""
+    figures = example.renderer(deepcopy(parameters))
+    if example.activity == "pid" and parameters.get("kind") == "D":
+        # The full 20 s view is needed to see the return toward zero, while
+        # the early rise is sub-second. Repeat exactly the existing trace in
+        # a labelled inset; no amplitudes, samples or model parameters change.
+        pulse = deepcopy(figures[0].data[0])
+        pulse.update(xaxis="x2", yaxis="y2", showlegend=False)
+        figures[0].add_trace(pulse)
+        figures[0].update_layout(
+            xaxis2=dict(domain=[.50, .97], anchor="y2", title="Time (s)"),
+            yaxis2=dict(domain=[.52, .91], anchor="x2", title="q (m)"))
+        figures[0].add_annotation(x=.735, y=.94, xref="paper", yref="paper", showarrow=False,
+                                  text="Initial 1 s (same data)", bgcolor="white")
+    limits = example.still_axis_limits if still else example.axis_limits
+    for key, values in limits.items():
+        figure_index, reference = key.split(".")
+        figure = figures[int(figure_index)]
+        axis_name = reference[0] + "axis" + reference[1:]
+        settings = getattr(figure.layout, axis_name)
+        axis_range = [math.log10(value) for value in values] if settings.type == "log" else values
+        figure.update_layout({axis_name: {"range": axis_range, "autorange": False}})
+    if example.activity == "sampling" and parameters.get("mode") == "Map a continuous pole":
+        figures[1].update_layout(title_text=figures[1].layout.title.text
+                                 + "<br>0–15 s view; later samples outside view")
+    return figures
 
 
 def _verify_gif(path):
@@ -117,12 +234,15 @@ def _verify_gif(path):
         if image.size != DIMENSIONS or image.info.get("loop") != 0:
             raise RuntimeError(f"Incorrect GIF dimensions or loop setting: {path}")
         frame_count = image.n_frames
-        duration_ms = 0
+        durations = []
         for index in range(frame_count):
             image.seek(index)
-            duration_ms += image.info.get("duration", 0)
-        if frame_count != round(GIF_SECONDS * GIF_FPS) or duration_ms != round(GIF_SECONDS * 1000):
+            durations.append(image.info.get("duration", 0))
+        duration_ms = sum(durations)
+        if not 2 <= frame_count <= round(GIF_SECONDS * GIF_FPS) or duration_ms != round(GIF_SECONDS * 1000):
             raise RuntimeError(f"Incorrect GIF frame count or duration: {path}")
+        if min(durations[0], durations[-1]) < ENDPOINT_HOLD_SECONDS * 1000:
+            raise RuntimeError(f"Missing endpoint pause: {path}")
     return frame_count, duration_ms
 
 
@@ -130,7 +250,7 @@ def generate(example, name, destination, stills_only=False):
     destination.mkdir(parents=True, exist_ok=True)
     title = TITLES[example.activity] + "\n" + equation_caption(example.activity, example.still)
     still_path = destination / f"{name}.png"
-    render_frame(example.renderer(deepcopy(example.still)), title=title,
+    render_frame(_figures(example, example.still, still=True), title=title,
                  caption=example.still_caption).save(still_path, optimize=True)
     print(f"{still_path.relative_to(destination)}: {still_path.stat().st_size / 1024:.0f} KiB", flush=True)
     if stills_only:
@@ -139,13 +259,37 @@ def generate(example, name, destination, stills_only=False):
     gif_title = TITLES[example.activity] + "\n" + equation_caption(example.activity, example.initial)
     gif_path = destination / f"{name}.gif"
     gif_path.write_bytes(make_gif(deepcopy(example.initial), deepcopy(example.final), GIF_SECONDS,
-                                  example.renderer, fps=GIF_FPS, title=gif_title))
+                                  lambda values: _figures(example, values), fps=GIF_FPS, title=gif_title,
+                                  endpoint_hold=ENDPOINT_HOLD_SECONDS))
     frames, duration_ms = _verify_gif(gif_path)
     changed = [key for key in example.initial if example.initial[key] != example.final[key]]
     print(f"{gif_path.relative_to(destination)}: {gif_path.stat().st_size / 1024:.0f} KiB, "
           f"{frames} frames, {duration_ms / 1000:g} s, loop forever\n"
           f"  {parameter_caption(example.initial, changed)} → "
           f"{parameter_caption(example.final, changed)}", flush=True)
+
+
+def _save_manifest(destination, recipes, selected):
+    path = destination / "manifest.json"
+    previous = json.loads(path.read_text()) if path.exists() else {}
+    recorded = previous.get("examples", {})
+    for name in selected:
+        example = recipes[name]
+        filenames = {"png": f"{name}.png", "gif": f"{name}.gif"}
+        recorded[name] = {
+            "activity": example.activity,
+            "initial": example.initial, "final": example.final, "still": example.still,
+            "static_caption": example.still_caption,
+            "axis_limits": {"gif": example.axis_limits, "still": example.still_axis_limits},
+            "axis_rationale": example.axis_rationale,
+            "filenames": filenames,
+            "bytes": {kind: (destination / filename).stat().st_size for kind, filename in filenames.items()
+                      if (destination / filename).is_file()},
+        }
+    manifest = dict(schema_version=1, duration_ms=round(GIF_SECONDS*1000), fps=GIF_FPS,
+                    dimensions=list(DIMENSIONS), endpoint_hold_seconds=ENDPOINT_HOLD_SECONDS,
+                    examples=recorded)
+    path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
 
 
 def main():
@@ -159,6 +303,7 @@ def main():
     selected = arguments.only or list(recipes)
     for name in selected:
         generate(recipes[name], name, arguments.output_dir.resolve(), arguments.stills_only)
+    _save_manifest(arguments.output_dir.resolve(), recipes, selected)
     suffixes = (".png",) if arguments.stills_only else (".png", ".gif")
     outputs = [arguments.output_dir / f"{name}{suffix}" for name in selected for suffix in suffixes]
     size = sum(path.stat().st_size for path in outputs)

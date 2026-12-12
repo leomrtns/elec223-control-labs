@@ -1,4 +1,5 @@
 - [Start here](/README.md)
+- [Axis and animation choices](/axis-ranges.md)
 - Calculation tutorials
   - [Physical models and PID](/tutorials/pid.md)
   - [Poles and time response](/tutorials/poles.md)

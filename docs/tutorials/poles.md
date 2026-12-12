@@ -52,38 +52,54 @@ The lecture's normalised form $a/(s+a)$ has the same time constant but final
 output 1. The app keeps the numerator at 1, so changing $a$ changes both decay
 rate and DC gain. At $a=0$ a step produces a ramp; $a<0$ gives growth.
 
-## Expected usage
+## Engineering method and interpretation
 
-1. Choose **Poles and time response**, **Second order**, and **Step**.
-2. Select **Same natural frequency**, with $\omega_n=2$ rad s$^{-1}$,
-   $\zeta=0.4$, comparison $\zeta=0.8$, and a 12 s time window.
-3. Predict which curve has greater overshoot before revealing the interpretation.
-   The expected overshoots are approximately 25.38% and 1.52%.
-4. Notice that the more damped response has a later first peak:
-   approximately 2.618 s rather than 1.714 s. Less overshoot does not mean an
-   earlier first peak at fixed $\omega_n$.
-5. Change to **Same damping ratio** and increase comparison $\omega_n$.
-   The response becomes faster while percentage overshoot stays the same.
-6. Try **Same real part**. Both underdamped pole pairs have the same
-   exponential decay rate; their oscillation frequencies can still differ.
+Separate the design questions before comparing responses: how much overshoot
+is acceptable, how quickly should the output settle, and what oscillation
+frequency can the application tolerate? Changing several quantities together
+can obscure which parameter improved one requirement at the expense of another.
+
+| Quantity | Static comparison | Animated sweep |
+|---|---|---|
+| Model and input | Second order; unit step from rest | Same |
+| Natural frequency $\omega_n$ | 2 rad s$^{-1}$ for both systems | Fixed at 2 rad s$^{-1}$ |
+| Damping ratio $\zeta$ | 0.4 compared with 0.8 | 0.1 to 1.2; one varying system |
+| Response time window | 12 s | Fixed at 12 s |
+| Animation playback | Not applicable | 8 s, looping |
+
+At fixed $\omega_n$, increasing $\zeta$ from 0.4 to 0.8 reduces overshoot
+from approximately 25.38% to 1.52%. The first peak occurs later, at 2.618 s
+rather than 1.714 s, even though the approximate 2% settling time decreases
+from 5 s to 2.5 s. An engineer should therefore state which measure of
+"faster" matters instead of treating peak time and settling time as synonyms.
 
 ![Second-order pole and step-response comparison at natural frequency 2 rad/s](../assets/poles.png)
 
-The static example links the labelled pole positions with the corresponding
-response. The shaded band marks output 0.98–1.02 for a unit step.
+The static figure links that overshoot/settling tradeoff with the pole
+locations. The shaded band marks output 0.98–1.02. It helps judge settling
+only when the response subsequently remains inside the band.
 
 ![Damping ratio changes from 0.1 to 1.2 with natural frequency fixed at 2 rad/s](../assets/poles.gif)
 
-The animation sweeps $\zeta=0.1\rightarrow1.2$ at $\omega_n=2$ rad s$^{-1}$.
-It passes through underdamping, critical damping, and overdamping. Observe the
-movement of both poles rather than judging damping from the response alone.
+The eight-second loop passes through underdamping, critical damping, and
+overdamping. Below critical damping the poles move around a circle of radius
+$\omega_n$; beyond it they split along the real axis. More damping does not
+keep making the response faster: for $\zeta>1$ the dominant real pole moves
+towards the origin. This is why avoiding overshoot alone is an incomplete
+transient specification.
 
-To recreate it in the app, select **Record GIF**, capture the initial state at
-$\zeta=0.1$, change only $\zeta$ to 1.2, and capture the final state. Keep
-**Second order**, **Same natural frequency**, **Step**, the time window, and
-comparison options unchanged. Choose a duration between 3 and 8 seconds,
-select **Create GIF**, then **Download GIF**. The GIF is a parameter sweep of
-separate systems; its playback time is different from the response time axis.
+The common 12 s axis makes the change visible without resizing each frame.
+At $\zeta=0.1$, the approximate 2% settling time is 20 s, so its early frames
+deliberately show an incompletely settled response. Extend the analysis window
+before making a settling-time claim. An 8 s playback is not an 8 s experiment;
+each frame represents a different system's response over the labelled 12 s.
+
+Two additional controlled comparisons distinguish the underlying effects.
+At fixed $\zeta$, increasing $\omega_n$ scales response time without changing
+percentage overshoot. At fixed $\zeta\omega_n$, underdamped systems have the
+same exponential decay rate but can have different oscillation and peak
+times. These are useful checks when a design change appears to improve one
+feature while another remains unchanged.
 
 ## Reproduce the calculation in Python
 

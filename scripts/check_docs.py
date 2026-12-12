@@ -5,6 +5,7 @@ reviewed documentation; this checker does not claim to execute MATLAB.
 """
 
 from pathlib import Path
+import json
 import os
 import re
 import subprocess
@@ -17,6 +18,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 ACTIVITIES = ("pid", "poles", "root-locus", "bode", "compensation", "sampling", "state-space")
+MEDIA_EXAMPLES = (*ACTIVITIES, "pid-p", "pid-i", "pid-d", "pid-pi", "pid-id", "pid-pid")
 
 
 def check_links():
@@ -39,25 +41,87 @@ def check_links():
 
 
 def check_media():
-    for name in ACTIVITIES:
+    manifest = json.loads((DOCS / "assets" / "manifest.json").read_text(encoding="utf-8"))
+    if (manifest.get("schema_version") != 1 or manifest.get("duration_ms") != 8000
+            or manifest.get("fps") != 5 or manifest.get("dimensions") != [1280, 720]
+            or set(manifest.get("examples", {})) != set(MEDIA_EXAMPLES)):
+        raise ValueError("Media manifest must cover the thirteen eight-second tutorial examples.")
+    for name in MEDIA_EXAMPLES:
+        entry = manifest["examples"][name]
         for extension in ("png", "gif"):
             path = DOCS / "assets" / f"{name}.{extension}"
+            if (entry.get("filenames", {}).get(extension) != path.name
+                    or entry.get("bytes", {}).get(extension) != path.stat().st_size):
+                raise ValueError(f"Media file disagrees with its recorded recipe: {path.name}")
             with Image.open(path) as image:
                 if image.size != (1280, 720):
                     raise ValueError(f"Unexpected figure size: {path.name}: {image.size}")
                 if extension == "gif":
-                    if image.n_frames != 30 or image.info.get("loop") != 0:
+                    if not 2 <= image.n_frames <= 40 or image.info.get("loop") != 0:
                         raise ValueError(f"Unexpected animation frames or loop setting: {path.name}")
                     milliseconds = 0
+                    first_duration = image.info["duration"]
                     for frame in range(image.n_frames):
                         image.seek(frame)
                         image.load()
                         milliseconds += image.info["duration"]
-                    if milliseconds != 3000:
+                    if milliseconds != 8000:
                         raise ValueError(f"Unexpected animation playback duration: {path.name}")
+                    if first_duration < 800 or image.info["duration"] < 800:
+                        raise ValueError(f"Missing readable endpoint pauses: {path.name}")
                 else:
                     image.verify()
-    print("Published media: 7 PNGs and 7 looping, three-second GIFs passed")
+    print("Published media: 13 PNGs and 13 eight-second GIFs with endpoint pauses passed")
+
+
+def check_motion():
+    """Check changing numerical traces, not merely a changing caption.
+
+    Compare endpoint traces in the fixed physical viewport. A symmetric nearest
+    point distance detects pole motion and changes in response shape even when
+    numerical solvers use different sample counts. Empty/off-screen traces and
+    the log-axis origin do not establish visible motion.
+    """
+    import numpy as np
+    from scipy.spatial import cKDTree
+    from generate_docs_assets import _figures, examples
+    from control_labs.recording_raster import scene_bounds
+
+    for name, example in examples().items():
+        first, last = (_figures(example, values) for values in (example.initial, example.final))
+        bounds = scene_bounds([first, last])
+
+        def normalized_points(figure, trace, index):
+            axes = [getattr(trace, dimension+"axis", None) or dimension for dimension in ("x", "y")]
+            columns = [np.asarray(getattr(trace, dimension, []), dtype=float).reshape(-1)
+                       for dimension in ("x", "y")]
+            if len(columns[0]) != len(columns[1]) or not len(columns[0]):
+                return np.empty((0, 2))
+            points = np.column_stack(columns)
+            mask = np.isfinite(points).all(axis=1)
+            for dimension, reference in enumerate(axes):
+                low, high = bounds[(index, reference)]
+                mask &= (points[:, dimension] >= low) & (points[:, dimension] <= high)
+                setting = getattr(figure.layout, reference[0]+"axis"+reference[1:])
+                if setting.type == "log":
+                    mask &= points[:, dimension] > 0
+                    points[:, dimension] = np.log10(np.maximum(points[:, dimension], np.finfo(float).tiny))
+                    low, high = np.log10([low, high])
+                points[:, dimension] = (points[:, dimension] - low)/(high - low)
+            return points[mask]
+
+        largest_change = 0.
+        for index, (before, after) in enumerate(zip(first, last)):
+            for trace_before, trace_after in zip(before.data, after.data):
+                a = normalized_points(before, trace_before, index)
+                b = normalized_points(after, trace_after, index)
+                if not len(a) or not len(b):
+                    continue
+                change = max(cKDTree(a).query(b)[0].max(), cKDTree(b).query(a)[0].max())
+                largest_change = max(largest_change, float(change))
+        if largest_change < .02:
+            raise ValueError(f"Model motion is too small in the published viewport: {name}")
+        print(f"Visible numerical model change: {name} passed")
 
 
 def check_python():
@@ -87,6 +151,7 @@ def main():
     try:
         check_links()
         check_media()
+        check_motion()
         return check_python()
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         print(f"Documentation validation failed: {error}", file=sys.stderr)

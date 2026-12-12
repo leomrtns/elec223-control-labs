@@ -57,8 +57,8 @@ x_1(t)=e^{-t},\qquad x_2(t)=e^{2t},\qquad y(t)=e^{-t}.
 $$
 
 The measured output decays while the unmeasured state grows. These abstract
-states have arbitrary consistent units. In the app, **Input coupling B₂** and
-**Sensor coupling C₂** connect the second mode to the actuator and measurement.
+states have arbitrary consistent units. The coefficients $B_2$ and $C_2$
+connect the second mode to the actuator and measurement, respectively.
 
 The two-state rank tests are
 
@@ -88,29 +88,52 @@ velocity are independent of the subsequently applied force. Under a constant
 1 N force the stable final displacement is $1/k=0.05$ m, irrespective of the
 decaying initial-state transient.
 
-## Expected use in the app
+## Engineering interpretation
 
-Open **State space and hidden modes**, select **Hidden mode**, and reproduce
-the lecture example: set $\lambda_2=2,\ B_2=C_2=0$, input $u=0$, initial
-states $x_1(0)=x_2(0)=1$, and a 4 s time window. Separate response axes keep
-the large hidden-state growth from obscuring the measured output.
+Suppose a measured output appears to return to equilibrium. The engineering
+question is whether the complete plant is safe to leave unforced, and whether
+the available actuator and sensor can affect and reveal every relevant mode.
+Avoid concluding that internal stability follows from a stable reduced transfer
+function or from one well-behaved output trace. Nonzero initial conditions can
+excite a mode that the input cannot reach.
+
+| Quantity | Values in the example | Purpose |
+|---|---|---|
+| Fixed eigenvalue $\lambda_1$ | −1 s⁻¹ | Stable, measured reference mode |
+| Second eigenvalue $\lambda_2$ | +2 s⁻¹ in the still; −0.8→+0.8 s⁻¹ in the GIF | Contrast hidden growth with a stability crossing |
+| Couplings $B_2$, $C_2$ | Both zero | Hide the second mode from actuator and sensor |
+| Input and initial state | $u=0$, $x_0=[1,1]^T$ | Expose free motion without input forcing |
+| Physical response interval | 0–4 s | Compare both states and the measured output |
+| Animation playback | 8 s, repeating | Compare separate models while $\lambda_2$ changes |
 
 ![Hidden unstable state grows while the measured output decays](../assets/state-space.png)
 
-For a useful animation, keep the couplings and input at zero and both initial
-states at one. In **Record GIF** mode, capture an initial snapshot with
-$\lambda_2=-0.8$, change it to +0.8 and capture the final snapshot. Choose a
-3–8 s playback duration. As the second eigenvalue moves through zero, its state
-changes from decay to a constant and then growth. The output remains $e^{-t}$
-throughout because the sensor still cannot see that state.
+In the static figure, $\lambda_2=2$ gives $x_2(4)\approx2981$, while
+$y(4)=x_1(4)\approx0.0183$. The output and hidden state need separate vertical
+axes: a common 0–3000 scale would make the measured decay look artificially flat.
+The eigenvalue plot shows both modes regardless of whether the sensor sees them.
+Neither changing plotting scale nor cancelling the hidden pole makes it stable.
 
 ![Second eigenvalue crosses the stability boundary while the output hides it](../assets/state-space.gif)
 
-Make a separate experiment with $\lambda_2=2$ and change only $C_2$ from 0
-to 1 to reveal the growing mode in the output. Change $B_2$ separately and
-watch the controllability rank. For the physical model, set force to zero and
-give the mass an initial velocity, then reduce damping to zero. The resulting
-free response explains why initial state belongs in a state-space description.
+The repeating **8 s parameter loop** instead sweeps $\lambda_2$ from −0.8 to
++0.8 s⁻¹, with couplings, input and initial state fixed. Each frame evaluates a
+separate constant-matrix model over 0–4 s of physical time. The second mode changes
+from decay to a constant at zero and then growth; the output stays $e^{-t}$.
+The largest hidden-state endpoint here is $e^{0.8\cdot4}\approx24.53$, so this
+animation uses a different useful vertical range from the $\lambda_2=2$ still.
+
+To distinguish observation from actuation, hold $\lambda_2=2$ and vary $C_2$
+alone: the initial growing mode becomes visible in $y$ without changing the
+eigenvalues. Vary $B_2$ separately to check reachability. With zero input,
+changing $B_2$ does not alter these free responses; a rank test or a separate
+input experiment is needed to assess controllability. Check both rank matrices
+and the full eigenvalue set rather than inferring either property from one curve.
+
+For physical initial states, a mass released with nonzero velocity and zero
+force provides an independent check: displacement and velocity must evolve
+consistently with the same state equations. Reducing positive damping to zero
+removes decay, rather than changing the meaning of the initial condition.
 
 ## Python: internal modes, rank and physical initial conditions
 

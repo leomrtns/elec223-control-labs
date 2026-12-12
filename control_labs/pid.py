@@ -59,7 +59,7 @@ def _gain_label(params):
     if params["kind"] == "Open loop":
         return "Open loop · unit force"
     kp, ki, kd = active_gains(params)
-    return f"{params['kind']}: Kp={kp:g}, Ki={ki:g}, Kd={kd:g}"
+    return f"{params['kind']}: Kp={kp:.3g}, Ki={ki:.3g}, Kd={kd:.3g}"
 
 
 def pid_comparisons(params):

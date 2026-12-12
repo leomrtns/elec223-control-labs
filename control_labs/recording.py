@@ -148,8 +148,14 @@ def equation_caption(activity, values):
     return ""
 
 
-def make_gif(initial, final, duration, renderer, *, fps=10, title="Control laboratory", progress=None):
-    """Return a looping GIF with a fixed viewport and exact playback duration."""
+def make_gif(initial, final, duration, renderer, *, fps=10, title="Control laboratory", progress=None,
+             endpoint_hold=0.):
+    """Return a fixed-viewport looping GIF of exactly ``duration`` seconds.
+
+    ``endpoint_hold`` adds a pause at each endpoint within that total duration;
+    it does not extend playback. Equal endpoint frames are encoded as a longer
+    duration instead of repeatedly solving and rendering the same model.
+    """
     from PIL import Image
     from .recording_raster import render_frame, scene_bounds
 
@@ -157,7 +163,13 @@ def make_gif(initial, final, duration, renderer, *, fps=10, title="Control labor
         raise ValueError("Choose a GIF duration between 3 and 8 seconds.")
     if not 1 <= fps <= 20:
         raise ValueError("Choose a frame rate between 1 and 20 fps.")
-    count = round(duration * fps)
+    if not math.isfinite(endpoint_hold) or endpoint_hold < 0:
+        raise ValueError("Endpoint hold must be a finite nonnegative duration.")
+    scheduled_count = round(duration * fps)
+    hold_frames = round(endpoint_hold * fps)
+    count = scheduled_count - 2 * hold_frames
+    if count < 2:
+        raise ValueError("Endpoint holds must leave time for at least two moving frames.")
     parameters = transition_parameters(initial, final, count)
     changed = [k for k in initial if _numeric(initial[k]) and initial[k] != final[k]]
     scenes = []
@@ -189,8 +201,14 @@ def make_gif(initial, final, duration, renderer, *, fps=10, title="Control labor
     # GIF time is quantized to 10 ms. Distribute rounding across frames so the
     # total duration matches the selected length rather than accumulating error.
     ticks = round(duration * 100)
-    durations = [10 * (round((i + 1) * ticks / count) - round(i * ticks / count))
-                 for i in range(count)]
+    scheduled = [10 * (round((i + 1) * ticks / scheduled_count) - round(i * ticks / scheduled_count))
+                 for i in range(scheduled_count)]
+    if hold_frames:
+        durations = scheduled[hold_frames:-hold_frames]
+        durations[0] += sum(scheduled[:hold_frames])
+        durations[-1] += sum(scheduled[-hold_frames:])
+    else:
+        durations = scheduled
     output = BytesIO()
     images[0].save(output, format="GIF", save_all=True, append_images=images[1:],
                    duration=durations, loop=0, optimize=False, disposal=2)
@@ -226,9 +244,9 @@ def recording_panel(activity, params, renderer=None):
                 st.write(name.capitalize())
                 st.json({LABELS.get(k, k.replace("_", " ")): v
                          for k, v in snapshots[name].items()})
-    duration = st.sidebar.slider("GIF duration (s)", 3.0, 8.0, 5.0, 0.5,
+    duration = st.sidebar.slider("GIF duration (s)", 3.0, 8.0, 8.0, 0.5,
                                  key=f"gif_duration_{activity}")
-    st.sidebar.caption("1280 × 720 · 10 frames/s · looping GIF. Axes stay fixed; "
+    st.sidebar.caption("1280 × 720 · 5 frames/s · looping GIF with endpoint pauses. Axes stay fixed; "
                        "equations, labels and swept values stay visible. "
                        "Playback time is separate from the signal’s time axis.")
     if st.sidebar.button("Create GIF", key=f"create_gif_{activity}",
@@ -243,7 +261,7 @@ def recording_panel(activity, params, renderer=None):
                 data = make_gif(snapshots["initial"], snapshots["final"], duration,
                                 renderer, title=TITLES.get(activity, activity.replace("_", " ").title())
                                 + "\n" + equation_caption(activity, snapshots["initial"]),
-                                progress=lambda value: bar.progress(value))
+                                progress=lambda value: bar.progress(value), fps=5, endpoint_hold=.8)
                 snapshots["gif"] = (duration, data)
             except (ValueError, ArithmeticError, RuntimeError) as error:
                 st.error(f"The selected sweep could not be rendered: {error}")

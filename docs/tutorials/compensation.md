@@ -65,44 +65,62 @@ $p=0.02$, the boost is 10 and phase at 2 rad s$^{-1}$ is about
 $-5.14^\circ$. Positive corner controls describe negative real pole/zero
 locations. Frequencies are in rad s$^{-1}$; displayed lead angles are degrees.
 
-## Expected usage
+## Engineering method and interpretation
 
-1. Choose **Margins and compensation**, plant **1/(s+1) · PI example**,
-   and **PI**. Set the PI zero to 0.2 rad s$^{-1}$ and intended crossover
-   to 2 rad s$^{-1}$. Keep automatic gain enabled.
-2. Confirm $K_p\approx2.225$, $K_i\approx0.445$, and phase margin
-   $110.85^\circ$. Compare the controller, plant, and loop contributions.
-3. Move the PI zero towards crossover. Observe its phase penalty and the
-   gain reset needed to preserve unity loop magnitude at the target.
-4. Choose **Lead**, maximum lead $30^\circ$, and centre frequency 4
-   rad s$^{-1}$. Check the calculated pole and zero against the equations.
-5. Choose **Lag**, zero 0.2 and DC boost 10. Check that the pole is 0.02,
-   then compare low-frequency improvement with the additional phase lag.
-6. For the three-pole stability plant, choose proportional control and
-   disable automatic gain. Compare $K=6$ with $K=10$: the first is on the
-   stability boundary and the second is unstable. A final-value claim is
-   inappropriate in either case.
+Begin with the steady-state requirement and intended crossover, then select
+a controller shape and include its exact magnitude when setting scalar gain.
+Check every crossover, the characteristic roots, and the time response
+before accepting a design. This prevents a locally attractive phase change
+from concealing a moved crossover or an unstable closed loop.
+
+| Quantity | Static PI design | Animated lead design |
+|---|---|---|
+| Plant | $1/(s+1)$ | Same |
+| Controller shape | $1+0.2/s$ | $(1+s/z)/(1+s/p)$ |
+| Design target $\omega_c$ | 2 rad s$^{-1}$ | Fixed at 2 rad s$^{-1}$ |
+| Shape parameter | PI zero 0.2 rad s$^{-1}$ | Maximum lead $5^\circ$ to $60^\circ$ |
+| Lead centre $\omega_m$ | Not applicable | Fixed at 4 rad s$^{-1}$ |
+| Scalar gain | $K_p\approx2.22497$ | Recomputed for each lead shape |
+| Animation playback | Not applicable | 8 s, looping |
+
+For the PI design, $K_i\approx0.444994$ eliminates unit-step error in the
+stable closed loop. The phase margin is approximately $110.85^\circ$.
+Moving the PI zero closer to crossover increases its phase penalty, so
+greater integral action should be weighed against transient performance.
+Zero step error alone does not establish a satisfactory settling time.
 
 ![PI crossover design with plant 1/(s+1), zero 0.2 and intended crossover 2 rad/s](../assets/compensation.png)
 
-The static figure shows the Lecture 15 PI design. The uncompensated
-comparison retains the same scalar gain; it is not independently retuned.
+The static figure shows the Lecture 15 PI design. Its proportional-only
+comparison retains the same scalar gain and therefore isolates the effect
+of the controller shape. It is not an independently optimised alternative.
+The characteristic polynomial confirms stability before a final-value
+argument is used to interpret the step response.
 
 ![Lead maximum phase sweeps from 5 to 60 degrees with automatic crossover gain](../assets/compensation.gif)
 
-The animation illustrates the Lecture 16 lead relationship. Maximum phase
-changes from $5^\circ$ to $60^\circ$ with $\omega_m=4$ rad s$^{-1}$,
-$\omega_c=2$ rad s$^{-1}$, and $P(s)=1/(s+1)$ fixed. Automatic gain is
-recomputed at every frame, so both pole/zero placement and scalar gain can
-change while the selected crossover remains at unity magnitude.
+The eight-second loop illustrates the Lecture 16 lead relationship while
+holding the design crossover fixed. Increasing maximum lead separates the
+pole and zero; its magnitude boost also changes, so scalar gain must be
+recomputed in every frame. Maximum phase occurs at 4 rad s$^{-1}$, not at
+the 2 rad s$^{-1}$ crossover. The achieved phase margin therefore depends
+on the phase contribution at crossover, not simply on adding the displayed
+maximum-lead angle to an earlier margin.
 
-To recreate it, choose the same plant and **Lead**, enable automatic gain,
-and set maximum-lead frequency 4 and intended crossover 2. Enter
-**Record GIF** and capture $\phi_{\max}=5^\circ$, then capture
-$60^\circ$ as the final state. Keep the plant, controller family, and
-auto-gain mode unchanged. Select 3–8 seconds and **Create GIF**, followed
-by **Download GIF**. Animation playback time is separate from the step
-response's time coordinate.
+This experiment exposes a practical tradeoff. More lead can improve phase
+near crossover, but its normalised shape also increases high-frequency
+gain and potential sensitivity to measurement noise. A useful inspection
+band is 0.01–100 rad s$^{-1}$: it includes the PI corner, target crossover,
+and the lead pole/zero locations without compressing the phase transition
+into a small part of an unnecessarily wide axis.
+
+The worked lag alternative, $(s+0.2)/(s+0.02)$, gives tenfold DC boost at
+the cost of approximately $5.14^\circ$ lag at 2 rad s$^{-1}$. Place both
+corners below crossover, then verify the resulting margin and settling.
+As a separate stability check, proportional control of
+$1/[s(s+1)(s+2)]$ reaches the boundary at $K=6$ and is unstable at $K=10$.
+Neither case permits a stable finite final-value claim. The GIF's 8 s
+playback is separate from the physical time displayed in each step response.
 
 ## Reproduce the calculation in Python
 

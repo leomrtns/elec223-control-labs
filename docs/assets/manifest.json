@@ -1,0 +1,982 @@
+{
+  "schema_version": 1,
+  "duration_ms": 8000,
+  "fps": 5,
+  "dimensions": [
+    1280,
+    720
+  ],
+  "endpoint_hold_seconds": 0.8,
+  "examples": {
+    "poles": {
+      "activity": "poles",
+      "initial": {
+        "family": "Second order",
+        "constraint": "Same natural frequency",
+        "zeta": 0.1,
+        "omega": 2.0,
+        "comparison": false,
+        "kind": "Step",
+        "horizon": 12.0
+      },
+      "final": {
+        "family": "Second order",
+        "constraint": "Same natural frequency",
+        "zeta": 1.2,
+        "omega": 2.0,
+        "comparison": false,
+        "kind": "Step",
+        "horizon": 12.0
+      },
+      "still": {
+        "family": "Second order",
+        "constraint": "Same natural frequency",
+        "zeta": 0.4,
+        "omega": 2.0,
+        "comparison": true,
+        "kind": "Step",
+        "horizon": 12.0,
+        "other_zeta": 0.8
+      },
+      "static_caption": "Lectures 5–7 · ζ = 0.4 versus ζ = 0.8 at ωₙ = 2 rad/s · unit step · zero initial conditions",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            -4.2,
+            0.4
+          ],
+          "0.y": [
+            -2.3,
+            2.3
+          ],
+          "1.x": [
+            0.0,
+            12.0
+          ],
+          "1.y": [
+            -0.05,
+            1.8
+          ]
+        },
+        "still": {
+          "0.x": [
+            -2.5,
+            0.3
+          ],
+          "0.y": [
+            -2.3,
+            2.3
+          ],
+          "1.x": [
+            0.0,
+            12.0
+          ],
+          "1.y": [
+            -0.05,
+            1.4
+          ]
+        }
+      },
+      "axis_rationale": "The pole view includes the entire ζ=.1→1.2 trajectory at ωₙ=2. The response range retains the ζ=.1 peak≈1.729. The common 12 s window does not imply that this low-damping response has settled; its approximate 2% settling time is 20 s.",
+      "filenames": {
+        "png": "poles.png",
+        "gif": "poles.gif"
+      },
+      "bytes": {
+        "png": 59711,
+        "gif": 941173
+      }
+    },
+    "root-locus": {
+      "activity": "root",
+      "initial": {
+        "index": 3,
+        "gain": 0.0,
+        "show_rules": true,
+        "horizon": 4.0
+      },
+      "final": {
+        "index": 3,
+        "gain": 8.0,
+        "show_rules": true,
+        "horizon": 4.0
+      },
+      "still": {
+        "index": 3,
+        "gain": 6.0,
+        "show_rules": true,
+        "horizon": 4.0
+      },
+      "static_caption": "Lecture 8 · K = 6 · characteristic roots −3, ±j√2 · stability boundary",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            -3.6,
+            0.6
+          ],
+          "0.y": [
+            -1.9,
+            1.9
+          ],
+          "1.x": [
+            0.0,
+            4.0
+          ]
+        },
+        "still": {
+          "0.x": [
+            -3.6,
+            0.6
+          ],
+          "0.y": [
+            -1.9,
+            1.9
+          ],
+          "1.x": [
+            0.0,
+            4.0
+          ]
+        }
+      },
+      "axis_rationale": "The pole view contains all selected characteristic roots for K=0→8, including the origin and the K=6 crossing. Distant asymptote guides and the rest of the contextual K≤15 locus do not set the viewport. The 4 s response window shows the emerging unstable oscillation without huge late growth.",
+      "filenames": {
+        "png": "root-locus.png",
+        "gif": "root-locus.gif"
+      },
+      "bytes": {
+        "png": 72890,
+        "gif": 1227960
+      }
+    },
+    "bode": {
+      "activity": "bode",
+      "initial": {
+        "gain": 10.0,
+        "a": 0.2,
+        "add_zero": false,
+        "integrator": false,
+        "show_asymptote": true,
+        "show_phase": false,
+        "selected": 1.0
+      },
+      "final": {
+        "gain": 10.0,
+        "a": 5.0,
+        "add_zero": false,
+        "integrator": false,
+        "show_asymptote": true,
+        "show_phase": false,
+        "selected": 1.0
+      },
+      "still": {
+        "gain": 10.0,
+        "a": 1.0,
+        "add_zero": false,
+        "integrator": false,
+        "show_asymptote": true,
+        "show_phase": false,
+        "selected": 1.0
+      },
+      "static_caption": "Lecture 14 · G(s) = 10/(1+s) · probe ω = 1 rad/s · corner magnitude −3 dB relative to DC",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            0.01,
+            100.0
+          ],
+          "0.x2": [
+            0.01,
+            100.0
+          ],
+          "0.y": [
+            -60.0,
+            25.0
+          ],
+          "0.y2": [
+            -100.0,
+            10.0
+          ],
+          "1.x": [
+            0.0,
+            25.132741228718345
+          ],
+          "1.y": [
+            -10.5,
+            10.5
+          ]
+        },
+        "still": {
+          "0.x": [
+            0.01,
+            100.0
+          ],
+          "0.x2": [
+            0.01,
+            100.0
+          ],
+          "0.y": [
+            -60.0,
+            25.0
+          ],
+          "0.y2": [
+            -100.0,
+            10.0
+          ],
+          "1.x": [
+            0.0,
+            25.132741228718345
+          ],
+          "1.y": [
+            -10.5,
+            10.5
+          ]
+        }
+      },
+      "axis_rationale": "The 0.01–100 rad/s band surrounds every moving corner a=.2→5. In this band the pole contribution reaches −53.98 dB and total magnitude spans −33.98..20 dB; phase stays within −89.89..0°. Fixed y limits exclude off-band data and the irrelevant −180° construction guide. Every signal value inside the visible frequency band remains in view. The probe shows four full periods.",
+      "filenames": {
+        "png": "bode.png",
+        "gif": "bode.gif"
+      },
+      "bytes": {
+        "png": 103045,
+        "gif": 1424542
+      }
+    },
+    "compensation": {
+      "activity": "compensation",
+      "initial": {
+        "plant_name": "1/(s+1) · PI example",
+        "kind": "Lead",
+        "phi": 5.0,
+        "centre": 4.0,
+        "target": 2.0,
+        "auto_gain": true,
+        "horizon": 3.0
+      },
+      "final": {
+        "plant_name": "1/(s+1) · PI example",
+        "kind": "Lead",
+        "phi": 60.0,
+        "centre": 4.0,
+        "target": 2.0,
+        "auto_gain": true,
+        "horizon": 3.0
+      },
+      "still": {
+        "plant_name": "1/(s+1) · PI example",
+        "kind": "PI",
+        "phi": 5.0,
+        "centre": 4.0,
+        "target": 2.0,
+        "auto_gain": true,
+        "horizon": 30.0,
+        "zero": 0.2,
+        "pole": 0.02
+      },
+      "static_caption": "Lecture 15 · P(s) = 1/(s+1) · PI zero ωᵢ = 0.2 rad/s · target crossover 2 rad/s · Kp ≈ 2.225, Ki ≈ 0.445",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            0.01,
+            100.0
+          ],
+          "0.x2": [
+            0.01,
+            100.0
+          ],
+          "0.y": [
+            -45.0,
+            40.0
+          ],
+          "0.y2": [
+            -190.0,
+            70.0
+          ],
+          "2.x": [
+            0.0,
+            3.0
+          ],
+          "2.y": [
+            -0.05,
+            1.05
+          ]
+        },
+        "still": {
+          "0.x": [
+            0.01,
+            100.0
+          ],
+          "0.x2": [
+            0.01,
+            100.0
+          ],
+          "0.y": [
+            -45.0,
+            40.0
+          ],
+          "0.y2": [
+            -190.0,
+            70.0
+          ],
+          "2.x": [
+            0.0,
+            30.0
+          ],
+          "2.y": [
+            -0.05,
+            1.05
+          ]
+        }
+      },
+      "axis_rationale": "The 0.01–100 rad/s band includes the PI zero at .2, crossover at 2 and all Lead breaks (about 1.07..14.93 rad/s). Y limits retain every visible factor, the PI low-frequency boost and the −180° margin reference. The Lead sweep and same-gain baseline have worst 2% settling≈1.894 s, so a 3 s response window is sufficient. The separate PI still uses 30 s to show its slow tail.",
+      "filenames": {
+        "png": "compensation.png",
+        "gif": "compensation.gif"
+      },
+      "bytes": {
+        "png": 102248,
+        "gif": 1549394
+      }
+    },
+    "sampling": {
+      "activity": "sampling",
+      "initial": {
+        "mode": "Map a continuous pole",
+        "a": 1.0,
+        "interval": 0.5
+      },
+      "final": {
+        "mode": "Map a continuous pole",
+        "a": 1.0,
+        "interval": 3.0
+      },
+      "still": {
+        "mode": "Aliasing and hold",
+        "a": 1.0,
+        "interval": 0.5,
+        "frequency": 70.0,
+        "sample_rate": 100.0,
+        "duration": 0.1,
+        "show_hold": true,
+        "crossover": 20.0
+      },
+      "static_caption": "Lectures 10–13 · 70 Hz and 30 Hz cosines share their 100 Hz samples · zero-order hold shown",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            -2.3,
+            1.3
+          ],
+          "0.y": [
+            -1.3,
+            1.3
+          ],
+          "1.x": [
+            0.0,
+            15.0
+          ]
+        },
+        "still": {
+          "0.x": [
+            0.0,
+            0.1
+          ],
+          "0.y": [
+            -1.1,
+            1.1
+          ]
+        }
+      },
+      "axis_rationale": "The z-plane retains the entire unit circle and the FE endpoint z=−2. The common 0..15 s response view is explicitly labelled; later time samples are outside the viewport. The app's independent bounded-growth sample cutoff and its warning remain unchanged; amplitudes are never rescaled. All final T=3 s displayed samples through 12 s remain visible. The PNG instead shows aliasing over 0.1 s.",
+      "filenames": {
+        "png": "sampling.png",
+        "gif": "sampling.gif"
+      },
+      "bytes": {
+        "png": 112489,
+        "gif": 1282636
+      }
+    },
+    "pid": {
+      "activity": "pid",
+      "initial": {
+        "kind": "PD",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 300.0,
+        "ki": 0.0,
+        "kd": 0.0,
+        "horizon": 1.0,
+        "comparison": false,
+        "overlays": [
+          "P"
+        ],
+        "measure_guides": true
+      },
+      "final": {
+        "kind": "PD",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 300.0,
+        "ki": 0.0,
+        "kd": 10.0,
+        "horizon": 1.0,
+        "comparison": false,
+        "overlays": [
+          "P"
+        ],
+        "measure_guides": true
+      },
+      "still": {
+        "kind": "PD",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 300.0,
+        "ki": 0.0,
+        "kd": 10.0,
+        "horizon": 1.0,
+        "comparison": false,
+        "overlays": [
+          "P"
+        ],
+        "measure_guides": true
+      },
+      "static_caption": "Lecture 1 · m = 1 kg, b = 10 N s/m, k = 20 N/m · PD: Kp = 300, Kd = 10 · P overlay: Kp = 300",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            0.0,
+            1.0
+          ]
+        },
+        "still": {
+          "0.x": [
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "axis_rationale": "PD with Kd=0→10 settles in about .772→.290 s, so 0..1 s displays the transient and its tail. Fixed y bounds include all swept overshoots and the unchanged P comparator. Derivative action does not remove the .0625 m final error.",
+      "filenames": {
+        "png": "pid.png",
+        "gif": "pid.gif"
+      },
+      "bytes": {
+        "png": 80944,
+        "gif": 1338756
+      }
+    },
+    "state-space": {
+      "activity": "state_space",
+      "initial": {
+        "model": "Hidden mode",
+        "hidden_rate": -0.8,
+        "input_coupling": 0.0,
+        "output_coupling": 0.0,
+        "force": 0.0,
+        "x1_initial": 1.0,
+        "x2_initial": 1.0,
+        "horizon": 4.0
+      },
+      "final": {
+        "model": "Hidden mode",
+        "hidden_rate": 0.8,
+        "input_coupling": 0.0,
+        "output_coupling": 0.0,
+        "force": 0.0,
+        "x1_initial": 1.0,
+        "x2_initial": 1.0,
+        "horizon": 4.0
+      },
+      "still": {
+        "model": "Hidden mode",
+        "hidden_rate": 2.0,
+        "input_coupling": 0.0,
+        "output_coupling": 0.0,
+        "force": 0.0,
+        "x1_initial": 1.0,
+        "x2_initial": 1.0,
+        "horizon": 4.0
+      },
+      "static_caption": "Lectures 17–18 · A = diag(−1, 2), B₂ = C₂ = 0 · u = 0 · x(0) = [1, 1]ᵀ · y = x₁",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            -1.3,
+            1.1
+          ],
+          "0.y": [
+            -1.1,
+            1.1
+          ],
+          "1.x": [
+            0.0,
+            4.0
+          ],
+          "1.x2": [
+            0.0,
+            4.0
+          ],
+          "1.y": [
+            0.0,
+            1.1
+          ],
+          "1.y2": [
+            0.0,
+            26.0
+          ]
+        },
+        "still": {
+          "0.x": [
+            -1.3,
+            2.3
+          ],
+          "0.y": [
+            -1.4,
+            1.4
+          ],
+          "1.x": [
+            0.0,
+            4.0
+          ],
+          "1.x2": [
+            0.0,
+            4.0
+          ],
+          "1.y": [
+            0.0,
+            1.1
+          ],
+          "1.y2": [
+            0.0,
+            3100.0
+          ]
+        }
+      },
+      "axis_rationale": "The common 4 s window separates measured y=x₁=e^(−t) from hidden x₂=e^(λ₂t). The GIF hidden-state maximum is exp(3.2)≈24.53; the separate lecture λ₂=2 PNG reaches exp(8)≈2981 and needs its own 0..3100 scale. The measured output remains visible on its own axis in both cases.",
+      "filenames": {
+        "png": "state-space.png",
+        "gif": "state-space.gif"
+      },
+      "bytes": {
+        "png": 70290,
+        "gif": 1240323
+      }
+    },
+    "pid-p": {
+      "activity": "pid",
+      "initial": {
+        "kind": "P",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 20.0,
+        "ki": 0.0,
+        "kd": 0.0,
+        "horizon": 1.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "final": {
+        "kind": "P",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 300.0,
+        "ki": 0.0,
+        "kd": 0.0,
+        "horizon": 1.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "still": {
+        "kind": "P",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 300.0,
+        "ki": 0.0,
+        "kd": 0.0,
+        "horizon": 1.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "static_caption": "Lecture 1 · P: Kp = 300, Ki = 0, Kd = 0 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 1 s",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            0.0,
+            1.0
+          ]
+        },
+        "still": {
+          "0.x": [
+            0.0,
+            1.0
+          ]
+        }
+      },
+      "axis_rationale": "P: Kp=20→300 changes final displacement .5→.9375 m and increases overshoot; 1 s retains the transient.",
+      "filenames": {
+        "png": "pid-p.png",
+        "gif": "pid-p.gif"
+      },
+      "bytes": {
+        "png": 75252,
+        "gif": 1247443
+      }
+    },
+    "pid-i": {
+      "activity": "pid",
+      "initial": {
+        "kind": "I",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 0.0,
+        "ki": 10.0,
+        "kd": 0.0,
+        "horizon": 12.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "final": {
+        "kind": "I",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 0.0,
+        "ki": 100.0,
+        "kd": 0.0,
+        "horizon": 12.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "still": {
+        "kind": "I",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 0.0,
+        "ki": 100.0,
+        "kd": 0.0,
+        "horizon": 12.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "static_caption": "Lecture 1 · I: Kp = 0, Ki = 100, Kd = 0 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 12 s",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            0.0,
+            12.0
+          ]
+        },
+        "still": {
+          "0.x": [
+            0.0,
+            12.0
+          ]
+        }
+      },
+      "axis_rationale": "I: Ki=10→100 has worst observed 2% settling≈7.86 s; 12 s retains the oscillatory tail.",
+      "filenames": {
+        "png": "pid-i.png",
+        "gif": "pid-i.gif"
+      },
+      "bytes": {
+        "png": 73539,
+        "gif": 1190259
+      }
+    },
+    "pid-d": {
+      "activity": "pid",
+      "initial": {
+        "kind": "D",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 0.0,
+        "ki": 0.0,
+        "kd": 5.0,
+        "horizon": 20.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "final": {
+        "kind": "D",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 0.0,
+        "ki": 0.0,
+        "kd": 50.0,
+        "horizon": 20.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "still": {
+        "kind": "D",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 0.0,
+        "ki": 0.0,
+        "kd": 50.0,
+        "horizon": 20.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "static_caption": "Lecture 1 · D: Kp = 0, Ki = 0, Kd = 50 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 20 s",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            0.0,
+            20.0
+          ],
+          "0.x2": [
+            0.0,
+            1.0
+          ],
+          "0.y2": [
+            0.0,
+            0.9
+          ]
+        },
+        "still": {
+          "0.x": [
+            0.0,
+            20.0
+          ],
+          "0.x2": [
+            0.0,
+            1.0
+          ],
+          "0.y2": [
+            0.0,
+            0.9
+          ]
+        }
+      },
+      "axis_rationale": "D: Kd=5→50 creates a fast pulse and a slower return toward zero. The 20 s window shows the long tail; a labelled initial 1 s inset shows the same trace's rapid rise. Final error stays 1 m; normalized rise, settling and overshoot are undefined for a zero final displacement.",
+      "filenames": {
+        "png": "pid-d.png",
+        "gif": "pid-d.gif"
+      },
+      "bytes": {
+        "png": 77101,
+        "gif": 1344444
+      }
+    },
+    "pid-pi": {
+      "activity": "pid",
+      "initial": {
+        "kind": "PI",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 30.0,
+        "ki": 10.0,
+        "kd": 0.0,
+        "horizon": 20.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "final": {
+        "kind": "PI",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 30.0,
+        "ki": 70.0,
+        "kd": 0.0,
+        "horizon": 20.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "still": {
+        "kind": "PI",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 30.0,
+        "ki": 70.0,
+        "kd": 0.0,
+        "horizon": 20.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "static_caption": "Lecture 1 · PI: Kp = 30, Ki = 70, Kd = 0 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 20 s",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            0.0,
+            20.0
+          ]
+        },
+        "still": {
+          "0.x": [
+            0.0,
+            20.0
+          ]
+        }
+      },
+      "axis_rationale": "PI: fixed Kp=30, Ki=10→70 requires 20 s to retain the slow initial 14.25 s settling tail; final value 1 m.",
+      "filenames": {
+        "png": "pid-pi.png",
+        "gif": "pid-pi.gif"
+      },
+      "bytes": {
+        "png": 65545,
+        "gif": 1239902
+      }
+    },
+    "pid-id": {
+      "activity": "pid",
+      "initial": {
+        "kind": "ID",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 0.0,
+        "ki": 70.0,
+        "kd": 0.0,
+        "horizon": 20.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "final": {
+        "kind": "ID",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 0.0,
+        "ki": 70.0,
+        "kd": 30.0,
+        "horizon": 20.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "still": {
+        "kind": "ID",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 0.0,
+        "ki": 70.0,
+        "kd": 30.0,
+        "horizon": 20.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "static_caption": "Lecture 1 · ID: Kp = 0, Ki = 70, Kd = 30 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 20 s",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            0.0,
+            20.0
+          ]
+        },
+        "still": {
+          "0.x": [
+            0.0,
+            20.0
+          ]
+        }
+      },
+      "axis_rationale": "ID: fixed Ki=70, Kd=0→30 reduces overshoot but increases settling from≈5.08 to 12.85 s; 20 s retains both tails.",
+      "filenames": {
+        "png": "pid-id.png",
+        "gif": "pid-id.gif"
+      },
+      "bytes": {
+        "png": 71782,
+        "gif": 1224872
+      }
+    },
+    "pid-pid": {
+      "activity": "pid",
+      "initial": {
+        "kind": "PID",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 350.0,
+        "ki": 300.0,
+        "kd": 0.0,
+        "horizon": 2.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "final": {
+        "kind": "PID",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 350.0,
+        "ki": 300.0,
+        "kd": 50.0,
+        "horizon": 2.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "still": {
+        "kind": "PID",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "kp": 350.0,
+        "ki": 300.0,
+        "kd": 50.0,
+        "horizon": 2.0,
+        "comparison": false,
+        "overlays": [],
+        "measure_guides": true
+      },
+      "static_caption": "Lecture 1 · PID: Kp = 350, Ki = 300, Kd = 50 · m = 1 kg, b = 10 N s/m, k = 20 N/m · response window 2 s",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            0.0,
+            2.0
+          ]
+        },
+        "still": {
+          "0.x": [
+            0.0,
+            2.0
+          ]
+        }
+      },
+      "axis_rationale": "PID: fixed Kp=350, Ki=300, Kd=0→50 needs 2 s because initial settling≈1.071 s exceeds 1 s; final settling≈.831 s.",
+      "filenames": {
+        "png": "pid-pid.png",
+        "gif": "pid-pid.gif"
+      },
+      "bytes": {
+        "png": 68481,
+        "gif": 1295383
+      }
+    }
+  }
+}

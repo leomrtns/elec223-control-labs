@@ -172,3 +172,56 @@ def test_single_chart_legend_clears_the_parameter_caption(monkeypatch):
     monkeypatch.setattr(recording_raster.FigureCanvasAgg, "draw", record_draw)
     render_frame([figure], title="Sampling", caption="f = 70 Hz; fₛ = 100 Hz")
     assert separations[0] >= 5
+
+
+def test_explicit_viewport_is_preserved_across_frames_and_linked_log_axes():
+    first = make_subplots(rows=2, cols=1, shared_xaxes=True)
+    first.add_trace(go.Scatter(x=[.0001, 1., 10000.], y=[1., 2., 3.]), row=1, col=1)
+    first.add_trace(go.Scatter(x=[.0001, 1., 10000.], y=[4., 5., 6.]), row=2, col=1)
+    first.update_xaxes(type="log")
+    first.update_xaxes(range=[-2., 2.], autorange=False, row=2, col=1)
+    final = go.Figure(first)
+    final.data[0].y = [10., 20., 30.]
+    limits = scene_bounds([[first], [final]])
+    # Plotly log ranges are exponents; the raster API exposes physical values.
+    assert limits[(0, "x")] == limits[(0, "x2")] == (.01, 100.)
+    # Axes without explicit limits still encompass every numerical frame.
+    assert limits[(0, "y")][0] < 1 and limits[(0, "y")][1] > 30
+
+
+def test_explicit_root_viewport_ignores_contextual_asymptote_extent():
+    figure = go.Figure(go.Scatter(x=[-3., .2], y=[0., 1.5]))
+    figure.add_shape(type="line", x0=-20., x1=20., y0=-20., y1=20.)
+    figure.update_xaxes(range=[-3.6, .6], autorange=False)
+    figure.update_yaxes(range=[-1.9, 1.9], autorange=False)
+    limits = scene_bounds([[figure]])
+    assert limits[(0, "x")] == (-3.6, .6)
+    assert limits[(0, "y")] == (-1.9, 1.9)
+
+
+def test_dynamic_pid_titles_fit_their_panels_and_preserve_model_subtitles(monkeypatch):
+    from control_labs import recording_raster
+
+    response = go.Figure(go.Scatter(x=[0., 1.], y=[0., 1.]))
+    response.update_layout(title="Step response · PD: Kp=300, Ki=0, Kd=5.16129<br>"
+                                 "m=1 kg, b=10 N s/m, k=20 N/m")
+    poles = go.Figure(go.Scatter(x=[-5., -5.], y=[-10., 10.]))
+    poles.update_layout(title="Characteristic roots · Asymptotically stable<br>"
+                              "m=1 kg, b=10 N s/m, k=20 N/m")
+    boxes = []
+    subtitles = []
+    original_draw = recording_raster.FigureCanvasAgg.draw
+
+    def record_draw(canvas):
+        result = original_draw(canvas)
+        for prefix in ("Step response", "Characteristic roots"):
+            text = next(text for text in canvas.figure.texts if text.get_text().startswith(prefix))
+            boxes.append(text.get_window_extent(canvas.get_renderer()))
+            subtitles.append(text.get_text())
+        return result
+
+    monkeypatch.setattr(recording_raster.FigureCanvasAgg, "draw", record_draw)
+    render_frame([response, poles], title="PID control", caption="Kd = 5.161")
+    assert boxes[0].x1 + 20 < boxes[1].x0
+    assert boxes[0].width <= 1280 * .385
+    assert all("\nm=1 kg" in text for text in subtitles)

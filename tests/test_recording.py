@@ -61,6 +61,32 @@ def test_duration_limits():
             make_gif({"gain": 0.0}, {"gain": 2.0}, duration, lambda _: [])
 
 
+def test_endpoint_pauses_preserve_eight_second_loop_and_exact_models():
+    values = []
+
+    def render(params):
+        values.append(params["gain"])
+        return [go.Figure(go.Scatter(x=[0, 1], y=[0, params["gain"]**2], name="Output"))]
+
+    data = make_gif({"gain": 0.0}, {"gain": 2.0}, 8., render, fps=5, endpoint_hold=.8)
+    with Image.open(BytesIO(data)) as gif:
+        assert gif.n_frames == 32
+        assert gif.info["loop"] == 0
+        durations = []
+        for i in range(gif.n_frames):
+            gif.seek(i)
+            durations.append(gif.info["duration"])
+        assert durations[0] == durations[-1] == 1000
+        assert sum(durations) == 8000
+    assert values == pytest.approx(np.linspace(0, 2, 32))
+
+
+@pytest.mark.parametrize("hold", [-1., float("nan"), 4.])
+def test_invalid_endpoint_holds_are_rejected(hold):
+    with pytest.raises(ValueError, match="[Ee]ndpoint"):
+        make_gif({"gain": 0.0}, {"gain": 2.0}, 8., lambda _: [], fps=5, endpoint_hold=hold)
+
+
 def test_snapshots_exclude_inactive_controls_and_derived_readouts():
     assert snapshot_parameters("bode", dict(add_zero=False, b=4.0, rhp=True, gain=2.0)) == {
         "add_zero": False, "gain": 2.0}

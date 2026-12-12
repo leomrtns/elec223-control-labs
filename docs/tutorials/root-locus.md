@@ -1,11 +1,12 @@
 # Root locus: gain, pole motion and a stability crossing
 
+[Tutorial home and interactive workflow](../README.md)
+
 Lectures 7–9 connect the Routh–Hurwitz test, pole locations and feedback design.
-The **Root-locus construction** activity makes that connection visible: increasing
-gain moves the characteristic roots and changes the response to a reference step.
-The example below is the app's simple three-pole stability example. It applies the
-same method as the crossing example in the supplied Lecture 8 notes; the plants
-and numerical crossing gains are different.
+Root-locus analysis makes that connection visible: increasing gain moves the
+characteristic roots and changes the response to a reference step. The simple
+three-pole example below applies the same method as the crossing example in the
+supplied Lecture 8 notes; the plants and numerical crossing gains are different.
 
 ## Equations
 
@@ -52,32 +53,49 @@ $$
 \theta_a=60^\circ,\;180^\circ,\;300^\circ.
 $$
 
-## Expected usage
+## Engineering interpretation
 
-1. Open **Root-locus construction** and select **Three poles: stability crossing**.
-   Keep **Show construction guides** on. Predict the real-axis branches and
-   crossing gain before revealing the interpretation.
-2. Set $K=3$, then $K=6$. Crosses show the open-loop poles; red markers show the
-   selected characteristic roots. At $K=6$, check the pair at $\pm j\sqrt2$ and
-   the **On stability boundary** readout.
-3. Increase gain to $K=8$, or try $K=10$ as a further experiment. The conjugate
-   pair moves right and the response grows. Extend **Time window** to 12 s to
-   inspect the growth; a short plot cannot establish settling.
-4. In **Record GIF**, capture an initial snapshot at $K=0$ and a final snapshot
-   at $K=8$, with the same example, guide setting and 4 s time window. Choose a
-   3 s GIF duration, create it and download it. Playback duration is separate
-   from the response's physical time axis. The exported axes remain fixed.
+Suppose gain is available to tune the transient response of this fixed plant.
+The objective is reference tracking with decaying free modes; the failure to
+avoid is a fast-looking initial movement followed by sustained or growing
+oscillation. In this type-one loop, every stable positive gain already gives
+zero unit-step steady-state error, so that error alone cannot select a good gain.
+
+| Quantity | Values in the example | Purpose |
+|---|---|---|
+| Gain $K$ | 3, 6, 8; animated sweep 0→8 | Stable comparison, boundary, unstable comparison |
+| Initial conditions | Zero | Isolate the reference-step response |
+| Reference | Unit step | Compare the same tracking task |
+| Response interval | 0–4 s | Show early transient; extend to 12 s to check longer behaviour |
+| Animation playback | 8 s, repeating | Compare parameter settings rather than advance physical time |
 
 ![Root locus and reference response at the K=6 stability boundary](../assets/root-locus.png)
 
-The static figure shows the $K=6$ boundary. The GIF below sweeps $K$ from 0 to 8
-over 3 s of playback, using a 4 s response window. Watch both the root markers
-and the changing gain labels; the full blue locus is the set of possible roots,
-not the path of a response through physical time.
+The figure at $K=6$ links the imaginary-axis roots to a response that does not
+settle. The crosses are the open-loop poles; the selected markers are roots of
+$D+KN$. Green real-axis guides and dotted asymptotes explain the shape of the
+blue locus. They describe geometry, not extra poles or time-domain trajectories.
+
+Compare $K=3$ with $K=8$: the conjugate pair moves from the left half plane into
+the right half plane. This predicts decay versus growth before a response is
+simulated. Keep the same pole-plane scale across the comparison so that motion
+near the imaginary axis is visible; distant asymptote tips should not determine
+the useful zoom. At $K=0$, check both the locus start points and the zero reference
+response rather than interpreting zero output as proof of internal stability.
 
 ![Gain sweep from K=0 to K=8 through the root-locus stability crossing](../assets/root-locus.gif)
 
-Insert the downloaded file into a Marp slide with `![Gain sweep](root-locus.gif)`.
+The repeating **8 s parameter loop** sweeps $K$ from 0 to 8. Each frame is a
+separate constant-gain calculation over 0–4 s of physical response time, not a
+simulation in which a controller changes its gain during one run. Fixed axes
+let the root crossing and its associated response be compared directly.
+
+Before accepting a gain, calculate all roots of the complete characteristic
+polynomial and inspect a sufficiently long response. A finite plotted locus
+does not show its infinite-gain limit, and one short transient does not prove
+settling. For this example, $0<K<6$ is necessary for asymptotic stability; a
+particular stable gain still needs a separate transient-performance assessment.
+
 The notes also use $G_0(s)=1/(s^3+5s^2+8s+6)$, whose crossing is $K=34$ at
 $s=\pm2\sqrt2j$. Applying a crossing gain from one plant to the other is incorrect.
 For the related frequency-domain view, see [Margins and compensation](compensation.md).
