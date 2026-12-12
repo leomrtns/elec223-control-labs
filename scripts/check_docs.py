@@ -18,7 +18,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 ACTIVITIES = ("pid", "poles", "root-locus", "bode", "compensation", "sampling", "state-space", "lead-lag", "aliasing")
-MEDIA_EXAMPLES = (*ACTIVITIES, "pid-p", "pid-i", "pid-d", "pid-pi", "pid-id", "pid-pid", "lead-only", "lag-only")
+MEDIA_EXAMPLES = (*ACTIVITIES, "pid-p", "pid-i", "pid-d", "pid-pi", "pid-id", "pid-pid", "lead-comparison", "lag-comparison")
 
 
 def check_links():

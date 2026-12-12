@@ -1162,10 +1162,10 @@
         "gif": 1658238
       }
     },
-    "lead-only": {
+    "lead-comparison": {
       "activity": "lead_lag",
       "initial": {
-        "view": "Compensator only",
+        "view": "With P and PI/PID",
         "family": "Lead",
         "mass": 1.0,
         "damping": 10.0,
@@ -1173,10 +1173,15 @@
         "gain": 300.0,
         "phi": 5.0,
         "centre": 10.0,
+        "comparator": "PID",
+        "kp": 350.0,
+        "ki": 300.0,
+        "kd": 50.0,
+        "filter_time": 0.02,
         "horizon": 1.0
       },
       "final": {
-        "view": "Compensator only",
+        "view": "With P and PI/PID",
         "family": "Lead",
         "mass": 1.0,
         "damping": 10.0,
@@ -1184,10 +1189,15 @@
         "gain": 300.0,
         "phi": 50.0,
         "centre": 10.0,
+        "comparator": "PID",
+        "kp": 350.0,
+        "ki": 300.0,
+        "kd": 50.0,
+        "filter_time": 0.02,
         "horizon": 1.0
       },
       "still": {
-        "view": "Compensator only",
+        "view": "With P and PI/PID",
         "family": "Lead",
         "mass": 1.0,
         "damping": 10.0,
@@ -1195,9 +1205,14 @@
         "gain": 300.0,
         "phi": 50.0,
         "centre": 10.0,
+        "comparator": "PID",
+        "kp": 350.0,
+        "ki": 300.0,
+        "kd": 50.0,
+        "filter_time": 0.02,
         "horizon": 1.0
       },
-      "static_caption": "Lectures 15–16 · lead only · K = 300 · maximum lead 50° at 10 rad/s · m = 1 kg, b = 10 N s/m, k = 20 N/m · 1 m reference",
+      "static_caption": "Lectures 15–16 · lead K = 300 · maximum lead 50° at 10 rad/s · P baseline K = 300 · filtered PID Kp = 350, Ki = 300, Kd = 50, Tf = 0.02 s",
       "axis_limits": {
         "gif": {
           "0.x": [
@@ -1214,11 +1229,11 @@
           ],
           "1.y": [
             45.0,
-            72.0
+            95.0
           ],
           "1.y2": [
-            -5.0,
-            55.0
+            -100.0,
+            100.0
           ]
         },
         "still": {
@@ -1236,33 +1251,33 @@
           ],
           "1.y": [
             45.0,
-            72.0
+            95.0
           ],
           "1.y2": [
-            -5.0,
-            55.0
+            -100.0,
+            100.0
           ]
         }
       },
-      "axis_rationale": "The 0..1 s response view follows the lead compensator alone. Its DC gain stays 300 while the maximum lead grows from 5° to 50°. Controller magnitude and phase use fixed ranges covering the complete visible sweep; comparison controllers are absent.",
+      "axis_rationale": "The 0..1 s response view compares the lead compensator, its P baseline at the same scalar gain and the filtered PID. Lead DC gain stays 300 while maximum lead grows from 5° to 50°. The fixed controller ranges retain all three controllers, including the PID integral contribution.",
       "duration_ms": 8000,
       "fps": 5,
       "endpoint_hold_seconds": 0.8,
       "pause_at": [],
       "pause_seconds": 0.8,
       "filenames": {
-        "png": "lead-only.png",
-        "gif": "lead-only.gif"
+        "png": "lead-comparison.png",
+        "gif": "lead-comparison.gif"
       },
       "bytes": {
-        "png": 74872,
-        "gif": 1215785
+        "png": 105969,
+        "gif": 1673761
       }
     },
-    "lag-only": {
+    "lag-comparison": {
       "activity": "lead_lag",
       "initial": {
-        "view": "Compensator only",
+        "view": "With P and PI/PID",
         "family": "Lag",
         "mass": 1.0,
         "damping": 10.0,
@@ -1270,10 +1285,15 @@
         "gain": 30.0,
         "zero": 0.2,
         "ratio": 2.0,
+        "comparator": "PID",
+        "kp": 350.0,
+        "ki": 300.0,
+        "kd": 50.0,
+        "filter_time": 0.02,
         "horizon": 30.0
       },
       "final": {
-        "view": "Compensator only",
+        "view": "With P and PI/PID",
         "family": "Lag",
         "mass": 1.0,
         "damping": 10.0,
@@ -1281,10 +1301,15 @@
         "gain": 30.0,
         "zero": 0.2,
         "ratio": 20.0,
+        "comparator": "PID",
+        "kp": 350.0,
+        "ki": 300.0,
+        "kd": 50.0,
+        "filter_time": 0.02,
         "horizon": 30.0
       },
       "still": {
-        "view": "Compensator only",
+        "view": "With P and PI/PID",
         "family": "Lag",
         "mass": 1.0,
         "damping": 10.0,
@@ -1292,9 +1317,14 @@
         "gain": 30.0,
         "zero": 0.2,
         "ratio": 20.0,
+        "comparator": "PID",
+        "kp": 350.0,
+        "ki": 300.0,
+        "kd": 50.0,
+        "filter_time": 0.02,
         "horizon": 30.0
       },
-      "static_caption": "Lecture 16 · lag only · K = 30 · zero z = 0.2 rad/s · DC boost z/p = 20 · m = 1 kg, b = 10 N s/m, k = 20 N/m · 1 m reference",
+      "static_caption": "Lecture 16 · lag K = 30 · zero z = 0.2 rad/s · DC boost z/p = 20 · P baseline K = 30 · filtered PID Kp = 350, Ki = 300, Kd = 50, Tf = 0.02 s",
       "axis_limits": {
         "gif": {
           "0.x": [
@@ -1303,19 +1333,19 @@
           ],
           "1.x": [
             0.001,
-            10.0
+            1000.0
           ],
           "1.x2": [
             0.001,
-            10.0
+            1000.0
           ],
           "1.y": [
             25.0,
-            60.0
+            115.0
           ],
           "1.y2": [
-            -75.0,
-            5.0
+            -100.0,
+            100.0
           ]
         },
         "still": {
@@ -1325,35 +1355,35 @@
           ],
           "1.x": [
             0.001,
-            10.0
+            1000.0
           ],
           "1.x2": [
             0.001,
-            10.0
+            1000.0
           ],
           "1.y": [
             25.0,
-            60.0
+            115.0
           ],
           "1.y2": [
-            -75.0,
-            5.0
+            -100.0,
+            100.0
           ]
         }
       },
-      "axis_rationale": "The 0..30 s response view retains the lag compensator's slow approach to its theoretical final displacement. Increasing z/p from 2 to 20 moves the pole from −.1 to −.01 s⁻¹ and changes final displacement from .75 to about .9677 m. The controller view includes the finite DC plateau, the fixed zero and the high-frequency gain of 30.",
+      "axis_rationale": "The 0..30 s response view retains the lag compensator's slow approach to its theoretical final displacement alongside P at the same scalar gain and filtered PID. Increasing z/p from 2 to 20 moves the pole from −.1 to −.01 s⁻¹ and changes final displacement from .75 to about .9677 m. The controller view includes the finite DC plateau, the fixed zero and the high-frequency gain of 30. Its 0.001..1000 rad/s band and 25..115 dB range also retain the PID low-frequency gain.",
       "duration_ms": 8000,
       "fps": 5,
       "endpoint_hold_seconds": 0.8,
       "pause_at": [],
       "pause_seconds": 0.8,
       "filenames": {
-        "png": "lag-only.png",
-        "gif": "lag-only.gif"
+        "png": "lag-comparison.png",
+        "gif": "lag-comparison.gif"
       },
       "bytes": {
-        "png": 76747,
-        "gif": 1199317
+        "png": 95863,
+        "gif": 1520592
       }
     }
   }

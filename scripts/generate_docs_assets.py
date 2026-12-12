@@ -201,33 +201,37 @@ def examples():
                            "All visible controller curves lie within 49.54..89.54 dB and −89.33..50.77° "
                            "throughout the sweep; fixed 45..95 dB and −100..100° ranges retain them. "
                            "The 0 dB and −180° contextual guides lie outside this controller comparison."),
-        "lead-only": _example(
+        "lead-comparison": _example(
             "lead_lag",
-            dict(view="Compensator only", family="Lead", mass=1., damping=10., stiffness=20.,
-                 gain=300., phi=5., centre=10., horizon=1.),
+            dict(view="With P and PI/PID", family="Lead", mass=1., damping=10., stiffness=20.,
+                 gain=300., phi=5., centre=10., comparator="PID", kp=350., ki=300., kd=50.,
+                 filter_time=.02, horizon=1.),
             dict(phi=50.), dict(phi=50.),
-            "Lectures 15–16 · lead only · K = 300 · maximum lead 50° at 10 rad/s · "
-            "m = 1 kg, b = 10 N s/m, k = 20 N/m · 1 m reference",
+            "Lectures 15–16 · lead K = 300 · maximum lead 50° at 10 rad/s · P baseline K = 300 · "
+            "filtered PID Kp = 350, Ki = 300, Kd = 50, Tf = 0.02 s",
             axis_limits={"0.x": [0., 1.], "1.x": [.01, 1000.], "1.x2": [.01, 1000.],
-                         "1.y": [45., 72.], "1.y2": [-5., 55.]},
-            axis_rationale="The 0..1 s response view follows the lead compensator alone. Its DC gain "
-                           "stays 300 while the maximum lead grows from 5° to 50°. Controller magnitude "
-                           "and phase use fixed ranges covering the complete visible sweep; comparison "
-                           "controllers are absent."),
-        "lag-only": _example(
+                         "1.y": [45., 95.], "1.y2": [-100., 100.]},
+            axis_rationale="The 0..1 s response view compares the lead compensator, its P baseline "
+                           "at the same scalar gain and the filtered PID. Lead DC gain stays 300 "
+                           "while maximum lead grows from 5° to 50°. The fixed controller ranges "
+                           "retain all three controllers, including the PID integral contribution."),
+        "lag-comparison": _example(
             "lead_lag",
-            dict(view="Compensator only", family="Lag", mass=1., damping=10., stiffness=20.,
-                 gain=30., zero=.2, ratio=2., horizon=30.),
+            dict(view="With P and PI/PID", family="Lag", mass=1., damping=10., stiffness=20.,
+                 gain=30., zero=.2, ratio=2., comparator="PID", kp=350., ki=300., kd=50.,
+                 filter_time=.02, horizon=30.),
             dict(ratio=20.), dict(ratio=20.),
-            "Lecture 16 · lag only · K = 30 · zero z = 0.2 rad/s · DC boost z/p = 20 · "
-            "m = 1 kg, b = 10 N s/m, k = 20 N/m · 1 m reference",
-            axis_limits={"0.x": [0., 30.], "1.x": [.001, 10.], "1.x2": [.001, 10.],
-                         "1.y": [25., 60.], "1.y2": [-75., 5.]},
+            "Lecture 16 · lag K = 30 · zero z = 0.2 rad/s · DC boost z/p = 20 · P baseline K = 30 · "
+            "filtered PID Kp = 350, Ki = 300, Kd = 50, Tf = 0.02 s",
+            axis_limits={"0.x": [0., 30.], "1.x": [.001, 1000.], "1.x2": [.001, 1000.],
+                         "1.y": [25., 115.], "1.y2": [-100., 100.]},
             axis_rationale="The 0..30 s response view retains the lag compensator's slow approach "
-                           "to its theoretical final displacement. Increasing z/p from 2 to 20 moves "
+                           "to its theoretical final displacement alongside P at the same scalar gain "
+                           "and filtered PID. Increasing z/p from 2 to 20 moves "
                            "the pole from −.1 to −.01 s⁻¹ and changes final displacement from .75 "
                            "to about .9677 m. The controller view includes the finite DC plateau, "
-                           "the fixed zero and the high-frequency gain of 30."),
+                           "the fixed zero and the high-frequency gain of 30. Its 0.001..1000 rad/s "
+                           "band and 25..115 dB range also retain the PID low-frequency gain."),
         "aliasing": _example(
             "analogue_digital",
             dict(reference_frequency=70., candidate_frequency=20., sample_rate=100., amplitude=1.,
@@ -333,8 +337,8 @@ def _verify_gif(path, example=None):
 
 def generate(example, name, destination, stills_only=False):
     destination.mkdir(parents=True, exist_ok=True)
-    activity_title = (f"{example.initial['family']} compensator"
-                      if example.activity == "lead_lag" and example.initial.get("view") == "Compensator only"
+    activity_title = (f"{example.initial['family']} with P and filtered PID"
+                      if name in ("lead-comparison", "lag-comparison")
                       else TITLES[example.activity])
     title = activity_title + "\n" + equation_caption(example.activity, example.still)
     still_path = destination / f"{name}.png"
@@ -358,10 +362,33 @@ def generate(example, name, destination, stills_only=False):
           f"{parameter_caption(example.final, changed)}", flush=True)
 
 
-def _save_manifest(destination, recipes, selected):
+def _retire_replaced_assets(destination, recipes, selected, *, stills_only=False):
+    """Remove superseded names only after their replacement pairs are verified."""
+    if stills_only:
+        return ()
+    manifest_path = destination / "manifest.json"
+    previous = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    known = previous.get("examples", {})
+    retired = []
+    for old, new in (("lead-only", "lead-comparison"), ("lag-only", "lag-comparison")):
+        if new not in selected or old not in known:
+            continue
+        with Image.open(destination / f"{new}.png") as image:
+            if image.size != DIMENSIONS:
+                raise RuntimeError(f"Incorrect replacement PNG dimensions: {new}")
+        _verify_gif(destination / f"{new}.gif", recipes[new])
+        for suffix in (".png", ".gif"):
+            (destination / f"{old}{suffix}").unlink(missing_ok=True)
+        retired.append(old)
+    return retired
+
+
+def _save_manifest(destination, recipes, selected, retired=()):
     path = destination / "manifest.json"
     previous = json.loads(path.read_text()) if path.exists() else {}
     recorded = previous.get("examples", {})
+    for name in retired:
+        recorded.pop(name, None)
     for name in selected:
         example = recipes[name]
         filenames = {"png": f"{name}.png", "gif": f"{name}.gif"}
@@ -396,7 +423,9 @@ def main():
     selected = arguments.only or list(recipes)
     for name in selected:
         generate(recipes[name], name, arguments.output_dir.resolve(), arguments.stills_only)
-    _save_manifest(arguments.output_dir.resolve(), recipes, selected)
+    retired = _retire_replaced_assets(arguments.output_dir.resolve(), recipes, selected,
+                                      stills_only=arguments.stills_only)
+    _save_manifest(arguments.output_dir.resolve(), recipes, selected, retired)
     suffixes = (".png",) if arguments.stills_only else (".png", ".gif")
     outputs = [arguments.output_dir / f"{name}{suffix}" for name in selected for suffix in suffixes]
     size = sum(path.stat().st_size for path in outputs)

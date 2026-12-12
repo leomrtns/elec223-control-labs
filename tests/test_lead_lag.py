@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from control_labs.lead_lag import (COMPARISON_VIEW, DEFAULT_PARAMETERS, SOLO_VIEW,
+from control_labs.lead_lag import (COMPARISON_VIEW, DEFAULT_PARAMETERS,
                                    filtered_pid_controller, lead_lag_controller,
                                    lead_lag_models, lead_lag_performance, lead_lag_plant, lead_lag_scene)
 
@@ -111,8 +111,7 @@ def test_lead_sweep_recomputes_shape_and_preserves_the_given_comparison():
 
 @pytest.mark.parametrize("updates", [dict(mass=0.), dict(damping=-1.), dict(stiffness=0.),
                                       dict(phi=90.), dict(gain=0.),
-                                      dict(family="Lag", zero=.2, ratio=1.), dict(filter_time=0.),
-                                      dict(view="Unsupported")])
+                                      dict(family="Lag", zero=.2, ratio=1.), dict(filter_time=0.)])
 def test_invalid_physical_or_controller_parameters_are_rejected(updates):
     with pytest.raises(ValueError):
         lead_lag_models(dict(DEFAULT_PARAMETERS, **updates))
@@ -145,42 +144,52 @@ def test_streamlit_activity_both_shapes_comparison_prefills_and_recording_snapsh
 
 
 @pytest.mark.parametrize("family,horizon,final", [("Lead", 1., .9375), ("Lag", 30., 30/31)])
-def test_compensator_only_scene_contains_only_the_selected_physical_model(family, horizon, final):
-    params = dict(family=family, view=SOLO_VIEW, mass=1., damping=10., stiffness=20., horizon=horizon,
+@pytest.mark.parametrize("legacy_view", [None, "Compensator only"])
+def test_each_family_retains_the_compensator_p_and_pid_models(family, horizon, final, legacy_view):
+    params = dict(family=family, mass=1., damping=10., stiffness=20., horizon=horizon,
                   gain=300. if family == "Lead" else 30.)
     params.update(dict(phi=30., centre=10.) if family == "Lead" else dict(zero=.2, ratio=20.))
-    selected = lead_lag_models(params)
-    assert len(selected) == 1
-    assert selected[0]["controller_order"] == 1
-    assert selected[0]["closed_loop_order"] == 3
+    if legacy_view is not None:
+        params["view"] = legacy_view
+    models = lead_lag_models(params)
+    assert len(models) == 3
+    assert [model["controller_order"] for model in models] == [1, 0, 2]
+    assert [model["closed_loop_order"] for model in models] == [3, 2, 4]
     figures = lead_lag_scene(params)
-    assert len(figures[0].data) == 1
-    assert len(figures[1].data) == 2  # selected controller magnitude and phase
+    assert len(figures[0].data) == 3
+    assert len(figures[1].data) == 6  # magnitude and phase for each controller
     assert max(figures[0].data[0].x) == horizon
     for figure in figures:
-        assert figure.layout.meta["view"] == SOLO_VIEW
-        assert len(figure.layout.meta["models"]) == 1
-        assert all("P baseline" not in trace.name and "PIDf" not in trace.name for trace in figure.data)
+        assert figure.layout.meta["view"] == COMPARISON_VIEW
+        assert len(figure.layout.meta["models"]) == 3
+        assert any("P baseline" in trace.name for trace in figure.data)
+        assert any("PIDf" in trace.name for trace in figure.data)
     performance = lead_lag_performance(params, figures[0])
-    assert len(performance) == 1
+    assert len(performance) == 3
     assert performance[0]["metrics"]["final_value"] == pytest.approx(final)
     assert performance[0]["metrics"]["steady_state_error"] == pytest.approx(1 - final)
+    assert performance[2]["metrics"]["final_value"] == pytest.approx(1.)
 
 
-def test_solo_view_ignores_inactive_reference_controller_parameters():
-    params = dict(DEFAULT_PARAMETERS, view=SOLO_VIEW, kp=-1., ki=-1., filter_time=0.)
-    models = lead_lag_models(params)
-    assert len(models) == 1
-    assert len(lead_lag_scene(params)[1].data) == 2
+def test_legacy_view_does_not_disable_reference_controller_validation():
+    params = dict(DEFAULT_PARAMETERS, view="Compensator only", kp=-1.)
+    with pytest.raises(ValueError, match="Proportional gain"):
+        lead_lag_models(params)
 
 
-def test_lag_only_sweep_retains_the_slow_tail_and_finite_dc_error():
-    initial = dict(family="Lag", view=SOLO_VIEW, mass=1., damping=10., stiffness=20.,
+def test_lag_sweep_retains_fixed_p_and_pid_comparisons_and_the_slow_tail():
+    initial = dict(family="Lag", mass=1., damping=10., stiffness=20.,
                    gain=30., zero=.2, ratio=2., horizon=30.)
     final = dict(initial, ratio=20.)
     first, last = lead_lag_scene(initial), lead_lag_scene(final)
-    assert len(first[0].data) == len(last[0].data) == 1
+    assert len(first[0].data) == len(last[0].data) == 3
     assert not np.allclose(first[0].data[0].y, last[0].data[0].y)
+    for index in (1, 2):
+        np.testing.assert_array_equal(first[0].data[index].y, last[0].data[index].y)
+        before = lead_lag_models(initial)[index]["controller"]
+        after = lead_lag_models(final)[index]["controller"]
+        np.testing.assert_array_equal(before.num[0][0], after.num[0][0])
+        np.testing.assert_array_equal(before.den[0][0], after.den[0][0])
     low = lead_lag_performance(initial, first[0])[0]["metrics"]
     high = lead_lag_performance(final, last[0])[0]["metrics"]
     assert low["final_value"] == pytest.approx(.75)
@@ -190,27 +199,56 @@ def test_lag_only_sweep_retains_the_slow_tail_and_finite_dc_error():
     assert high["steady_state_error"] > 0
 
 
-def test_streamlit_solo_views_hide_comparators_and_capture_only_active_settings():
+def test_long_lag_window_preserves_the_fast_pid_rise_and_overshoot():
+    params = dict(family="Lag", mass=1., damping=10., stiffness=20.,
+                  gain=30., zero=.2, ratio=20.)
+    short = lead_lag_scene(dict(params, horizon=1.))[0]
+    long = lead_lag_scene(dict(params, horizon=30.))[0]
+    assert len(short.data[0].x) == 1800
+    assert len(long.data[0].x) == 15001
+    short_pid = lead_lag_performance(dict(params, horizon=1.), short)[2]["metrics"]
+    long_pid = lead_lag_performance(dict(params, horizon=30.), long)[2]["metrics"]
+    assert long_pid["rise_time"] == pytest.approx(short_pid["rise_time"], rel=.01)
+    assert long_pid["overshoot"] == pytest.approx(short_pid["overshoot"], rel=.01)
+
+
+def test_shared_response_plot_keeps_existing_default_sampling():
+    from control_labs.lecture_plots import response_plot
+    system = ct.tf([1.], [1., 1.])
+    original = response_plot([("Output", system)], horizon=30.)
+    custom = response_plot([("Output", system)], horizon=30., sample_count=15001)
+    assert len(original.data[0].x) == 1800
+    assert len(custom.data[0].x) == 15001
+    np.testing.assert_allclose(original.data[0].y, 1 - np.exp(-np.asarray(original.data[0].x)), atol=1e-12)
+
+
+def test_streamlit_both_families_keep_reference_controls_and_complete_recording_settings():
     root = Path(__file__).parents[1]
     app = AppTest.from_file(str(root / "lecture_app.py"), default_timeout=30).run()
     app.radio(key="activity").set_value("Lead, lag and PID").run()
-    assert app.selectbox(key="ll_view").value == COMPARISON_VIEW
+    assert "ll_view" not in [item.key for item in app.selectbox]
+    assert app.selectbox(key="ll_comparator").value == "PID"
     assert app.slider(key="ll_horizon_Lead").value == 1.
-    app.selectbox(key="ll_view").set_value(SOLO_VIEW).run()
-    assert not app.exception, [error.value for error in app.exception]
-    assert "ll_comparator" not in [item.key for item in app.selectbox]
-    assert not any(item.key and item.key.startswith("ll_k") for item in app.slider)
-    assert len(app.dataframe[0].value) == 1
+    assert app.slider(key="ll_kp_PID").value == 350.
+    assert app.slider(key="ll_ki_PID").value == 300.
+    assert app.slider(key="ll_kd_PID").value == 50.
+    assert app.number_input(key="ll_filter_time").value == .02
+    assert len(app.dataframe[0].value) == 3
+    app.slider(key="ll_ki_PID").set_value(250.).run()
     app.radio(key="recording_mode").set_value("Record GIF").run()
     app.button(key="capture_initial_lead_lag").click().run()
     app.slider(key="ll_phi").set_value(50.).run()
     app.button(key="capture_final_lead_lag").click().run()
     snapshots = app.session_state["recording_snapshots_lead_lag"]
-    assert snapshots["initial"]["view"] == SOLO_VIEW
+    assert "view" not in snapshots["initial"]
     assert snapshots["final"]["phi"] == 50.
-    assert not any(key in snapshots["initial"] for key in ("comparator", "kp", "ki", "kd", "filter_time"))
+    for key, expected in (("comparator", "PID"), ("kp", 350.), ("ki", 250.), ("kd", 50.), ("filter_time", .02)):
+        assert snapshots["initial"][key] == snapshots["final"][key] == expected
     app.selectbox(key="ll_family").set_value("Lag").run()
     assert app.slider(key="ll_horizon_Lag").value == 12.
+    assert app.selectbox(key="ll_comparator").value == "PID"
+    assert app.slider(key="ll_ki_PID").value == 250.
+    assert len(app.dataframe[0].value) == 3
     app.slider(key="ll_gain").set_value(30.).run()
     app.slider(key="ll_horizon_Lag").set_value(30.).run()
     app.slider(key="ll_ratio").set_value(2.).run()
@@ -223,4 +261,7 @@ def test_streamlit_solo_views_hide_comparators_and_capture_only_active_settings(
     assert snapshots["final"]["ratio"] == 20.
     assert snapshots["final"]["horizon"] == 30.
     assert "phi" not in snapshots["final"]
-    assert len(app.dataframe[0].value) == 1
+    assert "view" not in snapshots["final"]
+    for key in ("comparator", "kp", "ki", "kd", "filter_time"):
+        assert snapshots["initial"][key] == snapshots["final"][key]
+    assert len(app.dataframe[0].value) == 3

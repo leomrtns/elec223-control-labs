@@ -40,14 +40,14 @@ def plane(poles, title="Pole locations", zeros=(), unit_circle=False):
                   "Imaginary part" if unit_circle else "Imaginary part (rad s⁻¹)")
 
 
-def response_plot(systems, horizon=15., kind="Step"):
+def response_plot(systems, horizon=15., kind="Step", *, sample_count=1800):
     fig = go.Figure()
     growth = max([0.] + [float(np.max(ct.poles(system).real))
                           for _, system in systems if len(ct.poles(system))])
     shortened = growth > 0 and horizon*growth > 20
     if shortened:
         horizon = 20/growth
-    time = np.linspace(0, horizon, 1800)
+    time = np.linspace(0, horizon, sample_count)
     for i, (name, system) in enumerate(systems):
         if not np.any(system.num[0][0]):
             # Zero gain has an identically zero reference response. Keep the

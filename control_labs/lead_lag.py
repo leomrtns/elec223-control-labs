@@ -8,10 +8,9 @@ from .compat import plotly_chart
 from .lecture_plots import bode, response_plot
 from .step_metrics import step_metrics
 COMPARISON_VIEW = "With P and PI/PID"
-SOLO_VIEW = "Compensator only"
 
 
-DEFAULT_PARAMETERS = dict(family="Lead", view=COMPARISON_VIEW, mass=1., damping=10., stiffness=20., gain=300.,
+DEFAULT_PARAMETERS = dict(family="Lead", mass=1., damping=10., stiffness=20., gain=300.,
                           phi=30., centre=10., comparator="PID", kp=350., ki=300., kd=50.,
                           filter_time=.02, horizon=1.)
 
@@ -84,17 +83,12 @@ def _closed_model(label, controller, plant):
 
 
 def lead_lag_models(params):
-    """Return the selected curves, all using the same physical plant."""
+    """Compare the selected compensator, P and PI/PID on the same plant."""
     plant = lead_lag_plant(params)
     selected, details = lead_lag_controller(params)
     gain, family = params.get("gain", 300.), params.get("family", "Lead")
     label = f"{family}: K={gain:g}, z={details['zero']:.3g}, p={details['pole']:.3g}"
     selected_model = _closed_model(label, selected, plant)
-    view = params.get("view", COMPARISON_VIEW)
-    if view == SOLO_VIEW:
-        return [selected_model]
-    if view != COMPARISON_VIEW:
-        raise ValueError("Choose a supported comparison view.")
     comparator = params.get("comparator", "PID")
     if comparator not in ("PI", "PID"):
         raise ValueError("Choose a PI or PID comparison.")
@@ -115,12 +109,19 @@ def _physical_horizon(params):
     return _number(params.get("horizon", default), "Time window", strict=True)
 
 
+def _response_figure(params, models):
+    horizon = _physical_horizon(params)
+    # Retain millisecond-scale PID transients alongside a slow lag response.
+    sample_count = max(1800, int(np.ceil(horizon/.002)) + 1)
+    return response_plot([(model["label"], model["system"]) for model in models], horizon,
+                         sample_count=sample_count)
+
+
 def lead_lag_performance(params, response=None):
     """Evaluate complete internal stability and metrics on the displayed grid."""
     models = lead_lag_models(params)
     if response is None:
-        response = response_plot([(model["label"], model["system"]) for model in models],
-                                 _physical_horizon(params))
+        response = _response_figure(params, models)
     rows = []
     for model, trace in zip(models, response.data):
         metrics = step_metrics(model["system"], np.asarray(trace.x), np.asarray(trace.y), poles=model["poles"])
@@ -144,8 +145,7 @@ def lead_lag_scene(params):
     """Pure figures with recalculated plant and controllers for every GIF frame."""
     models = lead_lag_models(params)
     _, details = lead_lag_controller(params)
-    horizon = _physical_horizon(params)
-    response = response_plot([(model["label"], model["system"]) for model in models], horizon)
+    response = _response_figure(params, models)
     mass, damping, stiffness = (params.get(key, default) for key, default in
                                 (("mass", 1.), ("damping", 10.), ("stiffness", 20.)))
     response.update_layout(title=f"1 m reference · m={mass:g} kg, b={damping:g} N s/m, k={stiffness:g} N/m",
@@ -158,16 +158,15 @@ def lead_lag_scene(params):
         summaries.append(f"{family}: {metrics['status']} · tr={_metric_text(metrics, 'rise_time')} s · "
                          f"ts={_metric_text(metrics, 'settling_time')} s · "
                          f"OS={_metric_text(metrics, 'overshoot')}% · e∞={_metric_text(metrics, 'steady_state_error')} m")
-    response.update_yaxes(domain=[.12 if len(models) == 1 else .25, 1.])
+    response.update_yaxes(domain=[.25, 1.])
     response.add_annotation(x=.5, y=.02, xref="paper", yref="paper", showarrow=False,
                             text="<br>".join(summaries), font=dict(size=10, color="#263545"), bgcolor="white")
     cutoffs = [details["zero"], details["pole"]]
-    if params.get("view", COMPARISON_VIEW) == COMPARISON_VIEW:
-        if params.get("comparator", "PID") == "PID" and params.get("kd", 50.) > 0:
-            cutoffs.append(1/params.get("filter_time", .02))
-        kp, ki = params.get("kp", 350.), params.get("ki", 300.)
-        if kp > 0 and ki > 0:
-            cutoffs.append(ki/kp)
+    if params.get("comparator", "PID") == "PID" and params.get("kd", 50.) > 0:
+        cutoffs.append(1/params.get("filter_time", .02))
+    kp, ki = params.get("kp", 350.), params.get("ki", 300.)
+    if kp > 0 and ki > 0:
+        cutoffs.append(ki/kp)
     omega = np.geomspace(min(.01, min(cutoffs)/20), max(1000., max(cutoffs)*20), 1000)
     active = [(model["label"], model["controller"]) for model in models if np.any(model["controller"].num[0][0])]
     frequency = bode(active, omega)
@@ -177,7 +176,7 @@ def lead_lag_scene(params):
         frequency.add_annotation(x=.5, y=1.08, xref="paper", yref="paper", showarrow=False,
                                  text="Zero reference controller: magnitude 0 (−∞ dB), phase undefined",
                                  font=dict(size=11))
-    metadata = dict(reference=1., zero_initial_state=True, view=params.get("view", COMPARISON_VIEW), models=[
+    metadata = dict(reference=1., zero_initial_state=True, view=COMPARISON_VIEW, models=[
         dict(label=model["label"], controller_order=model["controller_order"],
              closed_loop_order=model["closed_loop_order"],
              characteristic_roots=[f"{root.real:.6g}{root.imag:+.6g}j" for root in model["poles"]])
@@ -189,9 +188,8 @@ def lead_lag_scene(params):
 
 def lead_lag_activity():
     family = st.sidebar.selectbox("Compensator family", ["Lead", "Lag"], key="ll_family")
-    view = st.sidebar.selectbox("Comparison view", [COMPARISON_VIEW, SOLO_VIEW], key="ll_view")
-    params = dict(family=family, view=view)
-    st.title("Lead and lag compensation alongside PI and PID" if view == COMPARISON_VIEW else f"{family} compensation")
+    params = dict(family=family)
+    st.title("Lead and lag compensation alongside PI and PID")
     st.caption("Lectures 9 and 14–16 · One physical plant, one position reference, explicit controller normalisation")
     params["mass"] = st.sidebar.slider("Mass m (kg)", .2, 5., 1., .1, key="ll_mass")
     params["damping"] = st.sidebar.slider("Damping b (N s m⁻¹)", 0., 30., 10., .5, key="ll_damping")
@@ -204,15 +202,14 @@ def lead_lag_activity():
     else:
         params["zero"] = st.sidebar.number_input("Lag zero z (rad s⁻¹)", .01, 20., .2, .01, key="ll_zero")
         params["ratio"] = st.sidebar.slider("Lag DC boost z/p", 1.1, 30., 10., .1, key="ll_ratio")
-    if view == COMPARISON_VIEW:
-        comparator = st.sidebar.selectbox("Reference controller", ["PI", "PID"], index=1, key="ll_comparator")
-        params["comparator"] = comparator
-        kp, ki, kd = (30., 70., 0.) if comparator == "PI" else (350., 300., 50.)
-        params["kp"] = st.sidebar.slider("Reference proportional gain Kp", 0., 600., kp, 5., key=f"ll_kp_{comparator}")
-        params["ki"] = st.sidebar.slider("Reference integral gain Ki", 0., 600., ki, 5., key=f"ll_ki_{comparator}")
-        params["kd"] = st.sidebar.slider("Reference derivative gain Kd", 0., 100., kd, 1., key="ll_kd_PID") if comparator == "PID" else 0.
-        params["filter_time"] = st.sidebar.number_input("Derivative filter Tf (s)", .001, 1., .02, .001,
-                                                       key="ll_filter_time") if comparator == "PID" else .02
+    comparator = st.sidebar.selectbox("Reference controller", ["PI", "PID"], index=1, key="ll_comparator")
+    params["comparator"] = comparator
+    kp, ki, kd = (30., 70., 0.) if comparator == "PI" else (350., 300., 50.)
+    params["kp"] = st.sidebar.slider("Reference proportional gain Kp", 0., 600., kp, 5., key=f"ll_kp_{comparator}")
+    params["ki"] = st.sidebar.slider("Reference integral gain Ki", 0., 600., ki, 5., key=f"ll_ki_{comparator}")
+    params["kd"] = st.sidebar.slider("Reference derivative gain Kd", 0., 100., kd, 1., key="ll_kd_PID") if comparator == "PID" else 0.
+    params["filter_time"] = st.sidebar.number_input("Derivative filter Tf (s)", .001, 1., .02, .001,
+                                                   key="ll_filter_time") if comparator == "PID" else .02
     params["horizon"] = st.sidebar.slider("Physical response window (s)", 1., 30.,
                                           1. if family == "Lead" else 12., .5, key=f"ll_horizon_{family}")
     _, details = lead_lag_controller(params)
@@ -234,16 +231,14 @@ def lead_lag_activity():
                  f"K(z−p)={details['leaky_integral_gain']:.4g}, with leakage rate p={details['pole']:.4g} s⁻¹.")
     st.write(f"The selected zero is at −{details['zero']:.4g} s⁻¹ and its pole at −{details['pole']:.4g} s⁻¹. "
              "Lead and lag have finite DC gain and retain a finite type-0 step error for this plant.")
-    if view == COMPARISON_VIEW:
-        st.write("The P baseline uses the same scalar K. The PI/PID gains are entered independently as the stated "
-                 "lecture comparison; these settings preserve each controller's normalisation.")
-        st.latex(r"C_{PID_f}=K_p+\frac{K_i}{s}+\frac{K_ds}{1+T_fs}")
-        st.caption("Kp has units N/m, Ki has units N/(m s), Kd has units N s/m and Tf is in seconds. "
-                   "Filtered derivative acts on error. Positive integral gain adds a pole at the origin. "
-                   "A stable loop with active integral action has zero ideal constant-reference error. "
-                   "Inactive controller terms add no states.")
-    st.caption("The lead centre and positive pole/zero corner frequencies are in rad/s. "
-               "The compensator-only view shows the selected lead or lag response and its controller frequency response.")
+    st.write("The P baseline uses the same scalar K. The PI/PID gains are entered independently as the stated "
+             "lecture comparison; these settings preserve each controller's normalisation.")
+    st.latex(r"C_{PID_f}=K_p+\frac{K_i}{s}+\frac{K_ds}{1+T_fs}")
+    st.caption("Kp has units N/m, Ki has units N/(m s), Kd has units N s/m and Tf is in seconds. "
+               "Filtered derivative acts on error. Positive integral gain adds a pole at the origin. "
+               "A stable loop with active integral action has zero ideal constant-reference error. "
+               "Inactive controller terms add no states. The lead centre and positive pole/zero corner "
+               "frequencies are in rad/s.")
     figures = lead_lag_scene(params)
     for figure in figures:
         plotly_chart(figure, config={"displaylogo": False})

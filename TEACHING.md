@@ -47,7 +47,8 @@ Open **Lead, lag and PID** to compare the same 1 m position-reference step on th
 Begin with lead gain K=300, maximum phase 30° and centre 10 rad/s. Its corners are z≈5.774 and p≈17.321 rad/s. The decomposition into a proportional path and a filtered derivative gives Kp=300, Kd≈34.641 and Tf≈0.057735 s. Lead and the P baseline have the same DC gain and finish at 0.9375 m. Vary phase or centre separately and relate the response to the controller Bode plot.
 
 For lag, retain K=300 and choose zero 0.2 rad/s with DC boost 10. The pole corner is p=0.02 rad/s, placing the pole at s=−0.02 s⁻¹. The final displacement is 150/151 m. Its extra state integrates with leakage, giving a finite DC gain. Compare the slow tail with ideal integral action in PI: stable PI removes constant-reference error in this model. The filtered PID comparison includes its derivative-filter pole in the stability check. A shorter response window may show the early transient while leaving a slow tail unresolved.
-The **Compensator only** view isolates either family. The published lead study uses a 0–1 s response view. A separate lag study uses K=30, zero 0.2 rad/s and DC boost 2→20 over 0–30 s; its slow tail remains visible. Playback lasts eight seconds in both cases.
+
+Both published studies include the P baseline and filtered PID comparison. The lead study uses a 0–1 s response view. The lag study uses K=30, zero 0.2 rad/s and DC boost 2→20 over 0–30 s, alongside a P baseline with Kp=30 and the same PID preset as the lead study. Its slow tail remains visible. Playback lasts eight seconds in both cases.
 ## Lectures 10–13: sampling and numerical stability
 Map the stable pole s=−1 with T=0.5, 2 and 3 s. Exact sampling remains inside the unit circle. Forward Euler reaches z=−1 at T=2 and gives z=−2 at T=3, producing alternating numerical growth. The plotted sequences are free responses from x₀=1, allowing the magnitude and sign of each discrete pole to be interpreted directly.
 

@@ -160,8 +160,8 @@ def equation_caption(activity, values):
 
 
 def recording_title(activity, values):
-    if activity == "lead_lag" and values.get("view") == "Compensator only":
-        return values.get("family", "Lead") + " compensator"
+    if activity == "lead_lag":
+        return values.get("family", "Lead") + " with P and " + values.get("comparator", "PID")
     return TITLES.get(activity, activity.replace("_", " ").title())
 
 
