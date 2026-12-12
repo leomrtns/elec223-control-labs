@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ELEC223 Control Labs — calculation tutorials</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Recreate ELEC223 control-lab calculations in Python and MATLAB, with equations, worked figures and animated examples.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
+  <style>
+    :root { --theme-color: #16798c; }
+    .markdown-section { max-width: 1050px; }
+    .markdown-section img { display: block; max-width: 100%; margin: 1.2rem auto; }
+    .markdown-section pre { overflow-x: auto; }
+    .markdown-section table { display: block; overflow-x: auto; }
+    .markdown-section .math { overflow-x: auto; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">Loading the ELEC223 tutorials… If this message remains, check access to cdn.jsdelivr.net. You can also read README.md and the tutorials directly as Markdown.</div>
+  <script>
+    window.$docsify = {
+      name: 'ELEC223 Control Labs',
+      repo: 'leomrtns/elec223-control-labs',
+      loadSidebar: true,
+      relativePath: true,
+      alias: { '/.*/_sidebar.md': '/_sidebar.md' },
+      subMaxLevel: 2,
+      auto2top: true,
+      search: { placeholder: 'Search the tutorials', noData: 'No matching calculation found.' },
+      latex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-matlab.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-latex@0"></script>
+</body>
+</html>

@@ -126,3 +126,49 @@ def test_two_line_metrics_keep_their_background_and_stay_inside_the_gif(monkeypa
         assert color == "#263545"
         assert left >= 0 and bottom >= 0
         assert left + width <= 1280 and bottom + height <= 720
+
+
+def test_three_chart_pole_axis_label_does_not_overlap_response_title(monkeypatch):
+    from control_labs import recording_raster
+    from control_labs.recording_scenes import scene_figures
+
+    figures = scene_figures("compensation", dict(kind="Lead", phi=30., centre=4.,
+                                                 target=2., horizon=8.))
+    separations = []
+    original_draw = recording_raster.FigureCanvasAgg.draw
+
+    def record_draw(canvas):
+        result = original_draw(canvas)
+        renderer = canvas.get_renderer()
+        roots_label = canvas.figure.axes[2].xaxis.label.get_window_extent(renderer)
+        response_title = next(text for text in canvas.figure.texts
+                              if text.get_text().startswith("Unit-step response"))
+        separations.append(roots_label.y0 - response_title.get_window_extent(renderer).y1)
+        return result
+
+    monkeypatch.setattr(recording_raster.FigureCanvasAgg, "draw", record_draw)
+    render_frame(figures, title="Margins and compensation", caption="Maximum lead = 30°")
+    assert separations[0] >= 5
+
+
+def test_single_chart_legend_clears_the_parameter_caption(monkeypatch):
+    from control_labs import recording_raster
+
+    figure = go.Figure()
+    for label in ("Original: 70 Hz", "Alias: 30 Hz", "Shared samples", "Held samples"):
+        figure.add_trace(go.Scatter(x=[0., .1], y=[0., 1.], name=label))
+    figure.update_layout(xaxis_title="Time (s)", yaxis_title="Amplitude")
+    separations = []
+    original_draw = recording_raster.FigureCanvasAgg.draw
+
+    def record_draw(canvas):
+        result = original_draw(canvas)
+        renderer = canvas.get_renderer()
+        legend = canvas.figure.legends[0].get_window_extent(renderer)
+        caption = next(text for text in canvas.figure.texts if text.get_text() == "f = 70 Hz; fₛ = 100 Hz")
+        separations.append(legend.y0 - caption.get_window_extent(renderer).y1)
+        return result
+
+    monkeypatch.setattr(recording_raster.FigureCanvasAgg, "draw", record_draw)
+    render_frame([figure], title="Sampling", caption="f = 70 Hz; fₛ = 100 Hz")
+    assert separations[0] >= 5

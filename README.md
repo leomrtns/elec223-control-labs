@@ -44,6 +44,12 @@ Feedback examples use unity negative feedback and start from rest; the state-spa
 
 See [LECTURE_REVIEW.md](LECTURE_REVIEW.md) for the review of all six supplied lecture-note documents, activity improvements, and suggested classroom experiments.
 
+## Recreate the calculations
+
+The [Docsify tutorials](docs/README.md) cover all seven activities with course context, equations, worked settings, labelled figures and GIFs, executable Python calculations, and equivalent MATLAB commands. To read them as a site, run `python3 -m http.server 8000 --directory docs` from this repository and open `http://localhost:8000` in your browser. The rendered site uses CDN-hosted Docsify and MathJax; the tutorial Markdown and media are kept in the repository.
+
+Run `uv run --no-project --python .venv/bin/python python scripts/check_docs.py` to execute all tutorial Python examples and check local media and links. MATLAB examples require Control System Toolbox and were reviewed rather than executed in this environment. See the documentation home page for asset regeneration and optional GitHub Pages setup.
+
 ## Export an animated GIF for Marp
 
 1. Open an activity and choose **Record GIF** under **Mode** in the sidebar.

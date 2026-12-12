@@ -34,3 +34,5 @@ jobs:
           uv pip check --python .venv/bin/python
       - name: Verify numerical results, UI interactions, and exports
         run: uv run --no-project --python .venv/bin/python python -m pytest -q
+      - name: Verify tutorial calculations, links, and published figures
+        run: uv run --no-project --python .venv/bin/python python scripts/check_docs.py
