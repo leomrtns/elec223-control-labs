@@ -4,27 +4,35 @@
 Lectures 10–13 explain why a digital controller must be assessed at its chosen sampling period. The examples below separate two issues: different continuous signals can share samples, and a numerical integration rule can make a stable continuous model unstable. These experiments distinguish loss of signal information from numerical approximation error.
 ## Equations
 For a zero-phase cosine with frequency $f$ Hz, sampled at $f_s$ samples/s,
+<!-- -->
 $$
 x(t)=\cos(2\pi ft),\qquad T=1/f_s,\qquad
 x_k=\cos(2\pi fk/f_s).
 $$
+<!-- -->
 Frequencies that differ by a multiple of $f_s$ share samples; cosine also hides the sign of frequency. The displayed alias is in $[0,f_s/2]$:
+<!-- -->
 $$
 f_{\rm alias}=\left|\left((f+f_s/2)\bmod f_s\right)-f_s/2\right|.
 $$
+<!-- -->
 At $f=70$ Hz and $f_s=100$ Hz, this gives 30 Hz. The curves differ between samples. A zero-order hold keeps each sample constant until the next update, producing a staircase between measurements. Its response, normalised to unity DC gain, is
+<!-- -->
 $$
 H_{\rm hold}(j\omega)=e^{-j\omega T/2}
 \frac{\sin(\omega T/2)}{\omega T/2}.
 $$
+<!-- -->
 Below the first hold zero, its phase is $-\omega T/2$ radians. Thus $\omega_c=20$ rad/s and $f_s=100$ Hz give a phase contribution of $-0.1$ rad, or $-5.73^\circ$. A separate one-sample computation delay adds $-\omega T$ radians. Limiting the hold contribution to $5^\circ$ requires $T\leq8.73$ ms, or $f_s\geq114.6$ Hz. Ideal reconstruction of a signal band-limited to 70 Hz additionally requires **$f_s>140$ Hz**. Both requirements must be met for this measurement and control task.
 
 For the separate free-decay experiment, $\dot x=-ax$, $a>0$, with $x_0=1$ and zero input. Each method gives $x_k=z^k x_0$:
+<!-- -->
 $$
 z_{\rm exact}=e^{-aT},\quad z_{\rm FE}=1-aT,\quad
 z_{\rm BE}=\frac{1}{1+aT},\quad
 z_{\rm trap}=\frac{1-aT/2}{1+aT/2}.
 $$
+<!-- -->
 A nonzero sampled free mode decays for $|z|<1$. Exact sampling preserves stability for every positive $T$. Forward Euler needs $0<aT<2$: with $a=1$, $T=2$ puts its pole at $-1$, and $T=3$ puts it at $-2$. Approximation accuracy also depends on $T$, including for stable backward Euler and trapezoidal models.
 ## Engineering interpretation
 A digital loop needs samples that retain the intended signal information and a discrete model that represents the plant accurately over the relevant frequencies. Identify the signal bandwidth and phase budget, then examine the pole map and response of the chosen numerical implementation. Signal reconstruction and integration accuracy each require a separate assessment.

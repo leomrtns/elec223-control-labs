@@ -4,31 +4,41 @@
 Lectures 7–9 connect the Routh–Hurwitz test, pole locations and feedback design. Vary the gain to relate movement of the characteristic roots to changes in the reference-step response. The simple three-pole example below uses $1/[s(s+1)(s+2)]$. The supplied Lecture 8 notes also apply the crossing method to $1/(s^3+5s^2+8s+6)$, discussed below.
 ## Equations
 The open-loop plant and unity negative-feedback transfer function are
+<!-- -->
 $$
 G_0(s)=\frac{N(s)}{D(s)}=\frac{1}{s(s+1)(s+2)},\qquad
 T(s)=\frac{KG_0(s)}{1+KG_0(s)}
 =\frac{K}{s^3+3s^2+2s+K}.
 $$
+<!-- -->
 Here $K\geq0$ is a scalar loop gain, the input is a unit reference step, and all initial conditions are zero. Obtain the root locus from the **complete characteristic equation**, retaining all of its roots:
+<!-- -->
 $$
 D(s)+KN(s)=s^3+3s^2+2s+K=0.
 $$
+<!-- -->
 The Routh first column is
+<!-- -->
 $$
 1,\quad 3,\quad \frac{6-K}{3},\quad K.
 $$
+<!-- -->
 All entries are positive for $0<K<6$. At the boundary,
+<!-- -->
 $$
 K=6:\qquad (s+3)(s^2+2)=0,
-\qquad s=-3,\;\pm j\sqrt2.
+\qquad s=-3,\quad \pm j\sqrt2.
 $$
+<!-- -->
 The imaginary pair supports sustained oscillation. Its poles on the imaginary axis violate the requirements for asymptotic and BIBO stability. For $K>6$, two roots lie in the right half plane and the response grows. At $K=0$, the characteristic roots $0,-1,-2$ locate the locus start points, and the zero-initial-condition **reference response is zero** because $T(s)=0$.
 
 There are three branches and no finite open-loop zeros. The real-axis segments are $(-\infty,-2)$ and $(-1,0)$. The asymptote centroid and angles are
+<!-- -->
 $$
 \sigma_a=\frac{0-1-2}{3}=-1,\qquad
-\theta_a=60^\circ,\;180^\circ,\;300^\circ.
+\theta_a=60^\circ,\quad 180^\circ,\quad 300^\circ.
 $$
+<!-- -->
 ## Engineering interpretation
 Gain adjustment tunes the transient response of this fixed plant. The design objective combines reference tracking with decaying free modes and acceptable oscillation. In this type-one loop, every stable positive gain gives zero unit-step steady-state error. Gain selection therefore depends on the required transient performance as well as stability.
 

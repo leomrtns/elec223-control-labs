@@ -6,15 +6,19 @@ A mass attached to a spring and damper is required to follow a position command.
 The activity connects the physical models of Lectures 1–4 with the damping and response measures in Lectures 5–7, and the compensation methods in Lectures 9 and 14–16. P, I and D are mathematical actions whose effects depend on the plant and the other gains. The seven experiments below use one plant and one reference step so that their effects can be compared quantitatively.
 ## Equations and controller parameters
 The force balance, plant transfer function and error are
+<!-- -->
 $$
 m\ddot q+b\dot q+kq=u,\qquad
 P(s)=\frac{1}{ms^2+bs+k},\qquad e=r-q.
 $$
+<!-- -->
 Here $q$ and $r$ are displacement and reference in m, $u$ is force in N, $m$ is mass in kg, $b$ is viscous damping in N s/m, and $k$ is stiffness in N/m. The ideal parallel controller has three independently adjustable gains:
+<!-- -->
 $$
-u=K_pe+K_i\int e\,dt+K_d\dot e,\qquad
+u=K_pe+K_i\int e\thinspace dt+K_d\dot e,\qquad
 C(s)=K_p+\frac{K_i}{s}+K_ds.
 $$
+<!-- -->
 $K_p$ multiplies the current error, $K_i$ multiplies its accumulated integral, and $K_d$ multiplies its rate of change. Their units are N/m, N/(m s), and N s/m. A controller family's absent terms have zero gain.
 
 | Family | Controller $C(s)$ | Engineering question |
@@ -28,29 +32,37 @@ $K_p$ multiplies the current error, $K_i$ multiplies its accumulated integral, a
 | PID | $K_p+K_i/s+K_ds$ | Which gains satisfy accuracy, transient and effort requirements together? |
 
 For negative unity feedback and zero initial conditions,
+<!-- -->
 $$
 T(s)=\frac{Q(s)}{R(s)}=\frac{C(s)P(s)}{1+C(s)P(s)}
 =\frac{K_ds^2+K_ps+K_i}
  {ms^3+(b+K_d)s^2+(k+K_p)s+K_i}.
 $$
+<!-- -->
 For $K_i=0$, cancelling the common factor $s$ gives the denominator $ms^2+(b+K_d)s+k+K_p$. The app retains the physical characteristic roots when a zero controller removes the reference-to-output response. With integral action and positive coefficients, the cubic Routh condition is
+<!-- -->
 $$
 (b+K_d)(k+K_p)>mK_i.
 $$
+<!-- -->
 For the lecture plant $m=1,\ b=10,\ k=20$, I-only control is stable for $0<K_i<200$. At a 1 m reference the spring requires a final force of 20 N. Stable I, PI, ID and PID control can retain this force with zero ideal tracking error. P and PD have $q_\infty=K_p/(k+K_p)$ and $e_\infty=k/(k+K_p)$. D-only control returns to $q_\infty=0$ with a final tracking error of 1 m. These predictions assume the stated linear model, correctly calibrated feedback and sufficient actuator capacity.
 ## Response measures
 Let $q_0=q(0^-)$ be the output before the step, $q_\infty$ its theoretical final value, and $\Delta q=q_\infty-q_0$ its total change. All experiments here start from rest with $q_0=0$. For an internally asymptotically stable unit-step model, $q_\infty=T(0)$.
 
 The 10–90% rise time is
+<!-- -->
 $$
 q_{10}=q_0+0.1\Delta q,\qquad q_{90}=q_0+0.9\Delta q,
 \qquad t_r=t_{90}-t_{10},
 $$
+<!-- -->
 where $t_{10}$ and $t_{90}$ are the first threshold crossings in the direction of the response change. The app interpolates these crossings between samples. For a tolerance $\varepsilon$, settling time is the earliest time after which
+<!-- -->
 $$
 |q(t)-q_\infty|\leq\varepsilon|\Delta q|
 \quad\text{for all subsequent }t.
 $$
+<!-- -->
 A 2% criterion uses $\varepsilon=0.02$; a 5% criterion uses 0.05. The displayed window supplies finite evidence for this requirement. **Not reached** records an unobserved threshold or band condition. **Not confirmed** records insufficient evidence that the response will remain in the band. The app supplements the observed samples with a conservative bound on the remaining model transient.
 
 Overshoot is the peak excursion beyond the final value, expressed as a percentage of $|\Delta q|$. The observed peak may increase when the time window is extended. Final tracking error is measured separately from the command: $e_\infty=r_\infty-q_\infty$. Unstable or boundary internal modes make the finite performance measures undefined.
@@ -141,7 +153,7 @@ The adjustable parameters are physical gain ratios, resistance and capacitance v
 
 The component examples specify voltage-domain transfer functions. With sensor sensitivity $S_q$ in V/m and actuator force gain $A_f$ in N/V, the physical controller is $C_{physical}=A_fS_qC_{electronic}$. A motor's force or torque mapping depends on current, torque constant and transmission geometry. PWM duty sets a driver's average voltage; an inner current loop can supply the calibrated force relation used by an outer position controller.
 
-A resistor across an integrating capacitor creates a leaky integrator with finite DC gain. Reset discharges or reinitialises the integral state. Anti-windup limits or corrects accumulated integral action during actuator saturation. Derivative filtering gives finite high-frequency gain. Applying derivative to measured position uses $u=K_pe+K_i\int e\,dt-K_d\dot q$; its reference numerator is $K_ps+K_i$ and its characteristic denominator retains $K_d$. This implementation changes the reference-step response and avoids differentiating the command step.
+A resistor across an integrating capacitor creates a leaky integrator with finite DC gain. Reset discharges or reinitialises the integral state. Anti-windup limits or corrects accumulated integral action during actuator saturation. Derivative filtering gives finite high-frequency gain. Applying derivative to measured position uses $u=K_pe+K_i\int e\thinspace dt-K_d\dot q$; its reference numerator is $K_ps+K_i$ and its characteristic denominator retains $K_d$. This implementation changes the reference-step response and avoids differentiating the command step.
 ## Python calculations
 The coefficients of a transfer-function polynomial are listed in descending powers of $s$. Thus `[m, b, k]` represents $ms^2+bs+k$. Defining `s` as a transfer-function variable allows the controller equation to be entered directly. The following calculation starts from the force balance, constructs the plant and controller, closes negative feedback, and evaluates poles and step measures. It uses the public `python-control` API independently of the app.
 

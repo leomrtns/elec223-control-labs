@@ -6,13 +6,17 @@ Lectures 5–7 connect pole locations with the shape of a response. This activit
 The main experiment compares two second-order systems. Holding natural frequency, damping ratio, or real part fixed isolates a different relationship. It supports the lecture discussions of overshoot, peak time, settling time, and the distinction between stability and a response that has settled within the displayed time window.
 ## Equations and parameter meanings
 The second-order model has no zeros and unity DC gain:
+<!-- -->
 $$
 G(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}.
 $$
+<!-- -->
 For $0\leq\zeta<1$, its poles are
+<!-- -->
 $$
 p_{1,2}=-\zeta\omega_n\pm j\omega_n\sqrt{1-\zeta^2}.
 $$
+<!-- -->
 | Parameter | Meaning | Unit |
 |---|---|---|
 | $\zeta$ | Damping ratio | Dimensionless |
@@ -21,11 +25,13 @@ $$
 | $\omega_d=\omega_n\sqrt{1-\zeta^2}$ | Damped oscillation frequency | rad s$^{-1}$ |
 
 For a unit step from rest, with $0<\zeta<1$,
+<!-- -->
 $$
-\%OS=100e^{-\pi\zeta/\sqrt{1-\zeta^2}},\qquad
+\mathrm{OS}_{\text{percent}}=100e^{-\pi\zeta/\sqrt{1-\zeta^2}},\qquad
 t_p=\frac{\pi}{\omega_n\sqrt{1-\zeta^2}},\qquad
 t_s\approx\frac{4}{\zeta\omega_n}.
 $$
+<!-- -->
 The settling-time expression approximates the 2% criterion for the underdamped model. At $\zeta=0$ oscillations persist. At $\zeta=1$ the poles coincide; above 1 they separate along the negative real axis. The peak-time formula applies over $0<\zeta<1$, where the response has an oscillatory first peak.
 
 The optional first-order model is $G(s)=1/(s+a)$. Its pole is $-a$; for $a>0$, $\tau=1/a$ and the unit-step final output is $1/a$. The lecture's normalised form $a/(s+a)$ has the same time constant and final output 1. Here the numerator remains 1, so changing $a$ changes both decay rate and DC gain. At $a=0$ a step produces a ramp; $a<0$ gives growth.

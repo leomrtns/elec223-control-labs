@@ -6,9 +6,10 @@ Use ``--only pid state-space`` to rebuild selected activities, or
 ``--stills-only`` for a quick static-image check. Paths resolve relative to this
 script, so the command also works from another working directory.
 
-The PNGs show the representative lecture settings below. The eight-second GIFs
-recompute the same physical models at five frames per second, using the same
-renderer as the app's recording mode, with a pause at each endpoint.
+The PNGs show the representative lecture settings below. The GIFs recompute
+the same physical models at five frames per second, using the same renderer as
+the app's recording mode. Playback lasts eight seconds by default; the aliasing
+comparison uses fifteen seconds with pauses at matching frequencies.
 ``docs/assets/manifest.json`` records the recipes,
 viewports and timing so the examples can be audited and checked automatically.
 """
@@ -63,6 +64,9 @@ class Example:
     axis_limits: dict
     still_axis_limits: dict
     axis_rationale: str
+    duration_seconds: float = GIF_SECONDS
+    pause_at: tuple = ()
+    pause_seconds: float = ENDPOINT_HOLD_SECONDS
 
 
 def _lead_lag_renderer(parameters):
@@ -76,7 +80,8 @@ def _analogue_digital_renderer(parameters):
 
 
 def _example(activity, initial, final_changes, still_changes, still_caption, *,
-             axis_limits=None, still_axis_limits=None, axis_rationale=""):
+             axis_limits=None, still_axis_limits=None, axis_rationale="",
+             duration_seconds=GIF_SECONDS, pause_at=(), pause_seconds=ENDPOINT_HOLD_SECONDS):
     """Keep one complete parameter schema at both GIF endpoints."""
     renderer = {"pid": pid_scene, "state_space": state_space_scene,
                 "lead_lag": _lead_lag_renderer,
@@ -86,7 +91,7 @@ def _example(activity, initial, final_changes, still_changes, still_caption, *,
     return Example(activity, initial, dict(initial, **final_changes),
                    dict(initial, **still_changes), still_caption, renderer,
                    axis_limits or {}, still_axis_limits if still_axis_limits is not None else axis_limits or {},
-                   axis_rationale)
+                   axis_rationale, duration_seconds, tuple(pause_at), pause_seconds)
 
 
 def examples():
@@ -182,32 +187,61 @@ def examples():
                            "remains visible on its own axis in both cases."),
         "lead-lag": _example(
             "lead_lag",
-            dict(family="Lead", mass=1., damping=10., stiffness=20., gain=300., phi=5.,
-                 centre=10., comparator="PID", kp=350., ki=300., kd=50., filter_time=.02, horizon=2.),
+            dict(view="With P and PI/PID", family="Lead", mass=1., damping=10., stiffness=20., gain=300., phi=5.,
+                 centre=10., comparator="PID", kp=350., ki=300., kd=50., filter_time=.02, horizon=1.),
             dict(phi=50.), dict(phi=50.),
             "Lectures 1, 15–16 · lead gain K = 300 · maximum lead 50° at 10 rad/s · "
             "P baseline K = 300 · filtered PID Kp = 350, Ki = 300, Kd = 50, Tf = 0.02 s",
-            axis_limits={"0.x": [0., 2.], "1.x": [.01, 1000.], "1.x2": [.01, 1000.],
+            axis_limits={"0.x": [0., 1.], "1.x": [.01, 1000.], "1.x2": [.01, 1000.],
                          "1.y": [45., 95.], "1.y2": [-100., 100.]},
-            axis_rationale="The common 0..2 s response window compares the lead compensator, "
+            axis_rationale="The common 0..1 s response window compares the lead compensator, "
                            "proportional baseline and filtered PID on the same physical plant and "
                            "unit reference. The 0.01..1000 rad/s controller view shows the low-frequency "
                            "integral contribution and the high-frequency lead/filtered-derivative gains. "
                            "All visible controller curves lie within 49.54..89.54 dB and −89.33..50.77° "
                            "throughout the sweep; fixed 45..95 dB and −100..100° ranges retain them. "
                            "The 0 dB and −180° contextual guides lie outside this controller comparison."),
+        "lead-only": _example(
+            "lead_lag",
+            dict(view="Compensator only", family="Lead", mass=1., damping=10., stiffness=20.,
+                 gain=300., phi=5., centre=10., horizon=1.),
+            dict(phi=50.), dict(phi=50.),
+            "Lectures 15–16 · lead only · K = 300 · maximum lead 50° at 10 rad/s · "
+            "m = 1 kg, b = 10 N s/m, k = 20 N/m · 1 m reference",
+            axis_limits={"0.x": [0., 1.], "1.x": [.01, 1000.], "1.x2": [.01, 1000.],
+                         "1.y": [45., 72.], "1.y2": [-5., 55.]},
+            axis_rationale="The 0..1 s response view follows the lead compensator alone. Its DC gain "
+                           "stays 300 while the maximum lead grows from 5° to 50°. Controller magnitude "
+                           "and phase use fixed ranges covering the complete visible sweep; comparison "
+                           "controllers are absent."),
+        "lag-only": _example(
+            "lead_lag",
+            dict(view="Compensator only", family="Lag", mass=1., damping=10., stiffness=20.,
+                 gain=30., zero=.2, ratio=2., horizon=30.),
+            dict(ratio=20.), dict(ratio=20.),
+            "Lecture 16 · lag only · K = 30 · zero z = 0.2 rad/s · DC boost z/p = 20 · "
+            "m = 1 kg, b = 10 N s/m, k = 20 N/m · 1 m reference",
+            axis_limits={"0.x": [0., 30.], "1.x": [.001, 10.], "1.x2": [.001, 10.],
+                         "1.y": [25., 60.], "1.y2": [-75., 5.]},
+            axis_rationale="The 0..30 s response view retains the lag compensator's slow approach "
+                           "to its theoretical final displacement. Increasing z/p from 2 to 20 moves "
+                           "the pole from −.1 to −.01 s⁻¹ and changes final displacement from .75 "
+                           "to about .9677 m. The controller view includes the finite DC plateau, "
+                           "the fixed zero and the high-frequency gain of 30."),
         "aliasing": _example(
             "analogue_digital",
-            dict(frequency=10., sample_rate=100., amplitude=1., phase=0., duration=.1),
-            dict(frequency=220.), dict(frequency=70.),
-            "Lectures 10–13 · sine input 70 Hz · sampling 100 Hz · signed alias −30 Hz · "
-            "amplitude 1 V · phase 0 rad · zero-order hold",
-            axis_limits={"0.x": [0., .1], "0.x2": [0., .1],
-                         "0.y": [-1.15, 1.15], "0.y2": [-1.15, 1.15]},
-            axis_rationale="Both rows retain the same 0..0.1 s time interval and ±1.15 V amplitude "
-                           "range. Sweeping 10..220 Hz at 100 samples/s crosses multiple alias folds. "
-                           "Signed baseband frequency preserves the sine phase at every sample; the "
-                           "lower row shows those actual samples held until the next sample."),
+            dict(reference_frequency=70., candidate_frequency=20., sample_rate=100., amplitude=1.,
+                 reference_phase=math.pi/2, candidate_phase=math.pi/2, duration=.1),
+            dict(candidate_frequency=140.), dict(candidate_frequency=30.),
+            "Lectures 10–13 · fixed reference 70 Hz · candidate 30 Hz · sampling 100 Hz · "
+            "amplitude 1 V · both phases 90° · reference samples and zero-order hold",
+            axis_limits={"0.x": [0., .1], "0.y": [-1.15, 1.15]},
+            axis_rationale="A fixed 70 Hz reference, its samples and its held output stay visible while "
+                           "the red candidate sweeps 20..140 Hz. Both phases are π/2, so candidates "
+                           "at 30, 70 and 130 Hz have exactly the same infinite sample sequence. "
+                           "The fifteen-second loop pauses at all three matches. The fixed 0..0.1 s "
+                           "time interval and ±1.15 V range retain the complete visible signals.",
+            duration_seconds=15., pause_at=(1/12, 5/12, 11/12)),
     }
     pid_cases = {
         "pid-p": ("P", 20., 0., 0., {"kp": 300.}, 1.,
@@ -274,7 +308,7 @@ def _figures(example, parameters, *, still=False):
     return figures
 
 
-def _verify_gif(path):
+def _verify_gif(path, example=None):
     """Check the saved artifact rather than assuming encoder settings survived."""
     with Image.open(path) as image:
         if image.size != DIMENSIONS or image.info.get("loop") != 0:
@@ -285,16 +319,24 @@ def _verify_gif(path):
             image.seek(index)
             durations.append(image.info.get("duration", 0))
         duration_ms = sum(durations)
-        if not 2 <= frame_count <= round(GIF_SECONDS * GIF_FPS) or duration_ms != round(GIF_SECONDS * 1000):
+        seconds = example.duration_seconds if example is not None else GIF_SECONDS
+        if not 2 <= frame_count <= round(seconds * GIF_FPS) or duration_ms != round(seconds * 1000):
             raise RuntimeError(f"Incorrect GIF frame count or duration: {path}")
         if min(durations[0], durations[-1]) < ENDPOINT_HOLD_SECONDS * 1000:
             raise RuntimeError(f"Missing endpoint pause: {path}")
+        if example is not None and example.pause_at:
+            held = sum(value >= round(example.pause_seconds * 1000) for value in durations)
+            if held < 2 + len(example.pause_at):
+                raise RuntimeError(f"Missing matching-frequency pause: {path}")
     return frame_count, duration_ms
 
 
 def generate(example, name, destination, stills_only=False):
     destination.mkdir(parents=True, exist_ok=True)
-    title = TITLES[example.activity] + "\n" + equation_caption(example.activity, example.still)
+    activity_title = (f"{example.initial['family']} compensator"
+                      if example.activity == "lead_lag" and example.initial.get("view") == "Compensator only"
+                      else TITLES[example.activity])
+    title = activity_title + "\n" + equation_caption(example.activity, example.still)
     still_path = destination / f"{name}.png"
     render_frame(_figures(example, example.still, still=True), title=title,
                  caption=example.still_caption).save(still_path, optimize=True)
@@ -302,12 +344,13 @@ def generate(example, name, destination, stills_only=False):
     if stills_only:
         return
 
-    gif_title = TITLES[example.activity] + "\n" + equation_caption(example.activity, example.initial)
+    gif_title = activity_title + "\n" + equation_caption(example.activity, example.initial)
     gif_path = destination / f"{name}.gif"
-    gif_path.write_bytes(make_gif(deepcopy(example.initial), deepcopy(example.final), GIF_SECONDS,
+    gif_path.write_bytes(make_gif(deepcopy(example.initial), deepcopy(example.final), example.duration_seconds,
                                   lambda values: _figures(example, values), fps=GIF_FPS, title=gif_title,
-                                  endpoint_hold=ENDPOINT_HOLD_SECONDS))
-    frames, duration_ms = _verify_gif(gif_path)
+                                  endpoint_hold=ENDPOINT_HOLD_SECONDS, pause_at=example.pause_at,
+                                  pause_seconds=example.pause_seconds))
+    frames, duration_ms = _verify_gif(gif_path, example)
     changed = [key for key in example.initial if example.initial[key] != example.final[key]]
     print(f"{gif_path.relative_to(destination)}: {gif_path.stat().st_size / 1024:.0f} KiB, "
           f"{frames} frames, {duration_ms / 1000:g} s, loop forever\n"
@@ -328,11 +371,15 @@ def _save_manifest(destination, recipes, selected):
             "static_caption": example.still_caption,
             "axis_limits": {"gif": example.axis_limits, "still": example.still_axis_limits},
             "axis_rationale": example.axis_rationale,
+            "duration_ms": round(example.duration_seconds * 1000), "fps": GIF_FPS,
+            "endpoint_hold_seconds": ENDPOINT_HOLD_SECONDS,
+            "pause_at": list(example.pause_at), "pause_seconds": example.pause_seconds,
             "filenames": filenames,
             "bytes": {kind: (destination / filename).stat().st_size for kind, filename in filenames.items()
                       if (destination / filename).is_file()},
         }
-    manifest = dict(schema_version=1, duration_ms=round(GIF_SECONDS*1000), fps=GIF_FPS,
+    manifest = dict(schema_version=2, duration_ms=round(GIF_SECONDS*1000),
+                    default_duration_ms=round(GIF_SECONDS*1000), fps=GIF_FPS,
                     dimensions=list(DIMENSIONS), endpoint_hold_seconds=ENDPOINT_HOLD_SECONDS,
                     examples=recorded)
     path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")

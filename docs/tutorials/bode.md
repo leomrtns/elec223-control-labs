@@ -6,21 +6,27 @@ Lecture 14 builds Bode plots by adding the contributions of individual factors. 
 The connection between the frequency-domain graph and the time-domain sinusoid is central: a point on the Bode plot describes an amplitude ratio and a phase difference for a sinusoidal particular solution. The complete time response also includes the contribution of initial conditions and input transients. These relationships underpin the compensation designs in Lectures 15–16.
 ## Equations and parameter meanings
 The basic first-order model is
+<!-- -->
 $$
 G(s)=\frac{K}{1+s/a}=\frac{Ka}{s+a},\qquad K>0,\ a>0.
 $$
+<!-- -->
 The pole is $s=-a$, and $a$ is a positive angular corner frequency in rad s$^{-1}$. The factor is normalised to unity at DC, so changing $a$ keeps $G(0)=K$ fixed. At $a=1$, $K=10$, it matches the lecture's $10/(s+1)$ example. For other $a$, it differs from $K/(s+a)$, whose DC gain is $K/a$.
 
 At the corner frequency,
+<!-- -->
 $$
 |G(ja)|=\frac{K}{\sqrt2},\quad
 20\log_{10}|G(ja)|=20\log_{10}K-3.0103\text{ dB},\quad
 \angle G(ja)=-45^\circ.
 $$
+<!-- -->
 The factorised model, including an optional zero and integrator, is
+<!-- -->
 $$
-G(s)=\frac{K(1\pm s/b)}{(1+s/a)s^q},\qquad q\in\{0,1\}.
+G(s)=\frac{K(1\pm s/b)}{(1+s/a)s^q},\qquad q\in\lbrace0,1\rbrace.
 $$
+<!-- -->
 The basic model omits the zero factor. A plus sign gives a zero at $-b$; a minus sign gives a zero at $+b$. The factors have equal magnitudes and phase contributions of opposite sign because both are normalised to +1 at DC. The integrator corresponds to $q=1$.
 
 | Factor | Magnitude contribution | Phase contribution |
@@ -32,9 +38,11 @@ The basic model omits the zero factor. A plus sign gives a zero at $-b$; a minus
 | Integrator $1/s$ | $-20\log_{10}\omega$ | $-90^\circ$ |
 
 For $u(t)=\sin(\omega t)$, the sinusoidal particular output is
+<!-- -->
 $$
 y_p(t)=|G(j\omega)|\sin\bigl(\omega t+\angle G(j\omega)\bigr).
 $$
+<!-- -->
 A stable system's transients decay towards that solution. With an integrator, the zero-initial-condition output can retain a constant offset. The displayed probe evaluates $y_p$; evaluating the full response additionally requires this offset and any transient terms.
 ## Engineering method and interpretation
 Use a factorised model to predict where a design changes gain or phase, then evaluate the exact response near the frequencies that matter. A straight-line asymptote describes the limiting slopes. Exact evaluation quantifies the departure from those limits near each corner.

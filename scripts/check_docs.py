@@ -18,7 +18,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 ACTIVITIES = ("pid", "poles", "root-locus", "bode", "compensation", "sampling", "state-space", "lead-lag", "aliasing")
-MEDIA_EXAMPLES = (*ACTIVITIES, "pid-p", "pid-i", "pid-d", "pid-pi", "pid-id", "pid-pid")
+MEDIA_EXAMPLES = (*ACTIVITIES, "pid-p", "pid-i", "pid-d", "pid-pi", "pid-id", "pid-pid", "lead-only", "lag-only")
 
 
 def check_links():
@@ -42,12 +42,14 @@ def check_links():
 
 def check_media():
     manifest = json.loads((DOCS / "assets" / "manifest.json").read_text(encoding="utf-8"))
-    if (manifest.get("schema_version") != 1 or manifest.get("duration_ms") != 8000
+    if (manifest.get("schema_version") != 2 or manifest.get("default_duration_ms") != 8000
             or manifest.get("fps") != 5 or manifest.get("dimensions") != [1280, 720]
             or set(manifest.get("examples", {})) != set(MEDIA_EXAMPLES)):
-        raise ValueError("Media manifest must cover all fifteen eight-second tutorial examples.")
+        raise ValueError("Media manifest must cover all seventeen tutorial examples and their playback settings.")
     for name in MEDIA_EXAMPLES:
         entry = manifest["examples"][name]
+        expected_duration = entry.get("duration_ms", manifest["default_duration_ms"])
+        expected_fps = entry.get("fps", manifest["fps"])
         for extension in ("png", "gif"):
             path = DOCS / "assets" / f"{name}.{extension}"
             if (entry.get("filenames", {}).get(extension) != path.name
@@ -57,7 +59,7 @@ def check_media():
                 if image.size != (1280, 720):
                     raise ValueError(f"Unexpected figure size: {path.name}: {image.size}")
                 if extension == "gif":
-                    if not 2 <= image.n_frames <= 40 or image.info.get("loop") != 0:
+                    if not 2 <= image.n_frames <= round(expected_duration/1000*expected_fps) or image.info.get("loop") != 0:
                         raise ValueError(f"Unexpected animation frames or loop setting: {path.name}")
                     milliseconds = 0
                     first_duration = image.info["duration"]
@@ -65,13 +67,13 @@ def check_media():
                         image.seek(frame)
                         image.load()
                         milliseconds += image.info["duration"]
-                    if milliseconds != 8000:
+                    if milliseconds != expected_duration:
                         raise ValueError(f"Unexpected animation playback duration: {path.name}")
                     if first_duration < 800 or image.info["duration"] < 800:
                         raise ValueError(f"Missing readable endpoint pauses: {path.name}")
                 else:
                     image.verify()
-    print("Published media: 15 PNGs and 15 eight-second GIFs with endpoint pauses passed")
+    print("Published media: 17 PNGs and 17 GIFs with recorded durations and endpoint pauses passed")
 
 
 def check_motion():

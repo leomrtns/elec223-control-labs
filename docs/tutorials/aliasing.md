@@ -1,114 +1,114 @@
-# From analogue signals to digital samples
+# Which continuous signals share the same samples?
 [All tutorials](../README.md) · [Sampling and the z-plane](sampling.md)
 ## Connection to the course
-Lectures 10–13 connect a continuous signal to its sample sequence and to the signal produced by a zero-order hold. An engineer chooses a sampling rate from the frequencies that must be measured and from the bandwidth of the analogue input filter. The sample sequence can represent several continuous sinusoids, so its apparent frequency needs to be interpreted alongside those physical assumptions.
+Lectures 10–13 connect a continuous signal to its samples and to the output of a zero-order hold. A digital measurement can correspond to several continuous signals. An engineer therefore needs information about the analogue signal bandwidth and the input filter when interpreting a sampled record.
 
-This activity follows a sine wave as its frequency increases through several sampling bands. The analogue curve, signed alias, sample points and held voltage share a time axis. Following the values at the dots explains how a rapidly varying analogue input can produce a slowly varying digital record.
+This activity keeps a reference waveform, its samples and its held output fixed. A second waveform changes frequency. Comparing the two values at every sampling instant shows which candidate frequencies could produce the same digital record.
 ## Equations
-For a voltage amplitude $A$, frequency $f$ in Hz and phase $\varphi$ in radians,
+The reference and candidate voltages are
+<!-- -->
 $$
-x(t)=A\sin(2\pi ft+\varphi),\qquad T=\frac1{f_s},\qquad x[n]=A\sin\left(2\pi\frac f{f_s}n+\varphi\right).
+x_r(t)=A\sin(2\pi f_rt+\varphi_r),\qquad x_c(t)=A\sin(2\pi f_ct+\varphi_c).
 $$
-The sampling rate $f_s$ is in samples/s. The digital angular frequency is $\Omega=2\pi f/f_s$ in rad/sample. At integer sample indices, adding $2\pi k$ to $\Omega$ leaves the sample sequence unchanged. A signed representative in the baseband is
+<!-- -->
+Amplitude $A$ is in V, frequencies $f_r$ and $f_c$ are in Hz, and phases are in radians. With sampling rate $f_s$ in samples/s and period $T=1/f_s$,
+<!-- -->
 $$
-f_b=f-f_s\left\lfloor\frac f{f_s}+\frac12\right\rfloor,\qquad -\frac{f_s}{2}\leq f_b<\frac{f_s}{2}.
+x_r[n]=A\sin\left(2\pi\frac{f_r}{f_s}n+\varphi_r\right),\qquad x_c[n]=A\sin\left(2\pi\frac{f_c}{f_s}n+\varphi_c\right).
 $$
-It gives the same samples:
+<!-- -->
+Two signals are indistinguishable from their samples when $x_c[n]=x_r[n]$ for every integer $n$. A distinct continuous signal that satisfies this condition is an alias. For a sinusoid whose sampled frequency is away from DC and the Nyquist boundary, the following equivalent frequency and phase conditions describe the two possibilities:
+<!-- -->
 $$
-x[n]=A\sin\left(2\pi\frac{f_b}{f_s}n+\varphi\right).
+\begin{aligned}
+f_c&=f_r+kf_s, &\varphi_c&=\varphi_r+2\pi\ell,\\
+f_c&=-f_r+kf_s, &\varphi_c&=\pi-\varphi_r+2\pi\ell,
+\end{aligned}\qquad k,\ell\in\mathbb Z.
 $$
-A negative signed frequency expresses a phase reversal. A positive-frequency representation uses $|f_b|$ and phase $\pi-\varphi$, because $\sin(-\omega t+\varphi)=\sin(\omega t+\pi-\varphi)$. This sign matters for a sine wave. For $f=70$ Hz and $f_s=100$ samples/s, the signed alias is $-30$ Hz; at zero phase the corresponding positive 30 Hz sine has its sign reversed.
+<!-- -->
+The second condition includes the phase reversal of a sine wave. At a shared phase of $\pi/2$, both signals are cosines and the reflected-frequency condition preserves that phase. This choice makes lower- and higher-frequency aliases visible in one frequency sweep. At zero phase, a positive 30 Hz sine has the opposite sample signs to a 70 Hz sine at 100 samples/s; their phases would need to differ by $\pi$.
 
-The zero-order hold retains the most recent sample over each interval:
+The reference zero-order hold uses the most recent reference sample:
+<!-- -->
 $$
-x_h(t)=x[n],\qquad nT\leq t<(n+1)T.
+x_h(t)=x_r[n],\qquad nT\leq t<(n+1)T.
 $$
-At a sampling instant the held value changes to the new sample. The staircase therefore describes a particular intersample output. An analogue reconstruction filter can subsequently attenuate its high-frequency images.
+<!-- -->
+The hold changes at a sampling instant and remains constant until the next update. A candidate's continuous curve can cross this staircase between updates. Those crossings have no role in the sampling test: compare $x_c(nT)$ with $x_r[n]$ at the specified sampling instants.
 ## Engineering interpretation
-Start by identifying the frequency range that carries useful information and the unwanted frequencies that can reach the sampler. Choose the sample rate and analogue anti-alias filter together. General reconstruction of a band-limited signal requires $f_s>2f_{\max}$, with practical allowance for the filter transition band. A converter or processor also introduces resolution, delay and timing constraints.
-
-The examples use the following settings. The frequency sweep changes only $f$; each frame represents a separate sinusoid sampled under the same conditions.
+Choose the useful signal band and the analogue anti-alias filter before interpreting samples as a unique continuous signal. Reconstruction of a general band-limited signal requires $f_s>2f_{\max}$, with practical allowance for the filter transition band. A zero-order hold produces a staircase from the measured values; an analogue reconstruction filter can subsequently attenuate its frequency images.
 
 | Quantity | Static example | Animated example |
 |---|---|---|
+| Reference frequency $f_r$ | 70 Hz | Fixed at 70 Hz |
+| Candidate frequency $f_c$ | 30 Hz | 20→140 Hz |
+| Sampling rate $f_s$ | 100 samples/s | Fixed at 100 samples/s |
 | Amplitude $A$ | 1 V | 1 V |
-| Sampling rate $f_s$ | 100 samples/s | 100 samples/s |
-| Analogue frequency $f$ | 70 Hz | 10→220 Hz |
-| Initial phase $\varphi$ | 0 rad | 0 rad |
-| Physical time window | 0–0.1 s | 0–0.1 s |
-| Playback | Still | Eight-second repeating parameter sweep |
+| Reference and candidate phases | $\pi/2$ rad | Both fixed at $\pi/2$ rad |
+| Physical time window | 0–0.1 s | Fixed at 0–0.1 s |
+| Playback | Still | 15 s loop, with pauses at exact matches |
 
-![A 70 Hz sine and its signed alias share samples; the lower panel shows the zero-order hold](../assets/aliasing.png)
+![A fixed 70 Hz reference and a 30 Hz candidate share every sample and the same held values](../assets/aliasing.png)
 
-Check that every sample lies on both continuous curves in the upper panel. At the static setting, the 70 Hz sine and the $-30$ Hz sine agree at the sampling instants and differ between them. The lower panel shows how the same samples become a held voltage. Its horizontal segments last $T=0.01$ s, including the interval following the most recent available sample.
+The blue reference, its filled sample dots and its held output remain fixed. The red candidate has an open dot at every sampling instant. When its samples differ, vertical segments join the two sampled values and make the discrepancy visible. The candidate becomes thicker at an exact sample match. The figure therefore shows both agreement and disagreement against a common reference.
 
-![A slow sweep of analogue frequency passes through several alias bands at a fixed sampling rate](../assets/aliasing.gif)
+![The candidate frequency increases while the reference samples and hold remain fixed, pausing at exact matches](../assets/aliasing.gif)
 
-During the eight-second loop, the signed alias crosses the baseband repeatedly as $f$ increases. At $f=f_s$ and $f=2f_s$, all samples equal $A\sin\varphi$. At zero phase this sequence is zero even though the analogue input varies between measurements. Change the phase when studying these special frequencies: the resulting constant sequence demonstrates why phase belongs in the model. The playback duration is separate from the 0.1 s signal interval shown in each frame.
+The 15 s animation pauses at 30, 70 and 130 Hz. At 30 and 130 Hz, distinct continuous signals give the same samples as the 70 Hz reference. At 70 Hz, the candidate is the reference signal itself. Frequencies between these settings generally give different samples, even when a few dots happen to overlap. A finite figure supports inspection of the displayed samples; the frequency and phase conditions establish equality for the complete sequence.
 
-For a measurement design, identify the analogue frequencies that could produce an observed sample sequence and determine which the input filter admits. For a control design, also calculate the delay and phase contribution of the hold. The [sampling tutorial](sampling.md) develops hold phase and the mapping of continuous poles to discrete poles.
+Keep the sampling rate and reference fixed while investigating candidate frequency. Predict the next exact match, then compare all sample dots. Change the candidate phase separately to test why frequency alone is insufficient for a sine wave. Finally decide which of the indistinguishable analogue signals an input filter would admit. The [sampling tutorial](sampling.md) develops the hold's phase contribution and the mapping of continuous poles to discrete poles.
 ## Python calculations
-The sample index $n$ is an integer. NumPy arrays allow the equation for $x[n]$ to be evaluated for every index together. `floor` selects the signed sampling band, and `searchsorted` locates the most recent sampling instant when evaluating a held output. The comments follow these operations so that the frequencies, phase and sampling rate can be changed independently.
+NumPy evaluates the sinusoidal equations for an array of integer sample indices. This calculation compares one candidate with a fixed reference and evaluates the reference hold. The printed residual concerns the finite window; the frequency and phase equations above provide the test for the complete sequence.
 
 ```python
 import numpy as np
 
-# x(t) = A*sin(2*pi*f*t + phase): voltage, Hz and radians.
-A, f, fs, phase = 1.0, 70.0, 100.0, 0.0
-T = 1.0/fs
-duration = 0.1
-# Include every integer sampling index whose time lies within the window.
+# Voltages x_r(t) and x_c(t): amplitude in V, frequencies in Hz, phases in rad.
+A, fr, fc, fs = 1.0, 70.0, 30.0, 100.0
+phase_r = phase_c = np.pi/2  # sin(theta + pi/2) = cos(theta).
+T, duration = 1/fs, 0.1
+# n is an integer index; n*T gives the time of each measurement.
 n = np.arange(int(np.floor(duration*fs)) + 1)
-sample_time = n/fs
-samples = A*np.sin(2*np.pi*f*sample_time + phase)
+sample_time = n*T
+reference_samples = A*np.sin(2*np.pi*fr*sample_time + phase_r)
+candidate_samples = A*np.sin(2*np.pi*fc*sample_time + phase_c)
+difference = candidate_samples - reference_samples
+print("Largest displayed sample difference (V):", np.max(np.abs(difference)))
+print("Displayed samples agree:", np.allclose(difference, 0, atol=1e-12))
 
-# Frequencies separated by an integer multiple of fs share these samples.
-fb = f - fs*np.floor(f/fs + 0.5)
-alias_samples = A*np.sin(2*np.pi*fb*sample_time + phase)
-assert np.allclose(samples, alias_samples, atol=1e-12)
-print("Signed alias (Hz):", fb)
-print("Digital angular frequency (rad/sample):", 2*np.pi*f/fs)
-
-# The hold uses the last measurement at or before each requested time.
-requested_time = duration*np.array([0.0, 0.05, 0.1, 0.15, 1.0])
+# The hold always uses reference samples, independently of the candidate.
+requested_time = duration*np.array([0, 0.05, 0.1, 0.15, 1])
+# searchsorted(..., side='right') includes a new sample at its own instant.
 latest_index = np.searchsorted(sample_time, requested_time, side="right") - 1
-held_voltage = samples[latest_index]
-print("Held voltages (V):", held_voltage)
-# The interval equation nT <= t < (n+1)T gives the same sample index.
-interval_index = np.floor(requested_time*fs).astype(int)
-assert np.allclose(held_voltage, samples[interval_index])
+held_voltage = reference_samples[latest_index]
+print("Reference held voltages (V):", held_voltage)
 ```
 
-Study the effect of increasing $f$ while keeping $f_s$ fixed, then change $f_s$ while preserving the analogue signal. Predict the signed alias before calculating it. Finally set $f=100$ Hz and compare phase 0 with phase $\pi/4$; both sample sequences are constant, with different values.
+First change $f_c$ to 40 Hz and then to 130 Hz. Explain the sample differences using the frequency and phase conditions. Retain $f_c=30$ Hz and set both phases to zero; then change only the candidate phase to $\pi$. In each case, predict the result before evaluating the arrays. Changing the candidate must leave `reference_samples` and `held_voltage` unchanged.
 ## MATLAB calculations
-MATLAB evaluates the sample equation element by element over the vector of sample times. `floor` selects the signed band, and `find(...,'last')` identifies the most recent sample for each requested time. These calculations use base MATLAB functions. The code was reviewed against the equations; execution was unavailable in this environment.
+These calculations use base MATLAB functions. Arrays contain the sample indices and voltages. `find(...,'last')` selects the most recent reference measurement when evaluating the hold. The code was reviewed against the equations; execution was unavailable in this environment.
 
 ```matlab
-% x(t) = A*sin(2*pi*f*t + phase): voltage, Hz and radians.
-A = 1; f = 70; fs = 100; phase = 0;
-T = 1/fs;
-duration = 0.1;
-% Include every integer sampling index whose time lies within the window.
+% Voltages x_r(t) and x_c(t): V, Hz and radians.
+A = 1; fr = 70; fc = 30; fs = 100;
+phase_r = pi/2; phase_c = pi/2; % Both waveforms are cosine-equivalent.
+T = 1/fs; duration = 0.1;
+% Integer indices locate every measurement within the time window.
 n = 0:floor(duration*fs);
-sampleTime = n/fs;
-samples = A*sin(2*pi*f*sampleTime + phase);
+sample_time = n*T;
+reference_samples = A*sin(2*pi*fr*sample_time + phase_r);
+candidate_samples = A*sin(2*pi*fc*sample_time + phase_c);
+difference = candidate_samples-reference_samples;
+disp('Largest displayed sample difference (V):'); disp(max(abs(difference)));
+disp('Displayed samples agree:'); disp(all(abs(difference) < 1e-12));
 
-% The signed baseband frequency preserves the complete sample sequence.
-fb = f - fs*floor(f/fs + 0.5);
-aliasSamples = A*sin(2*pi*fb*sampleTime + phase);
-assert(max(abs(samples-aliasSamples)) < 1e-12);
-fprintf('Signed alias: %.6f Hz\n', fb);
-fprintf('Digital angular frequency: %.6f rad/sample\n', 2*pi*f/fs);
-
-% For a hold, use the last sample at or before the requested time.
-requestedTime = duration*[0 0.05 0.1 0.15 1];
-heldVoltage = zeros(size(requestedTime));
-for j = 1:numel(requestedTime)
-    latestIndex = find(sampleTime <= requestedTime(j), 1, 'last');
-    heldVoltage(j) = samples(latestIndex);
+% Evaluate the held reference, independently of candidate frequency or phase.
+requested_time = duration*[0 0.05 0.1 0.15 1];
+held_voltage = zeros(size(requested_time));
+for j = 1:numel(requested_time)
+    % 'last' selects the latest measurement at or before the requested time.
+    latest_index = find(sample_time <= requested_time(j), 1, 'last');
+    held_voltage(j) = reference_samples(latest_index);
 end
-disp('Held voltages (V):'); disp(heldVoltage);
-% nT <= t < (n+1)T gives n=floor(t*fs); MATLAB indices start at one.
-intervalIndex = floor(requestedTime*fs) + 1;
-assert(max(abs(heldVoltage-samples(intervalIndex))) < 1e-12);
+disp('Reference held voltages (V):'); disp(held_voltage);
 ```

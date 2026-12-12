@@ -6,41 +6,68 @@ Lectures 17–18 introduce state variables, internal modes, controllability and 
 For the physical experiment, choose displacement and velocity as states. In the hidden-mode experiment, vary the actuator and sensor couplings independently to examine controllability and observability.
 ## Equations and parameters
 A continuous linear state-space model is
+<!-- -->
 $$
 \dot x=Ax+Bu,\qquad y=Cx+Du,\qquad x(0)=x_0.
 $$
+<!-- -->
 For this activity, $x$ contains two states, $u$ is a scalar input, and $y$ is a scalar measured output. Thus $A$ is 2×2, $B$ is 2×1, $C$ is 1×2, and $D=0$. Eigenvalues of $A$ describe the complete internal modes. Internal asymptotic stability requires both eigenvalues to have negative real parts.
 
 With zero initial conditions the input-to-output transfer is
+<!-- -->
 $$
 G(s)=C(sI-A)^{-1}B+D.
 $$
+<!-- -->
 The transfer function describes the zero-initial-condition input response. A mode can disappear from this description when it is unreachable from the input or unobservable at the output. A specified nonzero initial state adds a free-response contribution determined by $A$ and $x_0$.
 ### The lecture's hidden unstable mode
 The example uses
+<!-- -->
 $$
-A=\begin{bmatrix}-1&0\\0&\lambda_2\end{bmatrix},\quad
-B=\begin{bmatrix}1\\B_2\end{bmatrix},\quad
+A=\begin{bmatrix}
+-1&0\\
+0&\lambda_2
+\end{bmatrix},\quad
+B=\begin{bmatrix}
+1\\
+B_2
+\end{bmatrix},\quad
 C=\begin{bmatrix}1&C_2\end{bmatrix},\quad D=0.
 $$
+<!-- -->
 At $\lambda_2=2,\ B_2=C_2=0$, the zero-state transfer is $G(s)=1/(s+1)$, and the complete internal eigenvalue set is −1 and +2 s⁻¹. With $u=0$ and $x_0=[1,1]^T$,
+<!-- -->
 $$
 x_1(t)=e^{-t},\qquad x_2(t)=e^{2t},\qquad y(t)=e^{-t}.
 $$
+<!-- -->
 The measured output decays while the unmeasured state grows. These abstract states have arbitrary consistent units. The coefficients $B_2$ and $C_2$ connect the second mode to the actuator and measurement, respectively.
 
 The two-state rank tests are
+<!-- -->
 $$
 \mathcal C=[B\ AB],\qquad
-\mathcal O=\begin{bmatrix}C\\CA\end{bmatrix}.
+\mathcal O=\begin{bmatrix}
+C\\
+CA
+\end{bmatrix}.
 $$
+<!-- -->
 Each property requires rank two. For distinct eigenvalues, changing $B_2$ from 0 to 1 makes both modes controllable; changing $C_2$ from 0 to 1 makes both modes observable. These are separate properties. At $\lambda_2=-1$, the eigenvalues coincide and this single-input, single-output diagonal model still has rank one even when both couplings are nonzero.
 ### Physical states
 For the mass–spring–damper model, choose $x_1=q$ in m and $x_2=\dot q$ in m/s. The input is force $u$ in N and the output is displacement:
+<!-- -->
 $$
-A=\begin{bmatrix}0&1\\-k/m&-b/m\end{bmatrix},\qquad
-B=\begin{bmatrix}0\\1/m\end{bmatrix},\qquad C=[1\quad0].
+A=\begin{bmatrix}
+0&1\\
+-k/m&-b/m
+\end{bmatrix},\qquad
+B=\begin{bmatrix}
+0\\
+1/m
+\end{bmatrix},\qquad C=[1\quad0].
 $$
+<!-- -->
 With $m=1,\ b=10,\ k=20$, both rank tests give two. Initial displacement and velocity are independent of the subsequently applied force. Under a constant 1 N force the stable final displacement is $1/k=0.05$ m, irrespective of the decaying initial-state transient.
 ## Engineering interpretation
 Assessing a plant at equilibrium requires the full eigenvalue set and the actuator and sensor couplings. Internal stability determines the free motion; controllability and observability determine which modes can be influenced and measured. Nonzero initial conditions can excite an unreachable mode, giving these distinctions direct consequences for the response.

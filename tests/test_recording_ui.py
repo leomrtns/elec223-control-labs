@@ -51,3 +51,25 @@ def test_categorical_changes_explain_why_capture_cannot_animate():
     assert not app.exception
     assert any("same model" in message.value.lower() for message in app.warning)
     assert not app.get("download_button")
+
+
+def test_fixed_reference_alias_sweep_exports_fifteen_seconds_with_matching_pauses():
+    app = AppTest.from_file(str(ROOT / "lecture_app.py"), default_timeout=90).run()
+    app.radio(key="activity").set_value("Analogue to digital").run()
+    app.button(key="ad_prepare_sweep").click().run()
+    assert app.slider(key="gif_duration_analogue_digital").value == 15.
+    app.button(key="create_gif_analogue_digital").click().run(timeout=90)
+    assert not app.exception, [e.value for e in app.exception]
+    snapshots = app.session_state["recording_snapshots_analogue_digital"]
+    assert snapshots["initial"]["reference_frequency"] == snapshots["final"]["reference_frequency"] == 70.
+    duration, data = snapshots["gif"]
+    assert duration == 15.
+    with Image.open(BytesIO(data)) as gif:
+        durations = []
+        for index in range(gif.n_frames):
+            gif.seek(index)
+            durations.append(gif.info["duration"])
+        assert sum(durations) == 15000
+        assert gif.n_frames == 55
+        assert sum(value >= 1000 for value in durations) == 5  # Endpoints and 30, 70, 130 Hz.
+    assert len(app.get("download_button")) == 1

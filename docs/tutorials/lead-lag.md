@@ -1,60 +1,78 @@
 # Lead, lag and PID on the same plant
 [All tutorials](../README.md) · [Physical models and PID](pid.md) · [Margins and compensation](compensation.md)
 ## Purpose and place in the course
-Lectures 9 and 14–16 use controller poles and zeros to shape low-frequency accuracy and the response near crossover. This activity connects those designs to the mass–spring–damper example in Lecture 1. Every controller acts on the same physical plant, receives the same 1 m position-reference step and starts from rest. A proportional baseline and an editable PI or filtered PID controller provide reference responses.
+Lectures 9 and 14–16 use controller poles and zeros to shape low-frequency accuracy and the response near crossover. This activity connects those designs to the mass–spring–damper example in Lecture 1. Every controller acts on the same physical plant, receives the same 1 m position-reference step and starts from rest. The **With P and PI/PID** view includes a proportional baseline and an editable PI or filtered PID controller. The **Compensator only** view isolates the selected lead or lag design.
 
 The comparison separates the effects of controller shape, gain normalisation and integral action. Lead can provide the same mathematical action as a filtered proportional–derivative controller. Lag introduces a decaying integral state with finite DC gain. Their relationship to PID follows from their transfer functions and the resulting complete loop.
 ## Plant, feedback and parameter meanings
 The displacement $q$ in m, force $u$ in N and position reference $r$ in m satisfy
+<!-- -->
 $$
 m\ddot q+b\dot q+kq=u,\qquad P(s)=\frac{1}{ms^2+bs+k},\qquad e=r-q.
 $$
+<!-- -->
 The adjustable plant parameters are mass $m$ in kg, damping $b$ in N s/m and stiffness $k$ in N/m. The worked plant has $m=1$, $b=10$ and $k=20$. For controller $C(s)$ and negative unity feedback,
+<!-- -->
 $$
 L(s)=C(s)P(s),\qquad T(s)=\frac{Q(s)}{R(s)}=\frac{L(s)}{1+L(s)}.
 $$
+<!-- -->
 The controller converts displacement error to force, so its gain has units N/m. A controller Bode plot describes that relationship; a magnitude in dB uses a reference gain of 1 N/m. Its phase and corners help explain the controller's contribution to the loop. Assess closed-loop stability from the complete characteristic roots.
 ## Lead as a filtered derivative controller
 The selected lead controller is
+<!-- -->
 $$
 C_{\mathrm{lead}}(s)=K\frac{1+s/z}{1+s/p},\qquad 0<z<p.
 $$
+<!-- -->
 The positive corner frequencies $z$ and $p$ locate the zero at $-z$ and pole at $-p$, in rad/s. This form has DC gain $K$ and high-frequency gain $Kp/z$. Its exact decomposition is
+<!-- -->
 $$
 C_{\mathrm{lead}}(s)=K+K\left(\frac{1}{z}-\frac{1}{p}\right)\frac{s}{1+s/p}.
 $$
+<!-- -->
 Thus the equivalent filtered PD parameters are $K_p=K$, $K_d=K(1/z-1/p)$ and filter time $T_f=1/p$. The derivative gain is positive because $z<p$. The filter bounds the controller's high-frequency gain.
 
 The activity specifies maximum phase lead $\phi_{\max}$ in degrees and its centre frequency $\omega_m$ in rad/s. They determine the corners through
+<!-- -->
 $$
 \alpha=\frac{1-\sin\phi_{\max}}{1+\sin\phi_{\max}},\qquad z=\omega_m\sqrt\alpha,\qquad p=\frac{\omega_m}{\sqrt\alpha}.
 $$
+<!-- -->
 For $K=300$, $\phi_{\max}=30^\circ$ and $\omega_m=10$ rad/s, the corners are approximately 5.7735 and 17.3205 rad/s. The equivalent filtered derivative has $K_d\approx34.641$ N s/m and $T_f\approx0.057735$ s. The P baseline retains $K_p=300$, giving the same DC controller gain.
 ## Lag as a leaky integral controller
 The selected lag controller uses
+<!-- -->
 $$
 C_{\mathrm{lag}}(s)=K\frac{s+z}{s+p},\qquad 0<p<z.
 $$
+<!-- -->
 Its high-frequency gain is $K$, and its DC gain is $Kz/p$. The ratio $z/p$ is the DC boost. Its decomposition is
+<!-- -->
 $$
 C_{\mathrm{lag}}(s)=K+\frac{K(z-p)}{s+p}.
 $$
+<!-- -->
 The additional controller state therefore has integral gain $K(z-p)$ and decays at rate $p$. A finite $p$ gives finite low-frequency gain. As $p$ approaches zero with $z$ fixed, this form approaches a PI controller with $K_p=K$ and $K_i=Kz$.
 
 For $K=300$, $z=0.2$ rad/s and DC boost 10, the pole is at $-0.02$ rad/s and the leaky integral gain is 54 N/(m s). The lag and P baseline share high-frequency gain 300; their DC gains are 3000 and 300 respectively. This gain policy keeps the selected scalar gain fixed while exposing the effect of the lag shape.
 ## PI and filtered PID comparison
 The reference controller has independently adjustable parameters in
+<!-- -->
 $$
 C_{\mathrm{PID}}(s)=K_p+\frac{K_i}{s}+\frac{K_ds}{1+T_fs}.
 $$
+<!-- -->
 The PI preset is $K_p=30$, $K_i=70$ and $K_d=0$. The PID preset is $K_p=350$, $K_i=300$, $K_d=50$ with $T_f=0.02$ s. Their gains have units N/m, N/(m s) and N s/m. The derivative filter time is in seconds. Its additional pole belongs in the complete stability calculation.
 
 The plant and input are common to all curves. Each reference controller uses the displayed gains; the comparison holds these design choices as given. Lead and the P baseline share DC gain. Lag and the P baseline share high-frequency gain. The PI and PID gains can be edited to investigate a separate design, including a chosen crossover or transient requirement.
 
 For stable type-0 feedback around this plant, a finite controller DC gain gives
+<!-- -->
 $$
 q_\infty=\frac{C(0)}{k+C(0)},\qquad e_\infty=1-q_\infty=\frac{k}{k+C(0)}.
 $$
+<!-- -->
 The lead example therefore has $q_\infty=0.9375$ m and $e_\infty=0.0625$ m. The lag example gives $q_\infty=150/151\approx0.993377$ m and $e_\infty=1/151\approx0.006623$ m. Stable PI or PID with active ideal integral action gives zero constant-reference error in this model. Compare this accuracy with settling, overshoot, controller bandwidth and the force available from the actuator.
 ## Interpreting the activity
 The following settings define the worked comparisons. All use initial rest and a 1 m position-reference step.
@@ -70,15 +88,33 @@ The following settings define the worked comparisons. All use initial rest and a
 
 Keep the physical plant and the input fixed while changing one controller parameter. Increasing phase lead separates the lead pole and zero and changes high-frequency gain. Moving its centre changes where the controller contributes phase. Increasing lag DC boost raises low-frequency gain and moves its pole closer to the origin; the resulting slow state can extend the response tail.
 
-The two figures show displacement against physical time and controller magnitude and phase against angular frequency. The response table reports the complete roots and the stability status alongside rise, settling, observed overshoot and final error for the selected controller, P baseline and PI or PID comparison. Rise and settling use the theoretical final displacement. A short window can leave a timing condition unobserved or unconfirmed.
+The figures show displacement against physical time and controller magnitude and phase against angular frequency. The performance measures include complete characteristic roots, stability, rise, settling, observed overshoot and final error. Rise and settling use the theoretical final displacement. A short window can leave a timing condition unobserved or unconfirmed.
 
 The worked algebra above uses $\phi_{\max}=30^\circ$. The static figure below shows the final setting of the animated sweep, $\phi_{\max}=50^\circ$, together with the P baseline and filtered PID comparison.
 
 ![Lead at 50 degrees compared with P and filtered PID on the same mass–spring–damper plant](../assets/lead-lag.png)
 
-The animation increases maximum phase lead from $5^\circ$ to $50^\circ$. It keeps $K=300$, $\omega_m=10$ rad/s, $m=1$, $b=10$ and $k=20$ fixed. The filtered PID comparison uses $K_p=350$, $K_i=300$, $K_d=50$ and $T_f=0.02$ s. Every frame shows a 2 s physical response; the complete GIF plays for 8 s. The current parameter values remain visible while each response is recalculated.
+The animation increases maximum phase lead from $5^\circ$ to $50^\circ$. It keeps $K=300$, $\omega_m=10$ rad/s, $m=1$, $b=10$ and $k=20$ fixed. The filtered PID comparison uses $K_p=350$, $K_i=300$, $K_d=50$ and $T_f=0.02$ s. Every frame shows a 1 s physical response; the complete GIF plays for 8 s. The current parameter values remain visible while each response is recalculated.
 
 ![Lead phase increases from 5 to 50 degrees with fixed plant, reference and filtered PID comparison](../assets/lead-lag.gif)
+## Separate lead and lag studies
+The separate views retain the same mass–spring–damper plant and 1 m position-reference step. Each animation plays for 8 s. The physical response window is specified independently for each study.
+
+| Study | Controller settings | View | Physical window |
+|---|---|---|---|
+| Lead with comparisons | $K=300$, $\phi_{\max}:5^\circ\to50^\circ$, $\omega_m=10$ rad/s | With P and PI/PID | 0–1 s |
+| Lead separately | Same lead settings and plant | Compensator only | 0–1 s |
+| Lag separately | $K=30$, $z=0.2$ rad/s, $z/p:2\to20$ | Compensator only | 0–30 s |
+
+The separate lead animation focuses on the selected controller's movement. Increasing $\phi_{\max}$ at fixed centre frequency separates the pole and zero and raises high-frequency gain. Its DC gain remains $K=300$, so the stable final displacement remains 0.9375 m while the transient changes. Relate the moving corners to the equivalent filtered derivative gain and filter time.
+
+![Lead studied separately as maximum phase increases from 5 to 50 degrees](../assets/lead-only.gif)
+
+The separate lag example uses $K=30$ N/m. The worked algebra earlier uses $K=300$ N/m. In this additional study, $z=0.2$ rad/s and DC boost increases from 2 to 20, moving $p$ from 0.1 to 0.01 rad/s. High-frequency controller gain stays at 30 N/m, and DC gain increases from 60 to 600 N/m.
+
+The stable final displacement increases from 0.75 m to approximately 0.967742 m, reducing final error from 0.25 m to approximately 0.032258 m. The response approaches its final value with no observed overshoot. Its 2% settling time increases from approximately 14.10 s to 23.09 s. The 30 s physical view includes both settling intervals and exposes the relationship between improved steady-state accuracy and the slower tail.
+
+![Lag studied separately with DC boost increasing from 2 to 20 at fixed high-frequency gain](../assets/lag-only.gif)
 ## Implementation meaning
 A lead network can be implemented as a proportional path combined with a filtered differentiating path, using the parameters in its exact decomposition. A lag network can use a proportional path and an integrator with deliberate leakage. Resistance and capacitance values or digital gain and filter parameters set these actions after sensor and actuator calibration.
 

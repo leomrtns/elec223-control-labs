@@ -36,7 +36,7 @@ The last variable avoids retaining Python bytecode and trades a little startup t
 | Physical models and PID | 1–4 | Tune all P/I/D term combinations on the mass–spring–damper plant; overlay lecture presets and compare rise time, settling time, overshoot and steady-state error | Course application |
 | State space and hidden modes | 4, 17–18 | Set physical initial conditions, expose a hidden unstable state, and vary controllability/observability | Course application |
 | Lead, lag and PID | 9, 14–16 | Compare controllers on the mass–spring–damper plant; relate lead to filtered PD and lag to leaky integral action | `lead_lag_app.py` |
-| Analogue to digital | 10–13 | Follow a sine wave, its signed alias, samples and zero-order hold through several frequency bands | `analogue_digital_app.py` |
+| Analogue to digital | 10–13 | Compare a changing candidate sine with a fixed reference, sample dots and zero-order hold | `analogue_digital_app.py` |
 
 Run any standalone application by replacing `lecture_app.py` in the command above with its filename. The original root-locus and Bode entry points now open the corresponding lecture activities. The original numerical helper modules remain available.
 ## Classroom use
@@ -53,7 +53,7 @@ Run `uv run --no-project --python .venv/bin/python python scripts/check_docs.py`
 1. Open an activity and choose **Record GIF** under **Mode** in the sidebar.
 2. Set the controls and click **Capture initial state**.
 3. Move one or more numerical controls, then click **Capture final state**.
-4. Choose **GIF duration (s)** between **3 and 8 seconds**, then **Create GIF**.
+4. Choose **GIF duration (s)** between **3 and 15 seconds**, then **Create GIF**.
 5. Review the preview and **Download GIF**. Put it alongside your Marp slides:
 
    ```markdown
@@ -62,7 +62,7 @@ Run `uv run --no-project --python .venv/bin/python python scripts/check_docs.py`
 
 Both snapshots must use the same model, experiment, controller family, input and display options. Use separate GIFs when switching equations, for example PI to lead or first order to second order. Captures belong to their activity and remain available as you adjust the controls. Capturing either state again invalidates the previous export. Changing playback duration requires generating again.
 
-Frames recompute the numerical model at linearly interpolated control values. Automatic crossover gain and constrained comparison parameters are recalculated for each frame. The exported 1280 × 720 looping GIF defaults to eight seconds, changes at five frames/s, and holds for one second at each endpoint. Physical axis labels, trace legends, the model equation and current swept parameter values remain visible. GIF playback, the response's physical-time interval and the state initial conditions are specified independently.
+Frames recompute the numerical model at interpolated control values. The slower aliasing sweep pauses at exact sample matches. Automatic crossover gain and constrained comparison parameters are recalculated for each frame. The exported 1280 × 720 looping GIF defaults to eight seconds, or fifteen seconds for the analogue-to-digital activity. It changes at five frames/s and holds for one second at each endpoint. Physical axis labels, trace legends, the model equation and current swept parameter values remain visible. GIF playback, the response's physical-time interval and the state initial conditions are specified independently.
 
 Live plot ranges follow the calculated model data and selected response interval. GIF export normally uses the union of all frames to choose common axis bounds; explicit scene ranges take precedence. The documentation recipes specify reproducible views, including 0–1 s P, PD and PID close-ups and longer integral-response intervals. A close-up can end before a response tail has settled. A longer calculation supports that settling check. Adjust the recipe ranges or response interval for a new design and inspect the full sweep; [axis and animation choices](docs/axis-ranges.md) explain the published views.
 

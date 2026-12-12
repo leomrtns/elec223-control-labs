@@ -30,6 +30,8 @@
       subMaxLevel: 2,
       auto2top: true,
       search: { placeholder: 'Search the tutorials', noData: 'No matching calculation found.' },
+      // Tutorial display equations have HTML comment boundaries for GitHub's Markdown parser.
+      // Keep matrix row breaks at line ends so Markdown preserves the TeX backslashes.
       latex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']] }
     };
   </script>

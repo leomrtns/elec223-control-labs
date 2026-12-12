@@ -1,14 +1,12 @@
-"""Sine-wave sampling, signed aliases and a zero-order hold."""
+"""Compare analogue sine waves through samples and a zero-order hold."""
 
 from copy import deepcopy
 
 import numpy as np
 import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 import streamlit as st
 
 from .compat import plotly_chart
-from .lecture_plots import COLORS
 
 
 def signed_alias_frequency(frequency, sample_rate):
@@ -20,7 +18,7 @@ def signed_alias_frequency(frequency, sample_rate):
 
 def _parameters(params):
     values = {"frequency": 70., "sample_rate": 100., "amplitude": 1., "phase": 0., "duration": .1}
-    values.update(params)
+    values.update({key: params[key] for key in values if key in params})
     if not all(np.isfinite(value) for value in values.values()):
         raise ValueError("Signal parameters must be finite.")
     if values["frequency"] < 0 or values["amplitude"] < 0:
@@ -30,6 +28,87 @@ def _parameters(params):
     if values["duration"]*values["sample_rate"] > 10000:
         raise ValueError("Choose a window with at most 10000 sampling intervals.")
     return values
+
+
+def _comparison_parameters(params):
+    """Keep reference and candidate controls independent, including their phases."""
+    values = {"reference_frequency": params.get("frequency", 70.), "candidate_frequency": 20.,
+              "sample_rate": 100., "amplitude": 1., "reference_phase": params.get("phase", np.pi/2),
+              "candidate_phase": params.get("phase", np.pi/2), "duration": .1}
+    values.update({key: params[key] for key in values if key in params})
+    if "candidate_phase" not in params:
+        values["candidate_phase"] = values["reference_phase"]
+    for role in ("reference", "candidate"):
+        _parameters(dict(frequency=values[f"{role}_frequency"], phase=values[f"{role}_phase"],
+                         sample_rate=values["sample_rate"], amplitude=values["amplitude"],
+                         duration=values["duration"]))
+    return values
+
+
+def _signal_parameters(params, role):
+    return dict(frequency=params[f"{role}_frequency"], phase=params[f"{role}_phase"],
+                sample_rate=params["sample_rate"], amplitude=params["amplitude"], duration=params["duration"])
+
+
+def _sequence_basis(frequency, phase, sample_rate, amplitude):
+    """Canonical discrete sine/cosine coefficients, including DC and Nyquist."""
+    tolerance = 64*np.finfo(float).eps
+    folded = signed_alias_frequency(frequency, sample_rate)/sample_rate
+    cosine_coefficient = amplitude*np.sin(phase)
+    sine_coefficient = amplitude*np.cos(phase)
+    if amplitude == 0:
+        return "zero", 0., 0., 0.
+    if abs(folded) <= tolerance or abs(abs(folded)-.5) <= tolerance:
+        if abs(cosine_coefficient) <= tolerance*amplitude:
+            return "zero", 0., 0., 0.
+        kind = "dc" if abs(folded) <= tolerance else "nyquist"
+        return kind, abs(folded), cosine_coefficient, 0.
+    return "tone", abs(folded), cosine_coefficient, np.sign(folded)*sine_coefficient
+
+
+def sample_sequences_match(params):
+    """Test equality for every integer sample, using frequencies and phases.
+
+    A finite collection of matching dots alone cannot establish this property.
+    Canonical coefficients also handle the sine phase reversal at a reflected
+    alias, and the missing sine term at DC and the Nyquist frequency.
+    """
+    p = _comparison_parameters(params)
+    reference = _sequence_basis(p["reference_frequency"], p["reference_phase"], p["sample_rate"], p["amplitude"])
+    candidate = _sequence_basis(p["candidate_frequency"], p["candidate_phase"], p["sample_rate"], p["amplitude"])
+    tolerance = 64*np.finfo(float).eps
+    if reference[0] != candidate[0]:
+        return False
+    if reference[0] == "zero":
+        return True
+    return bool(np.isclose(reference[1], candidate[1], atol=tolerance, rtol=tolerance)
+                and np.allclose(reference[2:], candidate[2:], atol=tolerance*p["amplitude"], rtol=tolerance))
+
+
+def aliasing_pause_fractions(initial, final):
+    """Locate exact sample matches while only the candidate frequency changes."""
+    start, end = _comparison_parameters(initial), _comparison_parameters(final)
+    if any(start[key] != end[key] for key in start if key != "candidate_frequency"):
+        return ()
+    first, last = start["candidate_frequency"], end["candidate_frequency"]
+    if first == last or start["amplitude"] == 0:
+        return ()
+    low, high = sorted((first, last))
+    fs, reference = start["sample_rate"], start["reference_frequency"]
+    # Every possible match belongs to f_c = k f_s ± f_r. Test its phase too.
+    lower = int(np.floor((low-reference)/fs))-1
+    upper = int(np.ceil((high+reference)/fs))+1
+    if upper-lower > 1000:
+        return ()
+    matches = set()
+    for index in range(lower, upper+1):
+        candidates = [index*fs+reference, index*fs-reference]
+        if _sequence_basis(reference, start["reference_phase"], fs, start["amplitude"])[0] == "zero":
+            candidates.extend([index*fs, (index+.5)*fs])
+        for candidate in candidates:
+            if low < candidate < high and sample_sequences_match(dict(start, candidate_frequency=candidate)):
+                matches.add(float((candidate-first)/(last-first)))
+    return tuple(sorted(matches))
 
 
 def _samples(params):
@@ -71,37 +150,52 @@ def sampled_sine(params):
 
 
 def analogue_digital_scene(params):
-    """Return the numerical signal scene shared by the activity and its GIF."""
-    p = _parameters(params)
-    data = sampled_sine(p)
-    alias = data["alias_frequency"]
-    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=.18,
-                        subplot_titles=("Analogue sine, signed alias and common samples", "Zero-order hold"))
-    for values, label, colour, dash in [
-        (data["original"], f"Analogue: {p['frequency']:.3g} Hz", COLORS[0], None),
-        (data["alias"], f"Signed alias: {alias:.3g} Hz", COLORS[1], "dash"),
-    ]:
-        fig.add_trace(go.Scatter(x=data["time"], y=values, name=label,
-                                mode="lines", line=dict(color=colour, width=2, dash=dash)), row=1, col=1)
-    for row in (1, 2):
-        fig.add_trace(go.Scatter(x=data["sample_times"], y=data["samples"], mode="markers",
-                                name=f"Samples: {p['sample_rate']:.3g} samples/s", showlegend=row == 1,
-                                marker=dict(color=COLORS[2], size=8)), row=row, col=1)
-    hold_time, hold_values = data["sample_times"], data["samples"]
+    """Draw a fixed reference and an independently chosen candidate on one axis."""
+    p = _comparison_parameters(params)
+    reference = sampled_sine(_signal_parameters(p, "reference"))
+    candidate = sampled_sine(_signal_parameters(p, "candidate"))
+    match = sample_sequences_match(p)
+    blue, red = "#1f77b4", "#c52635"
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=reference["time"], y=reference["original"], name="Reference sine",
+                            mode="lines", line=dict(color=blue, width=2.5)))
+    hold_time, hold_values = reference["sample_times"], reference["samples"]
     if hold_time[-1] < p["duration"]:
         hold_time = np.r_[hold_time, p["duration"]]
         hold_values = np.r_[hold_values, hold_values[-1]]
     fig.add_trace(go.Scatter(x=hold_time, y=hold_values, mode="lines", name="Held sample voltage",
-                            line=dict(shape="hv", color=COLORS[3], width=3)), row=2, col=1)
+                            line=dict(shape="hv", color="#66843e", width=2)))
+    difference = candidate["samples"]-reference["samples"]
+    different = (np.zeros(len(difference), dtype=bool) if match else
+                 np.abs(difference) > 64*np.finfo(float).eps*max(p["amplitude"], np.finfo(float).tiny))
+    connector_time, connector_values = [], []
+    for time, reference_value, candidate_value in zip(reference["sample_times"][different],
+                                                       reference["samples"][different],
+                                                       candidate["samples"][different]):
+        connector_time.extend([time, time, None])
+        connector_values.extend([reference_value, candidate_value, None])
+    fig.add_trace(go.Scatter(x=connector_time, y=connector_values, mode="lines", name="Sample difference",
+                            line=dict(color=red, width=1.5, dash="dot"), opacity=.7))
+    fig.add_trace(go.Scatter(x=candidate["time"], y=candidate["original"], name="Candidate sine",
+                            mode="lines", line=dict(color=red, width=4.5 if match else 1.3),
+                            opacity=1. if match else .65))
+    fig.add_trace(go.Scatter(x=reference["sample_times"], y=reference["samples"], mode="markers",
+                            name="Reference samples", marker=dict(color=blue, size=8)))
+    fig.add_trace(go.Scatter(x=candidate["sample_times"], y=candidate["samples"], mode="markers",
+                            name="Candidate samples", marker=dict(color=red, symbol="circle-open", size=13,
+                                                                   line=dict(color=red, width=2))))
     limit = 1.15*max(p["amplitude"], .1)
-    fig.update_xaxes(range=[0, p["duration"]], title_text="Time (s)", row=2, col=1)
-    fig.update_xaxes(range=[0, p["duration"]], row=1, col=1)
-    fig.update_yaxes(range=[-limit, limit], title_text="Signal (V)", row=1, col=1)
-    fig.update_yaxes(range=[-limit, limit], title_text="Held signal (V)", row=2, col=1)
-    fig.update_layout(title=(f"f={p['frequency']:.3g} Hz, fₛ={p['sample_rate']:.3g} Hz, "
-                             f"signed alias={alias:.3g} Hz<br>"
-                             f"A={p['amplitude']:.3g} V, phase={np.rad2deg(p['phase']):.3g}°"),
-                      height=650, template="plotly_white", margin=dict(l=60, r=25, t=115, b=95),
+    fig.update_xaxes(range=[0, p["duration"]], title_text="Time (s)")
+    fig.update_yaxes(range=[-limit, limit], title_text="Signal (V)")
+    same_signal = (p["reference_frequency"] == p["candidate_frequency"]
+                   and np.isclose(np.remainder(p["candidate_phase"]-p["reference_phase"]+np.pi, 2*np.pi)-np.pi,
+                                  0., atol=64*np.finfo(float).eps, rtol=0.))
+    status = ("Same analogue signal and samples" if same_signal else
+              "Same sample sequence for every integer n" if match else "Different sample sequences")
+    fig.update_layout(title=(f"Reference {p['reference_frequency']:.3g} Hz, φᵣ={np.rad2deg(p['reference_phase']):.3g}°; "
+                             f"candidate {p['candidate_frequency']:.3g} Hz, φc={np.rad2deg(p['candidate_phase']):.3g}°<br>"
+                             f"fₛ={p['sample_rate']:.3g} samples/s, A={p['amplitude']:.3g} V · {status}"),
+                      height=650, template="plotly_white", margin=dict(l=60, r=25, t=100, b=100),
                       legend=dict(orientation="h", y=-.2), font=dict(size=15))
     return [fig]
 
@@ -109,44 +203,62 @@ def analogue_digital_scene(params):
 def analogue_digital_activity():
     st.title("From an analogue sine wave to digital samples")
     st.caption("Lectures 10–13 · Aliasing, phase and the zero-order hold")
-    st.info("Predict the sampled waveform as the analogue frequency crosses half the sampling rate, "
-            "then crosses a complete sampling rate.")
+    st.info("Keep the blue reference fixed and adjust the red candidate. Find frequencies and phases "
+            "that give the same voltage at every sampling instant.")
     sample_rate = st.sidebar.slider("Sampling rate fₛ (samples/s)", 10., 500., 100., 10., key="ad_sample_rate")
-    frequency = st.sidebar.slider("Analogue frequency f (Hz)", 0., 3*sample_rate,
-                                  min(70., 3*sample_rate), 1., key="ad_frequency")
+    reference_frequency = st.sidebar.slider("Reference frequency fᵣ (Hz)", 0., 3*sample_rate,
+                                            min(70., 3*sample_rate), 1., key="ad_reference_frequency")
+    candidate_frequency = st.sidebar.slider("Candidate frequency f_c (Hz)", 0., 3*sample_rate,
+                                            min(20., 3*sample_rate), 1., key="ad_candidate_frequency")
     amplitude = st.sidebar.slider("Amplitude A (V)", .1, 2., 1., .1, key="ad_amplitude")
-    degrees = st.sidebar.slider("Phase φ (degrees)", -180., 180., 0., 5., key="ad_phase_degrees")
+    reference_degrees = st.sidebar.slider("Reference phase φᵣ (degrees)", -180., 180., 90., 5.,
+                                          key="ad_reference_phase_degrees")
+    candidate_degrees = st.sidebar.slider("Candidate phase φ_c (degrees)", -180., 180., 90., 5.,
+                                          key="ad_candidate_phase_degrees")
     duration = st.sidebar.slider("Signal time window (s)", .02, .5, .1, .01, key="ad_duration")
-    params = dict(frequency=frequency, sample_rate=sample_rate, amplitude=amplitude,
-                  phase=float(np.deg2rad(degrees)), duration=duration)
-    alias = signed_alias_frequency(frequency, sample_rate)
-    st.latex(r"x(t)=A\sin(2\pi ft+\varphi),\qquad T=1/f_s,\qquad "
-             r"x[n]=A\sin(2\pi f n/f_s+\varphi)")
-    st.latex(r"f_b=f-f_s\left\lfloor f/f_s+\tfrac12\right\rfloor,\quad "
-             r"-f_s/2\leq f_b<f_s/2,\qquad x[n]=A\sin(2\pi f_b n/f_s+\varphi)")
-    st.write(f"Signed baseband frequency: **{alias:.4g} Hz**; apparent frequency magnitude: "
-             f"**{abs(alias):.4g} Hz**; Nyquist frequency: **{sample_rate/2:.4g} Hz**.")
-    st.write(f"The digital angular frequency is Ω=2πf/fₛ={2*np.pi*frequency/sample_rate:.4g} rad/sample. "
-             "Adding any integer multiple of 2π gives the same discrete-time sinusoid.")
-    if alias < 0:
-        st.caption("The signed alias is negative. Expressing it at positive frequency reverses the sine's "
-                   "phase: sin(−ωt+φ)=sin(ωt+π−φ). Both forms give the same samples.")
-    if frequency >= sample_rate/2:
-        st.warning("General reconstruction requires fₛ>2f and an analogue anti-alias filter before sampling.")
+    params = dict(reference_frequency=reference_frequency, candidate_frequency=candidate_frequency,
+                  sample_rate=sample_rate, amplitude=amplitude,
+                  reference_phase=float(np.deg2rad(reference_degrees)),
+                  candidate_phase=float(np.deg2rad(candidate_degrees)), duration=duration)
+    st.latex(r"x_r(t)=A\sin(2\pi f_rt+\varphi_r),\quad "
+             r"x_c(t)=A\sin(2\pi f_ct+\varphi_c),\quad T=1/f_s")
+    st.latex(r"x_r[n]=A\sin(2\pi f_r n/f_s+\varphi_r),\qquad "
+             r"x_c[n]=A\sin(2\pi f_c n/f_s+\varphi_c)")
+    st.write(f"Reference: xᵣ(t) = {amplitude:.3g} sin(2π × {reference_frequency:.3g}t + "
+             f"{params['reference_phase']:.4g}). Candidate: x_c(t) = {amplitude:.3g} sin(2π × "
+             f"{candidate_frequency:.3g}t + {params['candidate_phase']:.4g}). Phases in these equations are radians.")
+    if sample_sequences_match(params):
+        st.success("The reference and candidate give the same sample sequence for every integer n. "
+                   "The thicker red curve highlights this equality.")
+    else:
+        st.write("The reference and candidate give different sample sequences. Red dotted connectors "
+                 "show their voltage differences at the displayed sampling instants.")
     for figure in analogue_digital_scene(params):
         plotly_chart(figure)
-    st.latex(r"x_h(t)=x[n],\qquad nT\leq t<(n+1)T")
+    st.caption("Blue filled dots mark the reference samples; red open dots mark the candidate samples. "
+               "The green staircase holds the reference samples. Changing the candidate leaves the blue "
+               "signal, its samples and its hold unchanged. Compare the dots at their sampling times: "
+               "the continuous curves can intersect between measurements.")
+    st.latex(r"f_c=f_r+kf_s,\ \varphi_c=\varphi_r\pmod{2\pi};\qquad "
+             r"f_c=-f_r+kf_s,\ \varphi_c=\pi-\varphi_r\pmod{2\pi}")
+    st.write("These alias relations give identical samples for all integer n. A finite time window can "
+             "also show approximate agreement; that alone does not establish equality of the infinite "
+             "sample sequences. At 90° phase, both signals are cosine waves, so reflected frequencies "
+             "can share the same phase. A zero-phase sine requires the reflected phase to change to 180°.")
+    st.write(f"Nyquist frequency: **{sample_rate/2:.4g} Hz**. General reconstruction of a signal with "
+             "highest frequency f requires fₛ>2f and an analogue anti-alias filter before sampling.")
+    st.latex(r"x_h(t)=x_r[n],\qquad nT\leq t<(n+1)T")
     st.caption("A zero-order hold keeps each sample voltage constant until the next sample. "
-               "The dots identify measurements; the staircase describes the held output between them. "
-               "At a whole multiple of fₛ, all samples equal A sin(φ). Phase therefore matters when "
-               "interpreting a constant sample sequence.")
+               "At a whole multiple of fₛ, the samples equal A sin(φᵣ). At DC and at the Nyquist "
+               "frequency, some phases give an all-zero sequence; the equality check includes these cases.")
     if st.sidebar.button("Prepare frequency sweep", key="ad_prepare_sweep"):
-        initial = dict(params, frequency=.1*sample_rate)
-        final = dict(params, frequency=2.2*sample_rate)
+        initial = dict(params, candidate_frequency=.2*sample_rate)
+        final = dict(params, candidate_frequency=1.4*sample_rate)
         st.session_state["recording_snapshots_analogue_digital"] = {
             "initial": deepcopy(initial), "final": deepcopy(final)}
         st.session_state["recording_mode"] = "Record GIF"
-    st.sidebar.caption("The prepared sweep increases f from 0.1fₛ to 2.2fₛ. Its eight-second "
-                       "playback default gives time to follow several alias-frequency folds.")
+        st.session_state["gif_duration_analogue_digital"] = 15.
+    st.sidebar.caption("The prepared sweep increases the candidate from 0.2fₛ to 1.4fₛ over 15 seconds. "
+                       "The reference stays fixed. Exact sample matches receive a short pause.")
     from .recording import recording_panel
     recording_panel("analogue_digital", params, renderer=analogue_digital_scene)

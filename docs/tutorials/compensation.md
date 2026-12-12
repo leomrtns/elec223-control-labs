@@ -6,29 +6,37 @@ Lectures 9 and 14–16 connect compensator pole/zero placement with frequency re
 The important design habit is to check the whole loop after changing a controller. A compensator changes magnitude as well as phase, so preserving a selected crossover generally requires a gain adjustment. Stability assessment also requires the complete set of closed-loop characteristic roots.
 ## Equations and parameter meanings
 For unity negative feedback, the app uses
+<!-- -->
 $$
 L(s)=C(s)P(s),\qquad T(s)=\frac{L(s)}{1+L(s)},\qquad
 S(s)=\frac{1}{1+L(s)}.
 $$
+<!-- -->
 If $F(s)$ denotes the controller shape before scalar gain $K$, the gain required at the selected crossover $\omega_c$ is
+<!-- -->
 $$
 K=\frac{1}{|F(j\omega_c)P(j\omega_c)|}.
 $$
+<!-- -->
 This enforces unity magnitude at the selected frequency. Additional crossovers can be found by inspecting the complete frequency response. Their margins and the complete characteristic polynomial together support the stability assessment.
 
 PI uses $C(s)=K_p(1+\omega_i/s)$, with $K_i=K_p\omega_i$. For the Lecture 15 worked design,
+<!-- -->
 $$
 P(s)=\frac1{s+1},\quad \omega_i=0.2,\quad\omega_c=2,
 \quad K_p=\frac{\sqrt5}{\sqrt{1+(0.2/2)^2}}\approx2.22497.
 $$
+<!-- -->
 Thus $K_i\approx0.444994$ and $\mathrm{PM}=180^\circ-\tan^{-1}(2)-\tan^{-1}(0.1) \approx110.8545^\circ$. The closed-loop characteristic polynomial is $s^2+(1+K_p)s+K_i$; its coefficients are positive, giving stability. Integral action gives zero steady-state unit-step error for this stable loop.
 
 The lead shape is normalised to unity DC gain:
+<!-- -->
 $$
 F_{\rm lead}(s)=\frac{1+s/z}{1+s/p},\quad
 \alpha=\frac{1-\sin\phi_{\max}}{1+\sin\phi_{\max}},\quad
 z=\omega_m\sqrt\alpha,\quad p=\frac{\omega_m}{\sqrt\alpha}.
 $$
+<!-- -->
 Here $0<z<p$, $\phi_{\max}$ is maximum phase lead, and $\omega_m$ is the frequency where it occurs. At $\phi_{\max}=30^\circ$ and $\omega_m=4$ rad s$^{-1}$, $\alpha=1/3$, $z\approx2.3094$, $p\approx6.9282$, and $|F(j\omega_m)|=\sqrt3$.
 
 The lag shape is $F_{\rm lag}(s)=(s+z)/(s+p)$ with $0<p<z$. It has unity high-frequency gain and DC boost $z/p$. For $z=0.2$, $p=0.02$, the boost is 10 and phase at 2 rad s$^{-1}$ is about $-5.14^\circ$. Positive corner parameters describe negative real pole/zero locations. Frequencies are in rad s$^{-1}$; lead angles are in degrees.
