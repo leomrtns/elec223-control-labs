@@ -313,10 +313,17 @@ def render_frame(figures, *, title, caption, bounds=None, width=1280, height=720
                 if xref == "paper" and yref == "paper" and 0 <= annotation.get("y", 0) <= 1:
                     horizontal = {"left": "left", "right": "right"}.get(annotation.get("xanchor"), "center")
                     vertical = {"top": "top", "middle": "center", "bottom": "bottom"}.get(annotation.get("yanchor"), "bottom")
+                    background = None
+                    if annotation.get("bgcolor"):
+                        background = dict(facecolor=_color(annotation["bgcolor"], "white"),
+                                          edgecolor=_color(annotation.get("bordercolor"), "none"),
+                                          linewidth=annotation.get("borderwidth", 0),
+                                          boxstyle="square,pad=0.25")
                     canvas_figure.text(left + panel_width * annotation.get("x", .5),
                                        bottom + panel_height * annotation.get("y", 1),
                                        _text(annotation["text"]), ha=horizontal, va=vertical, fontsize=8,
-                                       color=_color(annotation.get("font", {}).get("color"), "#263545"))
+                                       color=_color(annotation.get("font", {}).get("color"), "#263545"),
+                                       bbox=background)
                 elif (xref, yref) in axes:
                     axes[(xref, yref)].annotate(_text(annotation["text"]),
                                                (annotation.get("x", 0), annotation.get("y", 0)), fontsize=8)

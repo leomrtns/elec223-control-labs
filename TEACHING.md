@@ -1,5 +1,20 @@
 # Teaching with the graphical activities
 The activities use the notation and worked examples in the supplied ELEC223 Marp decks. Ask students to commit to a sketch or prediction before moving a control. Reveal the interpretation after they have explained the observed change. During a demonstration, change one quantity while keeping the comparison curve visible.
+## Lectures 1–4: PID control of a mass–spring–damper plant
+
+Open **Physical models and PID**. The plant is `P(s)=1/(ms²+bs+k)`, with lecture values `m=1 kg`, `b=10 N s/m`, `k=20 N/m`. Select P, I, D, PI, PD, ID or PID and tune its active gains. Overlays use the lecture presets on the same plant and the same 1 m position-reference step; the selected controller uses your current sliders. The optional open-loop comparison is explicitly a different experiment: a 1 N force step.
+
+Overlay P (`Kp=300`) and PD (`Kp=300, Kd=10`). Compare their displacement-amplitude traces, overshoot and settling times. Derivative action increases damping in this example. Then compare P with PI (`Kp=30, Ki=70`) or PID (`Kp=350, Ki=300, Kd=50`): the P response finishes at 0.9375 m, with a 0.0625 m error, whereas the stable integral examples finish at 1 m. These presets illustrate tradeoffs; adding a term does not guarantee that every performance measure improves. Increasing Ki too far can destabilise the loop.
+
+The activity shows the selected response's measures in four readouts and compares every visible trace in a table:
+
+- **Rise time:** the time between first crossing 10% and 90% of its theoretical final displacement, not 90% of the reference.
+- **Settling time:** the last entry into the ±2% band about its theoretical final displacement, with the remaining transient checked. The green band and dashed line mark that final value; a vertical dotted line marks the selected response's settling time when confirmed.
+- **Overshoot:** the peak excess above the theoretical final displacement, as a percentage of that value, observed within the plotted time window.
+- **Steady-state error:** the signed difference `1 m − q(∞)`. It is meaningful for the position-reference experiment, not for the open-loop force input.
+
+Timing measures are numerical estimates over the visible interval. A short window may not show the rise or confirm settling; extend it before comparing timing. Unstable or stability-boundary systems have no finite steady-state measures. A stable zero-final-output response, such as D-only control, has undefined normalized rise/settling/overshoot measures and a 1 m tracking error. In recording mode the selected controller's measures remain visible in the GIF as gains change; keep the controller family and overlays fixed between snapshots.
+
 ## Lectures 5–7: from poles to response shape
 Start with ζ=0.4 and ωₙ=2 rad s⁻¹. Compare ζ=0.8 at the same natural frequency: the pole radius stays fixed while decay and oscillation change. Ask students to locate the peak and explain why the imaginary part determines its timing.
 

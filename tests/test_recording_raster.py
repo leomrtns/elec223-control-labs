@@ -94,3 +94,35 @@ def test_real_poles_keep_a_readable_equal_scale_plane(monkeypatch):
     render_frame([figure], title="PID characteristic roots", caption="Kp = 350, Ki = 300, Kd = 50")
     assert sizes[0][0] > 500
     assert sizes[0][1] > 300
+
+
+def test_two_line_metrics_keep_their_background_and_stay_inside_the_gif(monkeypatch):
+    from control_labs import recording_raster
+    from control_labs.lecture_plots import plane
+
+    figure = plane(np.array([-50., -5., -1.]))
+    figure.add_annotation(x=.5, y=.08, xref="paper", yref="paper", showarrow=False,
+                          text="Rise 10–90%: Undefined · Settle 2%: Undefined<br>"
+                               "Overshoot: Undefined · Final error: Undefined",
+                          font=dict(color="#263545"), bgcolor="white")
+    observed = []
+    original_draw = recording_raster.FigureCanvasAgg.draw
+
+    def record_draw(canvas):
+        result = original_draw(canvas)
+        for text in canvas.figure.texts:
+            if text.get_text().startswith("Rise 10–90%"):
+                observed.append((text.get_text(), text.get_bbox_patch().get_facecolor(),
+                                 text.get_window_extent(canvas.get_renderer()).bounds,
+                                 text.get_color()))
+        return result
+
+    monkeypatch.setattr(recording_raster.FigureCanvasAgg, "draw", record_draw)
+    render_frame([figure, figure], title="PID performance", caption="Ki = 600")
+    assert len(observed) == 2
+    for text, background, (left, bottom, width, height), color in observed:
+        assert text.count("\n") == 1
+        assert background == (1., 1., 1., 1.)
+        assert color == "#263545"
+        assert left >= 0 and bottom >= 0
+        assert left + width <= 1280 and bottom + height <= 720

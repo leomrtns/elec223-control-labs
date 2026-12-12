@@ -33,7 +33,7 @@ The last variable avoids retaining Python bytecode and trades a little startup t
 | Bode construction | 14 | Add individual gain, pole, zero and integrator contributions; compare exact magnitude with asymptotes; probe a sinusoid | `bode_app.py` |
 | Margins and compensation | 9, 14–16 | Set PI, lead or lag parameters, reset gain at crossover, then inspect all margins, characteristic roots and step response | `compensation_app.py` |
 | Sampling and the z-plane | 10–13 | Compare integration rules with the exact pole map; demonstrate aliasing, held samples and hold phase loss | `sampling_app.py` |
-| Physical models and PID | 1–4 | Tune the lecture mass–spring–damper P, PI, PD and PID examples; compare physical units, final error and stability | Course application |
+| Physical models and PID | 1–4 | Tune all P/I/D term combinations on the mass–spring–damper plant; overlay lecture presets and compare rise time, settling time, overshoot and steady-state error | Course application |
 | State space and hidden modes | 4, 17–18 | Set physical initial conditions, expose a hidden unstable state, and vary controllability/observability | Course application |
 
 Run any standalone application by replacing `lecture_app.py` in the command above with its filename. The original root-locus and Bode entry points now open the corresponding lecture activities. The original numerical helper modules remain available.
