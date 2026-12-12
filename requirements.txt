@@ -3,3 +3,5 @@ numpy>=2.0
 plotly>=6.0
 scipy>=1.14
 streamlit>=1.49
+matplotlib>=3.8
+pillow>=10.0

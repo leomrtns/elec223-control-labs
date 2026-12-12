@@ -1,3 +1,5 @@
+# Historical verification environment; not the default installation requirements.
+# Install requirements-dev.txt with uv to use compatible available releases.
 altair==6.3.0
 anyio==4.16.0
 attrs==26.1.0

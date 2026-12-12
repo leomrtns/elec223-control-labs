@@ -1,0 +1,36 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  supported-streamlit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        streamlit: ["streamlit==1.49.0", "streamlit>=1.49"]
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      MPLCONFIGDIR: ${{ runner.temp }}/matplotlib
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: "requirements*.txt"
+      - name: Install compatible available packages
+        run: |
+          uv venv --python python3.12 .venv
+          uv pip install --python .venv/bin/python -r requirements-dev.txt "${{ matrix.streamlit }}"
+          uv pip check --python .venv/bin/python
+      - name: Verify numerical results, UI interactions, and exports
+        run: uv run --no-project --python .venv/bin/python python -m pytest -q

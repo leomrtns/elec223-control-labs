@@ -1,0 +1,50 @@
+"""Exercise the actual snapshot buttons and downloadable GIF through Streamlit."""
+
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image
+from streamlit.testing.v1 import AppTest
+
+
+ROOT = Path(__file__).parents[1]
+
+
+def test_capture_export_and_invalidate_old_download():
+    app = AppTest.from_file(str(ROOT / "lecture_app.py"), default_timeout=90).run()
+    app.radio(key="recording_mode").set_value("Record GIF").run()
+    app.button(key="capture_initial_poles").click().run()
+    app.slider(key="poles_zeta").set_value(0.8).run()
+    app.button(key="capture_final_poles").click().run()
+    app.slider(key="gif_duration_poles").set_value(3.0).run()
+    app.button(key="create_gif_poles").click().run(timeout=90)
+    assert not app.exception, [e.value for e in app.exception]
+    snapshots = app.session_state["recording_snapshots_poles"]
+    assert snapshots["initial"]["zeta"] == 0.4
+    assert snapshots["final"]["zeta"] == 0.8
+    duration, data = snapshots["gif"]
+    assert duration == 3.0
+    with Image.open(BytesIO(data)) as gif:
+        assert gif.n_frames == 30
+        assert gif.size == (1280, 720)
+        elapsed = 0
+        for i in range(gif.n_frames):
+            gif.seek(i)
+            elapsed += gif.info["duration"]
+        assert elapsed == 3000
+    assert len(app.get("download_button")) == 1
+    app.button(key="capture_final_poles").click().run()
+    assert "gif" not in app.session_state["recording_snapshots_poles"]
+    assert not app.get("download_button")
+
+
+def test_categorical_changes_explain_why_capture_cannot_animate():
+    app = AppTest.from_file(str(ROOT / "lecture_app.py"), default_timeout=30).run()
+    app.radio(key="recording_mode").set_value("Record GIF").run()
+    app.button(key="capture_initial_poles").click().run()
+    app.selectbox(key="poles_family").set_value("First order").run()
+    app.button(key="capture_final_poles").click().run()
+    app.button(key="create_gif_poles").click().run()
+    assert not app.exception
+    assert any("same model" in message.value.lower() for message in app.warning)
+    assert not app.get("download_button")

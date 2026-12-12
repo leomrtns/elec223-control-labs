@@ -49,14 +49,41 @@ def response_plot(systems, horizon=15., kind="Step"):
         horizon = 20/growth
     time = np.linspace(0, horizon, 1800)
     for i, (name, system) in enumerate(systems):
-        result = ct.step_response(system, time) if kind == "Step" else ct.impulse_response(system, time)
-        line(fig, result.time, result.outputs.squeeze(), name, i)
+        if not np.any(system.num[0][0]):
+            # Zero gain has an identically zero reference response. Keep the
+            # requested time grid without asking a solver for a zero-state model.
+            line(fig, time, np.zeros_like(time), name, i)
+        else:
+            result = ct.step_response(system, time) if kind == "Step" else ct.impulse_response(system, time)
+            line(fig, result.time, result.outputs.squeeze(), name, i)
     if kind == "Step":
         fig.add_hline(y=1, line_dash="dot", line_color="#9ca3af")
     if shortened:
         fig.add_annotation(text="Time window shortened for growing modes", x=0.5, y=1.12,
                            xref="paper", yref="paper", showarrow=False, font=dict(size=11))
     return finish(fig, f"{kind} response", "Time (s)", "Output")
+
+
+def sampled_mode_plot(poles, interval, methods, count=21, growth_limit=20.):
+    """Display exact sampled free modes, shortening an explosive time window.
+
+    All methods retain the same sample instants and their actual amplitudes.
+    Truncation changes only the displayed interval, never clips or rescales data.
+    """
+    largest = max(abs(pole) for pole in poles)
+    displayed = count
+    if largest > 1:
+        last_bounded_sample = int(np.floor(np.log(growth_limit)/np.log(largest) + 1e-12))
+        displayed = min(count, max(2, last_bounded_sample + 1))
+    steps = np.arange(displayed)
+    fig = go.Figure()
+    for i, (method, pole) in enumerate(zip(methods, poles)):
+        line(fig, interval*steps, pole**steps, method, i, mode="lines+markers")
+    if displayed < count:
+        fig.add_annotation(text=f"Showing first {displayed} of {count} samples: later growing modes omitted",
+                           x=0.5, y=1.1, xref="paper", yref="paper", showarrow=False,
+                           font=dict(size=11))
+    return finish(fig, "Free response · x₀=1", "Time (s)", "State xₖ")
 
 
 def bode(systems, omega):

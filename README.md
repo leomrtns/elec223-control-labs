@@ -1,13 +1,30 @@
 # ELEC223 Interactive Control Labs
-Streamlit activities for graphical interpretation in the ELEC223 lectures. The examples follow the slide decks in `../elec223-control-systems-marp/`. Each activity begins with a prediction, offers controls for a specific relationship, and includes an interpretation that can be revealed after discussion. Plots support zooming, hovering and PNG export.
+Streamlit activities for graphical interpretation in the ELEC223 lectures. The examples follow the supplied lecture notes and the slide decks in `../elec223-control-systems-marp/` (a separate checkout is not needed). Each activity begins with a prediction and offers controls for a specific relationship. Plots support zooming, hovering and PNG export; recording mode produces labelled GIFs for Marp slides.
 ## Run the course application
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if it is not already available. From the repository root:
+
 ```bash
-python -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/streamlit run lecture_app.py # can be run afterwards without reinstalling
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements-dev.txt
+uv run --no-project --python .venv/bin/python python -m streamlit run lecture_app.py
 ```
 
-Alternatively, create and activate the Conda environment in `environment.yml`. The application uses the same dependencies as the original apps.
+`uv` manages the environment and package installation; Python dependencies still live in `.venv`. Activation is unnecessary. For an application-only installation, use `requirements.txt` instead of `requirements-dev.txt`. Run the final command again on later visits without reinstalling. Alternatively, create and activate the Conda environment in `environment.yml`.
+
+Dependencies declare minimum supported releases rather than exact versions. `requirements-tested.txt` records a historical verification environment and is not used by the normal installation. The app uses public numerical APIs, and the chart adapter detects the Streamlit sizing API instead of comparing version numbers. Run the verification suite after dependency upgrades; minimum bounds cannot guarantee compatibility with every future release.
+
+The CI workflow exercises both the minimum supported Streamlit release and the latest compatible releases with the existing numerical and application tests.
+
+For the cloud environment, keep uv's cache on the same filesystem so it can share package files with `.venv` through hardlinks:
+
+```bash
+export UV_CACHE_DIR="$PWD/.cache/uv"
+export MPLCONFIGDIR="$PWD/.cache/matplotlib"
+export PYTHONDONTWRITEBYTECODE=1
+uv pip install --link-mode=hardlink --python .venv/bin/python -r requirements-dev.txt
+```
+
+The last variable avoids retaining Python bytecode and trades a little startup time for disk space. uv also skips bytecode precompilation by default. The system's Python interpreter is reused, but package dependencies remain isolated: merely exposing system site packages does not make uv's resolver reuse all their versions. Streamlit and the numerical libraries still account for substantial storage; switching installers cannot remove those runtime dependencies. No database, credentials, or separate slide-deck checkout is needed.
 ## Activities and lecture alignment
 | Activity | Lectures | Graphical relationship | Standalone application |
 |---|---|---|---|
@@ -16,18 +33,40 @@ Alternatively, create and activate the Conda environment in `environment.yml`. T
 | Bode construction | 14 | Add individual gain, pole, zero and integrator contributions; compare exact magnitude with asymptotes; probe a sinusoid | `bode_app.py` |
 | Margins and compensation | 9, 14–16 | Set PI, lead or lag parameters, reset gain at crossover, then inspect all margins, characteristic roots and step response | `compensation_app.py` |
 | Sampling and the z-plane | 10–13 | Compare integration rules with the exact pole map; demonstrate aliasing, held samples and hold phase loss | `sampling_app.py` |
+| Physical models and PID | 1–4 | Tune the lecture mass–spring–damper P, PI, PD and PID examples; compare physical units, final error and stability | Course application |
+| State space and hidden modes | 4, 17–18 | Set physical initial conditions, expose a hidden unstable state, and vary controllability/observability | Course application |
 
-Run any standalone application with `streamlit run filename.py`. The original root-locus and Bode entry points now open the corresponding lecture activities. The original numerical helper modules remain available.
+Run any standalone application by replacing `lecture_app.py` in the command above with its filename. The original root-locus and Bode entry points now open the corresponding lecture activities. The original numerical helper modules remain available.
 ## Classroom use
 See [TEACHING.md](TEACHING.md) for prompts, worked settings and interpretation notes. The course application collects the activities in a sidebar; standalone entry points keep navigation out of the way during a single lecture.
 
-All feedback examples use unity negative feedback and zero initial conditions. Frequency axes use rad s⁻¹ except for the aliasing experiment, where frequencies use Hz. Stability is checked using the complete characteristic polynomial. The numerical locus covers the finite gain interval shown in its control; asymptotes indicate its behaviour towards infinity. Responses with rapidly growing modes use a shorter plotted interval, labelled on the figure, to keep values finite.
+Feedback examples use unity negative feedback and start from rest; the state-space activity explicitly exposes nonzero initial conditions. Frequency axes use rad s⁻¹ except for the aliasing experiment, where frequencies use Hz. Stability is checked using the complete characteristic polynomial or state matrix. The numerical locus covers the finite gain interval shown in its control; asymptotes indicate its behaviour towards infinity. Transfer-function responses with rapidly growing modes use a shorter plotted interval, labelled on the figure, to keep values finite.
+
+See [LECTURE_REVIEW.md](LECTURE_REVIEW.md) for the review of all six supplied lecture-note documents, activity improvements, and suggested classroom experiments.
+
+## Export an animated GIF for Marp
+
+1. Open an activity and choose **Record GIF** under **Mode** in the sidebar.
+2. Set the controls and click **Capture initial state**.
+3. Move one or more numerical controls, then click **Capture final state**.
+4. Choose **GIF duration (s)** between **3 and 8 seconds**, then **Create GIF**.
+5. Review the preview and **Download GIF**. Put it alongside your Marp slides:
+
+   ```markdown
+   ![Poles moving as damping increases](poles.gif)
+   ```
+
+Both snapshots must use the same model, experiment, controller family, input and display options. Use separate GIFs when switching equations, for example PI to lead or first order to second order. Captures belong to their activity and remain available as you adjust the controls. Capturing either state again invalidates the previous export. Changing playback duration requires generating again.
+
+Frames recompute the numerical model at linearly interpolated control values; curves are not blended. Automatic crossover gain and constrained comparison parameters are recalculated for each frame. The exported 1280 × 720 looping GIF uses 10 frames/s, stable axis limits across the sweep, physical axis labels, trace legends, the model equation and current swept parameter values. GIF playback duration is separate from the response's time window and physical initial conditions. Large unstable responses can dominate a fixed linear axis; use a shorter response window or a smaller sweep to keep the relationship visible.
+
+Rendering uses the existing Matplotlib and Pillow dependencies and does not require Chrome, Kaleido, ffmpeg, or an external service. Generation takes longer for multi-panel frequency-response activities. The raster export preserves the lecture plots and labels; interactive zoom and hover remain features of the app.
 ## Verification
-Install pytest in the active environment and run:
+Install `requirements-dev.txt` as above, then run:
 
 ```bash
-.venv/bin/python -m pip install pytest
-.venv/bin/python -m pytest -q
+uv pip check --python .venv/bin/python
+uv run --no-project --python .venv/bin/python python -m pytest -q
 ```
 
-Tests cover lecture values, the stability crossing, compensator normalisations, aliasing identities, numerical instability, and Streamlit interactions across activities. The environment used for verification is recorded in `requirements-tested.txt`; `requirements.txt` retains the project's minimum-version installation policy.
+Tests cover lecture values, the stability crossing, compensator normalisations, aliasing identities, numerical instability, physical PID and state-space models, and Streamlit interactions across activities. Export tests check model recomputation, snapshot controls, fixed plotting limits, decoded GIF frames and playback duration. `requirements.txt` retains the project's minimum-version installation policy; `requirements-dev.txt` adds the test runner.

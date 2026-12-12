@@ -70,3 +70,25 @@ def test_unstable_response_window_stays_finite():
     figure = response_plot([("Unstable", ct.tf([1], [1, -20]))], horizon=80)
     assert np.isfinite(figure.data[0].y).all()
     assert max(figure.data[0].x) == pytest.approx(1.)
+
+
+def test_unstable_sampled_window_retains_actual_mode_values():
+    from control_labs.lecture_plots import sampled_mode_plot
+    methods = ["Exact", "Forward Euler", "Backward Euler", "Trapezoidal"]
+    poles = np.array([discrete_pole(-1., 3., method) for method in methods])
+    figure = sampled_mode_plot(poles, 3., methods)
+    # (-2)^4=16 remains visible; the next actual value -32 is outside this window.
+    np.testing.assert_array_equal(figure.data[1].y, [1., -2., 4., -8., 16.])
+    np.testing.assert_array_equal(figure.data[1].x, [0., 3., 6., 9., 12.])
+    for pole, trace in zip(poles, figure.data):
+        np.testing.assert_allclose(trace.y, pole**np.arange(5))
+        assert np.isfinite(trace.y).all()
+    assert any("first 5 of 21" in annotation.text for annotation in figure.layout.annotations)
+
+
+def test_stable_sampled_window_keeps_all_samples():
+    from control_labs.lecture_plots import sampled_mode_plot
+    figure = sampled_mode_plot([0.5, -1.], .1, ["Decay", "Boundary"])
+    assert len(figure.data[0].x) == 21
+    np.testing.assert_array_equal(figure.data[1].y, (-1.)**np.arange(21))
+    assert not figure.layout.annotations

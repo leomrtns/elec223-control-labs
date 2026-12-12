@@ -7,6 +7,8 @@ dependencies:
   - scipy>=1.14
   - plotly>=6.0
   - streamlit>=1.49
+  - matplotlib>=3.8
+  - pillow>=10.0
   - pytest>=8.0
   - pip
   - pip:
