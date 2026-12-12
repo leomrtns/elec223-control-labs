@@ -1,6 +1,5 @@
 # Recreate the control-lab calculations
-
-These tutorials connect the seven activities to the ELEC223 lectures. Each explains why the experiment matters, states its equations, and uses figures, parameter tables and animations to develop an **engineering method**. Python and MATLAB examples let you reproduce the calculations independently of the app. Predict what should change before running an experiment.
+These tutorials connect nine activities to the ELEC223 lectures. Each explains why the experiment matters, states its equations, and uses figures, parameter tables and animations to develop an **engineering method**. The commented Python and MATLAB calculations are material for studying how equations become numerical models. Predict how a change in the plant or controller should affect the result before testing it.
 
 | Activity | Course connection | Recreate and investigate |
 |---|---|---|
@@ -11,9 +10,9 @@ These tutorials connect the seven activities to the ELEC223 lectures. Each expla
 | [Margins and compensation](tutorials/compensation.md) | Lectures 9, 14–16 | Size PI, lead and lag controllers, reset crossover gain, then verify the full loop. |
 | [Sampling and the z-plane](tutorials/sampling.md) | Lectures 10–13 | Recreate aliasing, hold phase loss, and stable or unstable numerical pole maps. |
 | [State space and hidden modes](tutorials/state-space.md) | Lectures 4, 17–18 | Set initial states, distinguish internal stability from output behaviour, and test controllability/observability. |
-
+| [Lead, lag and PID](tutorials/lead-lag.md) | Lectures 9, 14–16 | Compare step responses on a common plant and relate lead to filtered PD and lag to leaky integral action. |
+| [Analogue signals and aliasing](tutorials/aliasing.md) | Lectures 10–13 | Follow a sine wave through sampling and zero-order hold while frequency crosses several aliasing bands. |
 ## Use each figure as engineering evidence
-
 The engineering interpretation sections develop a method for using each result:
 
 1. Specify the plant, feedback sign, input, output units and initial state. Decide what acceptable tracking, damping, error or bandwidth would mean for that experiment.
@@ -23,9 +22,7 @@ The engineering interpretation sections develop a method for using each result:
 5. Assess actuator, sensor, noise, sampling and implementation constraints alongside the ideal model. The model assumptions define which hardware effects require further analysis.
 
 Each worked example states its settings in a compact table. [Axis and animation choices](axis-ranges.md) explain which views emphasise the relevant motion and which require a longer physical-time window.
-
-## Run the app and Python examples
-
+## Study the Python calculations
 From the repository root, with Python 3.12 and [uv](https://docs.astral.sh/uv/) available:
 
 ```bash
@@ -34,7 +31,9 @@ uv pip install --python .venv/bin/python -r requirements-dev.txt
 uv run --no-project --python .venv/bin/python python -m streamlit run lecture_app.py
 ```
 
-Run each tutorial's **complete Python block** in an interactive Python session or after saving it as a `.py` file. The self-contained examples import NumPy, Matplotlib, SciPy and `control` as needed. The PID example introduces a single PI design using public `control.step_info` calculations; changing the plant or gains provides a further exercise. Python plots call `plt.show()`; an interactive Matplotlib backend opens them locally. In a headless cloud session, save a figure with `plt.savefig("example.png", dpi=160)` before `plt.show()`.
+Read each calculation beside its equations. The comments explain how the functions represent a plant, close a feedback loop, simulate a response or extract a physical measure. In Python, `import control as ct` gives the control library the short name `ct`. NumPy supplies numerical arrays and time grids. A polynomial coefficient array lists terms in descending powers of the variable. Change one physical parameter or controller gain, predict the result and compare the calculation with that prediction.
+
+The self-contained examples can be executed in the prepared environment, including after saving a calculation as a `.py` file. Public functions such as `control.step_info` return named response measures that can be examined individually. The figures and animations provide the context for interpreting these numerical results.
 
 ```bash
 uv run --no-project --python .venv/bin/python python example.py
@@ -45,15 +44,15 @@ The Python blocks include numerical checks, and can all be run headlessly with:
 ```bash
 uv run --no-project --python .venv/bin/python python scripts/check_docs.py
 ```
-
 ## MATLAB equivalents
-
 Use MATLAB with **Control System Toolbox** for `tf`, `feedback`, `step`, `bode`, `margin`, `ss`, `ctrb`, `obsv` and `stepinfo`. Each MATLAB block is a complete example using public toolbox functions. The snippets have been reviewed against the equations and remain **unexecuted in MATLAB** in this cloud environment. Numerical solvers can differ in their last digits; Octave compatibility requires separate verification.
 
-Rise time spans the first 10% and 90% crossings of the **total change from initial to theoretical final output**. Settling requires the response to enter and remain within a stated band about the final output; a 2% band has half-width 0.02 times that total change, and 5% is another common criterion. The step examples start from rest, so their initial output is zero. Steady-state error compares final output with the position reference. The app reports settling when the calculated samples and a conservative remaining-transient bound support it. Public `control.step_info` and MATLAB `stepinfo` use sampled-response criteria and can therefore give different timing estimates. Provide the theoretical final value, use a sufficiently long calculation interval and check stability separately. A published close-up can show a shorter interval than the calculation used for a numerical timing check; the figure settings and range manifest record its display interval.
+Rise time spans the first 10% and 90% crossings of the **total change from initial to theoretical final output**. Settling requires the response to enter and remain within a stated band about the final output; a 2% band has half-width 0.02 times that total change, and 5% is another common criterion. The step examples start from rest, so their initial output is zero. Steady-state error compares final output with the position reference.
 
+The app reports settling when the calculated samples and a conservative remaining-transient bound support it. Public `control.step_info` and MATLAB `stepinfo` use sampled-response criteria and can therefore give different timing estimates. Provide the theoretical final value, use a sufficiently long calculation interval and check stability separately.
+
+A published close-up can show a shorter interval than the calculation used for a numerical timing check; the figure settings and range manifest record its display interval.
 ## Read the Docsify site
-
 The Markdown files also work as ordinary source documents. To see navigation, highlighted Python/MATLAB and typeset equations, serve the site from the repository root:
 
 ```bash
@@ -63,30 +62,26 @@ python3 -m http.server 8000 --directory docs
 Then open `http://localhost:8000` in your own browser. Docsify, MathJax, syntax highlighting and search load from `cdn.jsdelivr.net`, so the rendered site requires access to that CDN. The figures and GIFs are committed locally under `docs/assets/`. Stop animations or use the still images when motion is distracting; a GIF loops automatically when its page is open.
 
 For GitHub Pages, the prepared source is branch `main`, folder `/docs`. A repository administrator can enable that source under **Settings → Pages**.
-
 ## Recreate the figures and animations
-
 The image generator evaluates the app's numerical scene builders at each parameter setting:
 
 ```bash
 uv run --no-project --python .venv/bin/python python scripts/generate_docs_assets.py
 ```
 
-The generator also supports `--only pid pid-pi` and `--stills-only`; use `--help` for the complete example names. It writes thirteen PNG/GIF pairs, including all seven PID term combinations, and a [parameter and range manifest](assets/manifest.json). Regeneration overwrites those generated files. Every documentation GIF loops over **eight seconds**, with a five-frame/s transition and a one-second hold at each endpoint. Axes remain fixed across each sweep. Playback and physical response time have independent units: the P, PD and PID close-ups show 0–1 s; I shows 0–8 s, D 0–10 s with a 1 s inset, and PI and ID 0–12 s. [Axis and animation choices](axis-ranges.md) describe the transient features and remaining tails in these views.
+The generator also supports `--only pid pid-pi` and `--stills-only`; use `--help` for the complete example names. It writes fifteen PNG/GIF pairs, including all seven PID term combinations, a lead/lag comparison and the frequency sweep through aliasing bands. The [parameter and range manifest](assets/manifest.json) records their settings. Regeneration overwrites those generated files. Every documentation GIF loops over **eight seconds**, with a five-frame/s transition and a one-second hold at each endpoint. Axes remain fixed across each sweep. Playback duration and physical response interval are specified independently. The P, PD and PID close-ups show 0–1 s; I shows 0–8 s, D 0–10 s with a 1 s inset, and PI and ID 0–12 s. [Axis and animation choices](axis-ranges.md) describe the transient features and remaining tails in these views.
 
 The app is an optional way to explore the same model. To make your own export there, use **Record GIF** to capture two numerical settings of the same experiment and create/download the result; its playback duration defaults to eight seconds and includes endpoint pauses. Keep the model, input, controller family and overlays the same in both snapshots. A saved GIF can be inserted in Marp with an ordinary Markdown image:
 
 ```markdown
 ![Effect of derivative gain](assets/pid.gif)
 ```
-
 ## Conventions and limitations
-
 - Feedback is unity **negative** feedback, unless a tutorial explicitly says otherwise.
 - Transfer-function responses start from rest. The state-space tutorial deliberately uses nonzero initial conditions.
 - Angular frequencies use rad/s; ordinary sampling frequencies use Hz, with $\omega=2\pi f$.
 - Positive corner parameters denote pole/zero locations at negative real $s$, except the explicitly selected right-half-plane zero.
-- The ideal linear models omit saturation, quantisation, measurement noise and derivative filters. Hardware design requires an additional assessment of these effects.
+- The linear models specify their treatment of derivative filtering. Hardware design also requires assessment of saturation, quantisation, sensor noise and actuator limits.
 - Assess internal stability using the complete characteristic roots or state eigenvalues, including modes hidden from a measured output by cancellations.
 
 The supplied notes sometimes use a different numerical plant to illustrate the same method. Tutorials identify the actual app plant and distinguish companion examples from exact lecture settings.

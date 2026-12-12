@@ -977,6 +977,182 @@
         "png": 67535,
         "gif": 1222595
       }
+    },
+    "aliasing": {
+      "activity": "analogue_digital",
+      "initial": {
+        "frequency": 10.0,
+        "sample_rate": 100.0,
+        "amplitude": 1.0,
+        "phase": 0.0,
+        "duration": 0.1
+      },
+      "final": {
+        "frequency": 220.0,
+        "sample_rate": 100.0,
+        "amplitude": 1.0,
+        "phase": 0.0,
+        "duration": 0.1
+      },
+      "still": {
+        "frequency": 70.0,
+        "sample_rate": 100.0,
+        "amplitude": 1.0,
+        "phase": 0.0,
+        "duration": 0.1
+      },
+      "static_caption": "Lectures 10–13 · sine input 70 Hz · sampling 100 Hz · signed alias −30 Hz · amplitude 1 V · phase 0 rad · zero-order hold",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            0.0,
+            0.1
+          ],
+          "0.x2": [
+            0.0,
+            0.1
+          ],
+          "0.y": [
+            -1.15,
+            1.15
+          ],
+          "0.y2": [
+            -1.15,
+            1.15
+          ]
+        },
+        "still": {
+          "0.x": [
+            0.0,
+            0.1
+          ],
+          "0.x2": [
+            0.0,
+            0.1
+          ],
+          "0.y": [
+            -1.15,
+            1.15
+          ],
+          "0.y2": [
+            -1.15,
+            1.15
+          ]
+        }
+      },
+      "axis_rationale": "Both rows retain the same 0..0.1 s time interval and ±1.15 V amplitude range. Sweeping 10..220 Hz at 100 samples/s crosses multiple alias folds. Signed baseband frequency preserves the sine phase at every sample; the lower row shows those actual samples held until the next sample.",
+      "filenames": {
+        "png": "aliasing.png",
+        "gif": "aliasing.gif"
+      },
+      "bytes": {
+        "png": 91923,
+        "gif": 1341104
+      }
+    },
+    "lead-lag": {
+      "activity": "lead_lag",
+      "initial": {
+        "family": "Lead",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "gain": 300.0,
+        "phi": 5.0,
+        "centre": 10.0,
+        "comparator": "PID",
+        "kp": 350.0,
+        "ki": 300.0,
+        "kd": 50.0,
+        "filter_time": 0.02,
+        "horizon": 2.0
+      },
+      "final": {
+        "family": "Lead",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "gain": 300.0,
+        "phi": 50.0,
+        "centre": 10.0,
+        "comparator": "PID",
+        "kp": 350.0,
+        "ki": 300.0,
+        "kd": 50.0,
+        "filter_time": 0.02,
+        "horizon": 2.0
+      },
+      "still": {
+        "family": "Lead",
+        "mass": 1.0,
+        "damping": 10.0,
+        "stiffness": 20.0,
+        "gain": 300.0,
+        "phi": 50.0,
+        "centre": 10.0,
+        "comparator": "PID",
+        "kp": 350.0,
+        "ki": 300.0,
+        "kd": 50.0,
+        "filter_time": 0.02,
+        "horizon": 2.0
+      },
+      "static_caption": "Lectures 1, 15–16 · lead gain K = 300 · maximum lead 50° at 10 rad/s · P baseline K = 300 · filtered PID Kp = 350, Ki = 300, Kd = 50, Tf = 0.02 s",
+      "axis_limits": {
+        "gif": {
+          "0.x": [
+            0.0,
+            2.0
+          ],
+          "1.x": [
+            0.01,
+            1000.0
+          ],
+          "1.x2": [
+            0.01,
+            1000.0
+          ],
+          "1.y": [
+            45.0,
+            95.0
+          ],
+          "1.y2": [
+            -100.0,
+            100.0
+          ]
+        },
+        "still": {
+          "0.x": [
+            0.0,
+            2.0
+          ],
+          "1.x": [
+            0.01,
+            1000.0
+          ],
+          "1.x2": [
+            0.01,
+            1000.0
+          ],
+          "1.y": [
+            45.0,
+            95.0
+          ],
+          "1.y2": [
+            -100.0,
+            100.0
+          ]
+        }
+      },
+      "axis_rationale": "The common 0..2 s response window compares the lead compensator, proportional baseline and filtered PID on the same physical plant and unit reference. The 0.01..1000 rad/s controller view shows the low-frequency integral contribution and the high-frequency lead/filtered-derivative gains. All visible controller curves lie within 49.54..89.54 dB and −89.33..50.77° throughout the sweep; fixed 45..95 dB and −100..100° ranges retain them. The 0 dB and −180° contextual guides lie outside this controller comparison.",
+      "filenames": {
+        "png": "lead-lag.png",
+        "gif": "lead-lag.gif"
+      },
+      "bytes": {
+        "png": 104280,
+        "gif": 1685834
+      }
     }
   }
 }

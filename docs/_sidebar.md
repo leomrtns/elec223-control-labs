@@ -8,3 +8,5 @@
   - [Margins and compensation](/tutorials/compensation.md)
   - [Sampling and the z-plane](/tutorials/sampling.md)
   - [State space and hidden modes](/tutorials/state-space.md)
+  - [Lead, lag and PID](/tutorials/lead-lag.md)
+  - [Analogue signals and aliasing](/tutorials/aliasing.md)

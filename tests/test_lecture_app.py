@@ -5,7 +5,8 @@ from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).parents[1]
 ACTIVITIES = ["Poles and time response", "Root-locus construction", "Bode construction",
-              "Margins and compensation", "Sampling and the z-plane"]
+              "Margins and compensation", "Sampling and the z-plane", "Physical models and PID",
+              "State space and hidden modes", "Lead, lag and PID", "Analogue to digital"]
 
 
 def app_for(activity):
@@ -68,7 +69,8 @@ def test_bode_factors_and_sampling_modes():
     assert not app.exception
 
 
-@pytest.mark.parametrize("filename", ["poles_app.py", "compensation_app.py", "sampling_app.py"])
+@pytest.mark.parametrize("filename", ["poles_app.py", "compensation_app.py", "sampling_app.py",
+                                      "lead_lag_app.py", "analogue_digital_app.py"])
 def test_standalone_entry_points(filename):
     app = AppTest.from_file(str(ROOT / filename), default_timeout=25).run()
     assert not app.exception, [e.value for e in app.exception]

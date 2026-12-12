@@ -1,15 +1,10 @@
 # Axis ranges and animation interpretation
-
 A useful engineering figure shows the behaviour being investigated and identifies any response tail outside its display interval. A transient close-up supports comparison of early motion; a longer calculation supports settling assessment. All tutorial animations loop for **eight seconds**, hold for one second at each endpoint, and keep their axes fixed across the parameter sweep. The playback duration and the physical simulation interval are specified separately.
-
 ## How the software chooses ranges
-
 Live plots start from the model data calculated over the selected physical-time window. Plotly determines the initial view from that data and its construction guides; interactive zoom allows closer inspection. This view can require adjustment when a new model or parameter range introduces a different time scale.
 
 For a GIF, the exporter normally calculates common axis bounds from the union of model data and guide coordinates across all frames. Explicit scene ranges take precedence. The documentation generator supplies fixed viewports in its example recipes to make the figures reproducible. Their settings appear in the [generated manifest](assets/manifest.json) and can be changed in those recipes. Each new sweep requires a check that its chosen view resolves the relevant features and contains the selected trajectories.
-
 ## How the views are checked
-
 - Each frame recomputes the physical model at its current parameter values.
 - Selected trajectories, responses and changing readouts are checked over the sweep. Common response scales allow direct comparison of amplitudes within the displayed interval.
 - Pole planes retain equal physical scales. A circle should remain a circle; arbitrary stretching would misrepresent damping geometry.
@@ -19,9 +14,7 @@ For a GIF, the exporter normally calculates common axis bounds from the union of
 - Final error comes from a stable model's theoretical final value. Timing estimates require an adequate calculation interval and a check of the remaining transient. A display close-up may end earlier than a numerical settling check; its endpoint alone provides insufficient evidence of settling.
 
 The generated manifest records the numerical settings and explicit ranges for every still and animation. Numerical range and GIF timing checks run alongside the tutorial calculations; representative frames are also inspected for labels and visible changes. The published ranges were selected for these examples. New plants, gains and sweep endpoints can require different views.
-
 ## Activity-by-activity choices
-
 | Experiment | Physical or frequency view | What the framing preserves |
 |---|---|---|
 | [Poles and time response](tutorials/poles.md) | 0–12 s; damping ratio 0.1–1.2 at natural frequency 2 rad/s | Conjugate poles merge and split; oscillation, overshoot and decay are visible. At damping 0.1 the approximate settling time is 20 s, extending beyond this display interval. |
@@ -30,9 +23,9 @@ The generated manifest records the numerical settings and explicit ranges for ev
 | [Compensation](tutorials/compensation.md) | 0.01–100 rad/s; lead animation response 0–3 s; static PI response 0–30 s | Includes target crossover 2 rad/s, maximum lead at 4 rad/s and all swept lead corners. Across this lead example, the slowest compensated or same-gain baseline settles in about 1.9 s. The separate PI still shows its slow integral mode over 30 s. |
 | [Sampling](tutorials/sampling.md) | z-plane includes the entire unit circle and the forward-Euler endpoint z=−2; sampled response shows 0–15 s with actual amplitudes | Exact and numerical maps separate as T changes from 0.5 to 3 s. The labelled close-up excludes some later stable or boundary samples. Explosive sequences additionally use a labelled reduction in displayed sample count, with the retained samples at their actual amplitudes. The aliasing still shows 0–0.1 s at 100 samples/s. |
 | [State space](tutorials/state-space.md) | 0–4 s with separate measured-output and hidden-state axes | The GIF's hidden eigenvalue −0.8 to +0.8 produces an endpoint hidden state about 24.5, whereas the lecture still at +2 reaches about 2981. They therefore use different, explicitly stated state scales. The measured output remains readable in both. |
-
+| [Lead, lag and PID](tutorials/lead-lag.md) | Lead sweep 5–50° at centre 10 rad/s; response 0–2 s; controller Bode 0.01–1000 rad/s | The same plant and reference show changes in overshoot alongside fixed P and filtered PID comparisons. The controller magnitude and phase views resolve the moving corners. The finite-gain lead retains tracking error; longer views may be needed for slow lag settings in a separate experiment. |
+| [Analogue to digital](tutorials/aliasing.md) | 0–0.1 s and ±1.15 V in both panels; analogue frequency 10–220 Hz at 100 samples/s | Ten sampling intervals remain visible while the sine and signed alias cross several sampling bands. Fixed axes preserve sample spacing and hold amplitude. The static 70 Hz example has signed alias −30 Hz. |
 ## Why the PID windows differ
-
 All rows use the same mass–spring–damper plant, m=1 kg, b=10 N s/m and k=20 N/m, with a 1 m reference step from rest. See the [PID tutorial](tutorials/pid.md) for gains, equations, hardware interpretations and acceptance criteria.
 
 | Controller experiment | Response window | Engineering reason |
@@ -40,13 +33,11 @@ All rows use the same mass–spring–damper plant, m=1 kg, b=10 N s/m and k=20 
 | P, Kp=20→300 | 0–1 s | Shows the change in rise, oscillation and nonzero final displacement. |
 | PD, Kp=300 and Kd=0→10 | 0–1 s | The slowest selected response settles in about 0.77 s. It reveals reduced overshoot while retaining the same 0.0625 m final error. |
 | I, Ki=10→100 | 0–8 s | Shows integral error removal and the oscillatory transient at stronger gain. A longer calculation can be used to certify the remaining tail. |
-| D, Kd=5→50 | 0–10 s, plus a 0–1 s inset | Shows the initial pulse and slower return towards zero. The inset repeats the same numerical data at a shorter time scale. The final tracking error is 1 m; normalized rise, settling and overshoot around a zero final output are undefined. |
+| D, Kd=5→50 | 0–10 s, plus a 0–1 s inset | Shows the initial pulse and slower return towards zero. The inset repeats the same numerical data at a shorter time scale. The final tracking error is 1 m; normalised rise, settling and overshoot around a zero final output are undefined. |
 | PI, Kp=30 and Ki=10→70 | 0–12 s | Shows the change in the error-removal tail. The low-gain endpoint retains a residual beyond the displayed interval; a longer numerical run supports its settling assessment. |
 | ID, Ki=70 and Kd=0→30 | 0–12 s | Shows reduced overshoot alongside slower decay at stronger derivative gain. The slowest tail continues beyond this close-up. |
 | PID, Kp=350, Ki=300 and Kd=0→50 | 0–1 s | Resolves the fast rise and overshoot. Some gain settings retain a residual after 1 s; numerical settling checks can use a longer interval. |
-
 ## Applying the method to a new design
-
 First establish stability and an approximate time scale from the modes. Inspect a short view to compare rise and overshoot, then a longer view to test settling and error removal. In frequency response, include the lowest and highest relevant corner and extend far enough to judge the limiting slopes. In sampled systems, compare both pole magnitude and the sample sequence, retaining its sign.
 
 If an important feature reaches an edge, expand the range and inspect it again. When most of the plot is empty, a labelled close-up can improve resolution alongside a longer or wider diagnostic view. Relate conclusions to the equations, stability checks and stated display interval.

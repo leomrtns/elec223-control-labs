@@ -17,6 +17,8 @@ TITLES = {
     "sampling": "Sampling and the z-plane",
     "pid": "Mass–spring–damper and PID control",
     "state_space": "State space and hidden modes",
+    "lead_lag": "Lead, lag and PID",
+    "analogue_digital": "Analogue signals and digital samples",
 }
 LABELS = {
     "a": "a", "zeta": "ζ", "omega": "ωₙ (rad/s)",
@@ -30,6 +32,7 @@ LABELS = {
     "duration": "signal window (s)", "crossover": "ωc (rad/s)",
     "kp": "Kp", "ki": "Ki", "kd": "Kd", "mass": "m (kg)",
     "damping": "b (N s/m)", "stiffness": "k (N/m)",
+    "phase": "phase (rad)", "amplitude": "amplitude", "filter_time": "derivative filter Tᶠ (s)",
 }
 
 
@@ -145,6 +148,12 @@ def equation_caption(activity, values):
         return "m q̈ + b q̇ + kq = u; u = Kp·e + Ki·∫e dt + Kd·de/dt; e = r − q"
     if activity == "state_space":
         return "dx/dt = Ax + Bu; y = Cx + Du; x(0) = [x₁(0), x₂(0)]ᵀ"
+    if activity == "lead_lag":
+        shape = ("K(1 + s/z)/(1 + s/p), z < p" if values.get("family", "Lead") == "Lead"
+                 else "K(s + z)/(s + p), p < z")
+        return f"C(s) = {shape}; P(s) = 1/(ms² + bs + k); T(s) = CP/(1 + CP)"
+    if activity == "analogue_digital":
+        return "x(t) = A sin(2πft + φ); x[n] = A sin(2πfn/fₛ + φ); T = 1/fₛ; xhold(t) = x[n], nT ≤ t < (n+1)T"
     return ""
 
 

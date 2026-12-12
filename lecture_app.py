@@ -6,6 +6,8 @@ from control_labs.activities import (bode_activity, compensation_activity, poles
                                      root_activity, sampling_activity)
 from control_labs.pid import pid_activity
 from control_labs.state_space import state_space_activity
+from control_labs.lead_lag import lead_lag_activity
+from control_labs.analogue_digital import analogue_digital_activity
 
 st.set_page_config(page_title="ELEC223 · Graphical control", page_icon="📈", layout="wide")
 st.sidebar.title("ELEC223 · Graphical control")
@@ -17,6 +19,8 @@ activities = {
     "Sampling and the z-plane": sampling_activity,
     "Physical models and PID": pid_activity,
     "State space and hidden modes": state_space_activity,
+    "Lead, lag and PID": lead_lag_activity,
+    "Analogue to digital": analogue_digital_activity,
 }
 activity = st.sidebar.radio("Activity", list(activities), key="activity")
 st.sidebar.divider()

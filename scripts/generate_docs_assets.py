@@ -31,6 +31,9 @@ sys.path.insert(0, str(PROJECT_ROOT))
 sys.dont_write_bytecode = True
 os.environ.setdefault("XDG_CACHE_HOME", str(PROJECT_ROOT / ".cache"))
 os.environ.setdefault("MPLCONFIGDIR", str(PROJECT_ROOT / ".cache" / "matplotlib"))
+LOCAL_TEMP_ROOT = PROJECT_ROOT / ".cache" / "tmp"
+LOCAL_TEMP_ROOT.mkdir(parents=True, exist_ok=True)
+os.environ["TMPDIR"] = str(LOCAL_TEMP_ROOT)
 
 from PIL import Image  # noqa: E402
 
@@ -62,10 +65,22 @@ class Example:
     axis_rationale: str
 
 
+def _lead_lag_renderer(parameters):
+    from control_labs.lead_lag import lead_lag_scene
+    return lead_lag_scene(parameters)
+
+
+def _analogue_digital_renderer(parameters):
+    from control_labs.analogue_digital import analogue_digital_scene
+    return analogue_digital_scene(parameters)
+
+
 def _example(activity, initial, final_changes, still_changes, still_caption, *,
              axis_limits=None, still_axis_limits=None, axis_rationale=""):
     """Keep one complete parameter schema at both GIF endpoints."""
-    renderer = {"pid": pid_scene, "state_space": state_space_scene}.get(activity)
+    renderer = {"pid": pid_scene, "state_space": state_space_scene,
+                "lead_lag": _lead_lag_renderer,
+                "analogue_digital": _analogue_digital_renderer}.get(activity)
     if renderer is None:
         renderer = lambda values: scene_figures(activity, values)
     return Example(activity, initial, dict(initial, **final_changes),
@@ -165,6 +180,34 @@ def examples():
                            "The GIF hidden-state maximum is exp(3.2)≈24.53; the separate lecture λ₂=2 PNG "
                            "reaches exp(8)≈2981 and needs its own 0..3100 scale. The measured output "
                            "remains visible on its own axis in both cases."),
+        "lead-lag": _example(
+            "lead_lag",
+            dict(family="Lead", mass=1., damping=10., stiffness=20., gain=300., phi=5.,
+                 centre=10., comparator="PID", kp=350., ki=300., kd=50., filter_time=.02, horizon=2.),
+            dict(phi=50.), dict(phi=50.),
+            "Lectures 1, 15–16 · lead gain K = 300 · maximum lead 50° at 10 rad/s · "
+            "P baseline K = 300 · filtered PID Kp = 350, Ki = 300, Kd = 50, Tf = 0.02 s",
+            axis_limits={"0.x": [0., 2.], "1.x": [.01, 1000.], "1.x2": [.01, 1000.],
+                         "1.y": [45., 95.], "1.y2": [-100., 100.]},
+            axis_rationale="The common 0..2 s response window compares the lead compensator, "
+                           "proportional baseline and filtered PID on the same physical plant and "
+                           "unit reference. The 0.01..1000 rad/s controller view shows the low-frequency "
+                           "integral contribution and the high-frequency lead/filtered-derivative gains. "
+                           "All visible controller curves lie within 49.54..89.54 dB and −89.33..50.77° "
+                           "throughout the sweep; fixed 45..95 dB and −100..100° ranges retain them. "
+                           "The 0 dB and −180° contextual guides lie outside this controller comparison."),
+        "aliasing": _example(
+            "analogue_digital",
+            dict(frequency=10., sample_rate=100., amplitude=1., phase=0., duration=.1),
+            dict(frequency=220.), dict(frequency=70.),
+            "Lectures 10–13 · sine input 70 Hz · sampling 100 Hz · signed alias −30 Hz · "
+            "amplitude 1 V · phase 0 rad · zero-order hold",
+            axis_limits={"0.x": [0., .1], "0.x2": [0., .1],
+                         "0.y": [-1.15, 1.15], "0.y2": [-1.15, 1.15]},
+            axis_rationale="Both rows retain the same 0..0.1 s time interval and ±1.15 V amplitude "
+                           "range. Sweeping 10..220 Hz at 100 samples/s crosses multiple alias folds. "
+                           "Signed baseband frequency preserves the sine phase at every sample; the "
+                           "lower row shows those actual samples held until the next sample."),
     }
     pid_cases = {
         "pid-p": ("P", 20., 0., 0., {"kp": 300.}, 1.,

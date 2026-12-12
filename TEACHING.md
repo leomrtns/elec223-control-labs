@@ -1,7 +1,6 @@
 # Teaching with the graphical activities
 The activities use the notation and worked examples in the supplied ELEC223 Marp decks. Ask students to commit to a sketch or prediction before moving a control. Reveal the interpretation after they have explained the observed change. During a demonstration, change one quantity while keeping the comparison curve visible.
 ## Lectures 1–4: PID control of a mass–spring–damper plant
-
 Open **Physical models and PID**. The plant is `P(s)=1/(ms²+bs+k)`, with lecture values `m=1 kg`, `b=10 N s/m`, `k=20 N/m`. Select P, I, D, PI, PD, ID or PID and tune its active gains. Overlays use the lecture presets on the same plant and the same 1 m position-reference step; the selected controller uses your current sliders. The optional open-loop comparison is explicitly a different experiment: a 1 N force step.
 
 Overlay P (`Kp=300`) and PD (`Kp=300, Kd=10`). Compare their displacement-amplitude traces, overshoot and settling times. Derivative action increases damping in this example. Then compare P with PI (`Kp=30, Ki=70`) or PID (`Kp=350, Ki=300, Kd=50`): the P response finishes at 0.9375 m, with a 0.0625 m error; the stable integral examples finish at 1 m. Evaluate each performance measure separately as the gains change. Excessive Ki can destabilise the loop.
@@ -13,10 +12,9 @@ The activity shows the selected response's measures in four readouts and compare
 - **Overshoot:** the peak excess above the theoretical final displacement, as a percentage of that value, observed within the plotted time window.
 - **Steady-state error:** the signed difference `1 m − q(∞)` for the position-reference experiment. The open-loop force experiment reports displacement under its specified force input.
 
-Timing measures use the calculated samples and a check of the remaining transient. Extend the calculation interval when a rise crossing or settling remains unconfirmed. Unstable or stability-boundary systems have no finite steady-state measures. A stable zero-final-output response, such as D-only control, has undefined normalized rise, settling and overshoot measures and a 1 m tracking error. In recording mode the selected controller's measures remain visible in the GIF as gains change; keep the controller family and overlays fixed between snapshots.
+Timing measures use the calculated samples and a check of the remaining transient. Extend the calculation interval when a rise crossing or settling remains unconfirmed. Unstable or stability-boundary systems have no finite steady-state measures. A stable zero-final-output response, such as D-only control, has undefined normalised rise, settling and overshoot measures and a 1 m tracking error. In recording mode the selected controller's measures remain visible in the GIF as gains change; keep the controller family and overlays fixed between snapshots.
 
 The published animations use 0–1 s views for P, PD and PID, 0–8 s for I, 0–10 s for D with a 1 s inset, and 0–12 s for PI and ID. These views resolve their selected transient features. Some slow tails continue beyond the displayed interval; numerical settling assessment can use a longer calculation. Each animation repeats over eight seconds with a one-second hold at each endpoint. The [range guide](docs/axis-ranges.md) records the physical views and their interpretation.
-
 ## Lectures 5–7: from poles to response shape
 Start with ζ=0.4 and ωₙ=2 rad s⁻¹. Compare ζ=0.8 at the same natural frequency: the pole radius stays fixed while decay and oscillation change. Ask students to locate the peak and explain why the imaginary part determines its timing.
 
@@ -43,9 +41,21 @@ For lead, use 30° at 4 rad s⁻¹. The activity gives zero −2.309, pole −6.
 Switch to the three-pole plant and proportional control. Disable automatic gain and set K=6, then K=10. Relate the margin display to the root-locus crossing from lecture 8. Every finite positive-frequency crossover is listed. Check the characteristic roots independently when interpreting margins. Steady-state error is reported only for an asymptotically stable loop.
 
 The uncompensated comparison retains the same scalar gain as the compensated loop. Lead is normalised to unity DC gain before K. Lag is normalised to unity high-frequency gain before K; its DC boost is z/p. These conventions match the worked lecture examples and must be considered when comparing controller magnitudes.
+## Lead, lag and PID on a common physical plant
+Open **Lead, lag and PID** to compare the same 1 m position-reference step on the mass–spring–damper plant. The selected lead or lag controller appears alongside a proportional baseline and an editable PI or filtered PID comparison. The table states the gains, complete characteristic roots and performance measures for each curve. These controllers share the plant and input; their gain normalisations are stated separately so that differences in response can be interpreted.
+
+Begin with lead gain K=300, maximum phase 30° and centre 10 rad/s. Its corners are z≈5.774 and p≈17.321 rad/s. The decomposition into a proportional path and a filtered derivative gives Kp=300, Kd≈34.641 and Tf≈0.057735 s. Lead and the P baseline have the same DC gain and finish at 0.9375 m. Vary phase or centre separately and relate the response to the controller Bode plot.
+
+For lag, retain K=300 and choose zero 0.2 rad/s with DC boost 10. The pole corner is p=0.02 rad/s, placing the pole at s=−0.02 s⁻¹. The final displacement is 150/151 m. Its extra state integrates with leakage, giving a finite DC gain. Compare the slow tail with ideal integral action in PI: stable PI removes constant-reference error in this model. The filtered PID comparison includes its derivative-filter pole in the stability check. A shorter response window may show the early transient while leaving a slow tail unresolved.
 ## Lectures 10–13: sampling and numerical stability
 Map the stable pole s=−1 with T=0.5, 2 and 3 s. Exact sampling remains inside the unit circle. Forward Euler reaches z=−1 at T=2 and gives z=−2 at T=3, producing alternating numerical growth. The plotted sequences are free responses from x₀=1, allowing the magnitude and sign of each discrete pole to be interpreted directly.
 
 In the aliasing experiment, retain the lecture settings f=70 Hz and fs=100 Hz. The 30 Hz cosine passes through every sample. The hold trace shows the values maintained between sample instants. Compare this staircase with both continuous cosines to identify the information lost through sampling.
 
 At crossover 20 rad s⁻¹ and fs=100 Hz, hold phase loss is about 5.73°. Increasing the sample rate towards 115 Hz brings this below 5°, consistent with T≤0.00873 s in lecture 13. Compare this phase budget with the separate reconstruction condition fs>2f: a 70 Hz signal requires more than 140 samples/s.
+## A visual transition from analogue to digital
+Open **Analogue to digital** for a sine-wave experiment with separate panels for sampling and zero-order hold. At f=70 Hz and fs=100 samples/s, the signed alias is −30 Hz. A negative frequency matters for a sine wave: its positive-frequency representation has phase π−φ. Every sample must lie on both continuous curves.
+
+Use **Prepare frequency sweep** to set recording snapshots from 0.1fs to 2.2fs. The eight-second animation passes through several aliasing bands while retaining the same sampling rate and physical time window. At f=fs and f=2fs, every sample equals A sin φ; change phase to explain why the constant sequence need not be zero. Distinguish the continuous waveform between samples from the held voltage, which uses the latest sample on each interval [nT,(n+1)T).
+
+Ask students which analogue frequencies could explain an observed sample sequence. Then specify a useful signal band and an analogue anti-alias filter before choosing the sampling rate. The [tutorial](docs/tutorials/aliasing.md) gives the equivalent signal equations and short numerical calculations.

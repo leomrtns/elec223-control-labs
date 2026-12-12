@@ -17,7 +17,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
-ACTIVITIES = ("pid", "poles", "root-locus", "bode", "compensation", "sampling", "state-space")
+ACTIVITIES = ("pid", "poles", "root-locus", "bode", "compensation", "sampling", "state-space", "lead-lag", "aliasing")
 MEDIA_EXAMPLES = (*ACTIVITIES, "pid-p", "pid-i", "pid-d", "pid-pi", "pid-id", "pid-pid")
 
 
@@ -45,7 +45,7 @@ def check_media():
     if (manifest.get("schema_version") != 1 or manifest.get("duration_ms") != 8000
             or manifest.get("fps") != 5 or manifest.get("dimensions") != [1280, 720]
             or set(manifest.get("examples", {})) != set(MEDIA_EXAMPLES)):
-        raise ValueError("Media manifest must cover the thirteen eight-second tutorial examples.")
+        raise ValueError("Media manifest must cover all fifteen eight-second tutorial examples.")
     for name in MEDIA_EXAMPLES:
         entry = manifest["examples"][name]
         for extension in ("png", "gif"):
@@ -71,7 +71,7 @@ def check_media():
                         raise ValueError(f"Missing readable endpoint pauses: {path.name}")
                 else:
                     image.verify()
-    print("Published media: 13 PNGs and 13 eight-second GIFs with endpoint pauses passed")
+    print("Published media: 15 PNGs and 15 eight-second GIFs with endpoint pauses passed")
 
 
 def check_motion():

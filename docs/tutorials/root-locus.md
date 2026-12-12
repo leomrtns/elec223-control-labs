@@ -1,65 +1,36 @@
 # Root locus: gain, pole motion and a stability crossing
-
 [Tutorial home and interactive workflow](../README.md)
 
-Lectures 7–9 connect the Routh–Hurwitz test, pole locations and feedback design.
-Root-locus analysis makes that connection visible: increasing gain moves the
-characteristic roots and changes the response to a reference step. The simple
-three-pole example below uses $1/[s(s+1)(s+2)]$. The supplied Lecture 8 notes
-also apply the crossing method to $1/(s^3+5s^2+8s+6)$, discussed below.
-
+Lectures 7–9 connect the Routh–Hurwitz test, pole locations and feedback design. Vary the gain to relate movement of the characteristic roots to changes in the reference-step response. The simple three-pole example below uses $1/[s(s+1)(s+2)]$. The supplied Lecture 8 notes also apply the crossing method to $1/(s^3+5s^2+8s+6)$, discussed below.
 ## Equations
-
 The open-loop plant and unity negative-feedback transfer function are
-
 $$
 G_0(s)=\frac{N(s)}{D(s)}=\frac{1}{s(s+1)(s+2)},\qquad
 T(s)=\frac{KG_0(s)}{1+KG_0(s)}
 =\frac{K}{s^3+3s^2+2s+K}.
 $$
-
-Here $K\geq0$ is a scalar loop gain, the input is a unit reference step, and all
-initial conditions are zero. The root locus solves the **complete characteristic
-equation**, retaining all of its roots:
-
+Here $K\geq0$ is a scalar loop gain, the input is a unit reference step, and all initial conditions are zero. Obtain the root locus from the **complete characteristic equation**, retaining all of its roots:
 $$
 D(s)+KN(s)=s^3+3s^2+2s+K=0.
 $$
-
 The Routh first column is
-
 $$
 1,\quad 3,\quad \frac{6-K}{3},\quad K.
 $$
-
 All entries are positive for $0<K<6$. At the boundary,
-
 $$
 K=6:\qquad (s+3)(s^2+2)=0,
 \qquad s=-3,\;\pm j\sqrt2.
 $$
+The imaginary pair supports sustained oscillation. Its poles on the imaginary axis violate the requirements for asymptotic and BIBO stability. For $K>6$, two roots lie in the right half plane and the response grows. At $K=0$, the characteristic roots $0,-1,-2$ locate the locus start points, and the zero-initial-condition **reference response is zero** because $T(s)=0$.
 
-The imaginary pair supports sustained oscillation. Its poles on the imaginary
-axis violate the requirements for asymptotic and BIBO stability. For $K>6$,
-two roots lie in the right half plane and the response grows. At $K=0$, the
-characteristic roots $0,-1,-2$ locate the locus start points, and the
-zero-initial-condition **reference response is zero** because $T(s)=0$.
-
-There are three branches and no finite open-loop zeros. The real-axis segments
-are $(-\infty,-2)$ and $(-1,0)$. The asymptote centroid and angles are
-
+There are three branches and no finite open-loop zeros. The real-axis segments are $(-\infty,-2)$ and $(-1,0)$. The asymptote centroid and angles are
 $$
 \sigma_a=\frac{0-1-2}{3}=-1,\qquad
 \theta_a=60^\circ,\;180^\circ,\;300^\circ.
 $$
-
 ## Engineering interpretation
-
-Gain adjustment tunes the transient response of this fixed plant. The design
-objective combines reference tracking with decaying free modes and acceptable
-oscillation. In this type-one loop, every stable positive gain gives zero
-unit-step steady-state error. Gain selection therefore depends on the
-required transient performance as well as stability.
+Gain adjustment tunes the transient response of this fixed plant. The design objective combines reference tracking with decaying free modes and acceptable oscillation. In this type-one loop, every stable positive gain gives zero unit-step steady-state error. Gain selection therefore depends on the required transient performance as well as stability.
 
 | Quantity | Values in the example | Purpose |
 |---|---|---|
@@ -71,136 +42,78 @@ required transient performance as well as stability.
 
 ![Root locus and reference response at the K=6 stability boundary](../assets/root-locus.png)
 
-The figure at $K=6$ links the imaginary-axis roots to sustained oscillation.
-The crosses are the open-loop poles; the selected markers are roots of
-$D+KN$. Green real-axis guides and dotted asymptotes explain the shape of the
-blue locus. These guides describe the geometric constraints on the branches.
+The figure at $K=6$ links the imaginary-axis roots to sustained oscillation. The crosses are the open-loop poles; the selected markers are roots of $D+KN$. Green real-axis guides and dotted asymptotes explain the shape of the blue locus. These guides describe the geometric constraints on the branches.
 
-Compare $K=3$ with $K=8$: the conjugate pair moves from the left half plane into
-the right half plane. This predicts decay versus growth before a response is
-simulated. A common pole-plane scale keeps motion near the imaginary axis
-visible throughout the comparison. At $K=0$, the complete characteristic roots
-identify a mode at the origin while the reference response remains zero.
-Assessing internal stability requires the characteristic-root calculation.
+Compare $K=3$ with $K=8$: the conjugate pair moves from the left half plane into the right half plane. This predicts decay versus growth before a response is simulated. A common pole-plane scale keeps motion near the imaginary axis visible throughout the comparison. At $K=0$, the complete characteristic roots identify a mode at the origin while the reference response remains zero. Assessing internal stability requires the characteristic-root calculation.
 
 ![Gain sweep from K=0 to K=8 through the root-locus stability crossing](../assets/root-locus.gif)
 
-The repeating **8 s parameter loop** sweeps $K$ from 0 to 8. Each frame is a
-separate constant-gain calculation over 0–4 s of physical response time.
-Fixed axes let the root crossing and its associated response be compared
-directly throughout the parameter sweep.
+The repeating **8 s parameter loop** sweeps $K$ from 0 to 8. Each frame is a separate constant-gain calculation over 0–4 s of physical response time. Fixed axes let the root crossing and its associated response be compared directly throughout the parameter sweep.
 
-Before accepting a gain, calculate all roots of the complete characteristic
-polynomial and inspect a sufficiently long response. The plotted locus covers
-a finite gain interval; its asymptotes describe the infinite-gain behaviour.
-For this example, $0<K<6$ gives asymptotic stability. A settling-time estimate
-also requires a response interval long enough to observe the final decay.
+Before accepting a gain, calculate all roots of the complete characteristic polynomial and inspect a sufficiently long response. The plotted locus covers a finite gain interval; its asymptotes describe the infinite-gain behaviour. For this example, $0<K<6$ gives asymptotic stability. A settling-time estimate also requires a response interval long enough to observe the final decay.
 
-The notes also use $G_0(s)=1/(s^3+5s^2+8s+6)$, whose crossing is $K=34$ at
-$s=\pm2\sqrt2j$. Each crossing gain follows from its own characteristic polynomial.
-For the related frequency-domain view, see [Margins and compensation](compensation.md).
-
-## Standalone Python calculations
-
-Run the following with Python, NumPy, Matplotlib and python-control installed.
-It uses public numerical APIs and checks the characteristic roots independently
-of the reference-response calculation. Its model is fully specified in the script.
+The notes also use $G_0(s)=1/(s^3+5s^2+8s+6)$, whose crossing is $K=34$ at $s=\pm2\sqrt2j$. Each crossing gain follows from its own characteristic polynomial. For the related frequency-domain view, see [Margins and compensation](compensation.md).
+## Python calculations
+This example calculates the characteristic roots and one reference-step response. Coefficients are stored in descending powers of $s$: `[1, 3, 2, 0]` means $s^3+3s^2+2s$. `numpy.roots` calculates its roots; these are the characteristic modes whose real parts determine decay or growth.
 
 ```python
 import control as ct
-import matplotlib.pyplot as plt
 import numpy as np
 
-numerator = np.array([1.0])
-denominator = np.array([1.0, 3.0, 2.0, 0.0])
-plant = ct.tf(numerator, denominator)
+N = np.array([1.0])
+D = np.array([1.0, 3.0, 2.0, 0.0])
+plant = ct.tf(N, D)  # tf interprets numerator/denominator coefficients.
+K = 3.0             # Change the loop gain while retaining the same plant.
 
-def characteristic_roots(gain):
-    # polyadd aligns descending-power coefficient arrays of different lengths.
-    return np.roots(np.polyadd(denominator, gain * numerator))
+# polyadd aligns coefficients: D + K*N is the full characteristic polynomial.
+characteristic = np.polyadd(D, K*N)
+poles = np.roots(characteristic)
+stable = np.all(poles.real < -1e-9)
+print("Characteristic coefficients:", characteristic)
+print("Characteristic roots (1/s):", poles, "; stable:", stable)
 
-np.testing.assert_allclose(np.sort(characteristic_roots(0.0)), [-2, -1, 0])
-boundary = characteristic_roots(6.0)
-for expected in [-3.0, 1j * np.sqrt(2), -1j * np.sqrt(2)]:
-    assert np.min(np.abs(boundary - expected)) < 1e-10
-assert np.all(characteristic_roots(3.0).real < 0)
-assert np.count_nonzero(characteristic_roots(8.0).real > 1e-8) == 2
+# feedback closes the unity negative-feedback loop: KG/(1 + KG).
+closed = ct.feedback(K*plant, 1, sign=-1)
+time = np.linspace(0.0, 12.0, 601)  # Physical time in seconds.
+response = ct.step_response(closed, time)  # Unit reference, initial rest.
+output = np.asarray(response.outputs).squeeze()  # One output per time point.
+print("First and last displayed output:", output[0], output[-1])
+if stable:
+    final = float(ct.dcgain(closed))  # The stable model's theoretical final value.
+    print("Final output:", final, "; unit-reference error:", 1.0-final)
 
-gains = np.unique(np.r_[np.linspace(0, 15, 1000), 3.0, 6.0, 8.0])
-loci = np.asarray(ct.root_locus_map(plant, gains=gains).loci)
-time = np.linspace(0, 4, 1200)
-fig, axes = plt.subplots(1, 2, figsize=(12, 4.7))
-for branch in range(loci.shape[1]):
-    axes[0].plot(loci[:, branch].real, loci[:, branch].imag,
-                 color="steelblue", label="Root locus" if branch == 0 else None)
-axes[0].scatter([0, -1, -2], [0, 0, 0], marker="x", s=70,
-                color="black", label="Open-loop poles")
-for gain, color in [(3.0, "green"), (6.0, "darkorange"), (8.0, "crimson")]:
-    poles = characteristic_roots(gain)
-    axes[0].scatter(poles.real, poles.imag, color=color, label=f"K={gain:g}")
-    result = ct.step_response(ct.feedback(gain * plant, 1), time)
-    axes[1].plot(result.time, np.asarray(result.outputs).squeeze(),
-                 color=color, label=f"K={gain:g}")
-# Zero gain needs no differential-equation solver: y(t) is identically zero.
-axes[1].plot(time, np.zeros_like(time), "k:", label="K=0: zero reference response")
-axes[0].axvline(0, color="grey", linewidth=0.8)
-axes[0].axhline(0, color="grey", linewidth=0.8)
-axes[0].set(title="Characteristic roots as gain changes",
-            xlabel="Real part (1/s)", ylabel="Imaginary part (rad/s)")
-axes[0].set_aspect("equal", adjustable="box")
-axes[1].axhline(1, color="grey", linestyle="--", label="Unit reference")
-axes[1].set(title="Unit-reference step, zero initial conditions",
-            xlabel="Time (s)", ylabel="Output")
-for ax in axes:
-    ax.grid(alpha=0.25)
-    ax.legend(fontsize=8)
-fig.tight_layout()
-print("K=6 characteristic roots:", boundary)
-plt.show()
+# Open-loop characteristic roots give the starting locations for this plant.
+print("Open-loop characteristic roots:", np.roots(D))
 ```
 
-## Equivalent MATLAB calculations
-
-This standalone script requires MATLAB's **Control System Toolbox**.
-MATLAB execution remains unverified in the cloud environment.
+Change `K` to 6 and then 8. Which root property changes at the boundary, and how should it affect the long response? The last displayed sample is an observation at 12 s. A final-value calculation additionally requires a stable loop. If you change `N` or `D`, derive the new stability boundary from that plant's characteristic polynomial. At `K=0`, use `np.roots(D)` for the locus start points and calculate the zero reference response separately.
+## MATLAB calculations
+This equivalent script requires **Control System Toolbox**. It remains unexecuted in MATLAB in this environment. MATLAB arrays use one-based indexing: `y(1)` is the first sample and `y(end)` is the last.
 
 ```matlab
-clear; close all;
+clear;
 N = 1;
 D = [1 3 2 0];
-G0 = tf(N, D);
-% Pad the numerator before adding complete descending-power polynomials.
-characteristic = @(K) D + [zeros(1, numel(D)-numel(N)), K*N];
-assert(max(abs(sort(roots(characteristic(0))) - [-2; -1; 0])) < 1e-10);
-p6 = roots(characteristic(6));
-expected = [-3; 1i*sqrt(2); -1i*sqrt(2)];
-for j = 1:numel(expected)
-    assert(min(abs(p6 - expected(j))) < 1e-10);
-end
-assert(all(real(roots(characteristic(3))) < 0));
-assert(sum(real(roots(characteristic(8))) > 1e-8) == 2);
+plant = tf(N, D);  % Coefficients are in descending powers of s.
+K = 3;
 
-figure;
-rlocus(G0, linspace(0, 15, 1000));
-hold on;
-for K = [3 6 8]
-    poles = roots(characteristic(K));
-    plot(real(poles), imag(poles), 'o', 'MarkerSize', 8);
-end
-grid on;
-title('Characteristic roots; selected gains K=3, 6, 8');
-xlabel('Real part (1/s)'); ylabel('Imaginary part (rad/s)');
+% Pad K*N to align its constant term with D's constant term.
+characteristic = D + [zeros(1, numel(D)-numel(N)), K*N];
+p = roots(characteristic);  % Characteristic roots govern decay or growth.
+stable = all(real(p) < -1e-9);
+disp('Characteristic coefficients and roots:');
+disp(characteristic); disp(p);
 
-t = linspace(0, 4, 1200);
-figure; hold on;
-for K = [3 6 8]
-    [y, tout] = step(feedback(K*G0, 1), t);
-    plot(tout, y, 'DisplayName', sprintf('K=%g', K));
+% feedback(...,-1) gives the unity negative-feedback reference response.
+closed = feedback(K*plant, 1, -1);
+t = linspace(0, 12, 601)';   % Column of physical time points in seconds.
+[y, tout] = step(closed, t); % Unit reference and zero initial state.
+fprintf('First and last output: %.6f, %.6f\n', y(1), y(end));
+if stable
+    final = dcgain(closed); % Theoretical final output of this stable loop.
+    fprintf('Final output: %.6f; reference error: %.6f\n', final, 1-final);
 end
-plot(t, zeros(size(t)), 'k:', 'DisplayName', 'K=0: zero reference response');
-plot(t, ones(size(t)), 'k--', 'DisplayName', 'Unit reference');
-grid on; legend('show');
-title('Unit-reference step, zero initial conditions');
-xlabel('Time (s)'); ylabel('Output');
-disp('K=6 characteristic roots:'); disp(p6);
+
+% The open-loop characteristic roots locate this plant's locus start points.
+disp('Open-loop characteristic roots:'); disp(roots(D));
 ```

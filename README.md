@@ -35,6 +35,8 @@ The last variable avoids retaining Python bytecode and trades a little startup t
 | Sampling and the z-plane | 10–13 | Compare integration rules with the exact pole map; demonstrate aliasing, held samples and hold phase loss | `sampling_app.py` |
 | Physical models and PID | 1–4 | Tune all P/I/D term combinations on the mass–spring–damper plant; overlay lecture presets and compare rise time, settling time, overshoot and steady-state error | Course application |
 | State space and hidden modes | 4, 17–18 | Set physical initial conditions, expose a hidden unstable state, and vary controllability/observability | Course application |
+| Lead, lag and PID | 9, 14–16 | Compare controllers on the mass–spring–damper plant; relate lead to filtered PD and lag to leaky integral action | `lead_lag_app.py` |
+| Analogue to digital | 10–13 | Follow a sine wave, its signed alias, samples and zero-order hold through several frequency bands | `analogue_digital_app.py` |
 
 Run any standalone application by replacing `lecture_app.py` in the command above with its filename. The original root-locus and Bode entry points now open the corresponding lecture activities. The original numerical helper modules remain available.
 ## Classroom use
@@ -43,15 +45,11 @@ See [TEACHING.md](TEACHING.md) for prompts, worked settings and interpretation n
 Feedback examples use unity negative feedback and start from rest; the state-space activity explicitly exposes nonzero initial conditions. Frequency axes use rad s⁻¹ except for the aliasing experiment, where frequencies use Hz. Stability is checked using the complete characteristic polynomial or state matrix. The numerical locus covers the finite gain interval shown in its control; asymptotes indicate its behaviour towards infinity. Transfer-function responses with rapidly growing modes use a shorter plotted interval, labelled on the figure, to keep values finite.
 
 See [LECTURE_REVIEW.md](LECTURE_REVIEW.md) for the review of all six supplied lecture-note documents, activity improvements, and suggested classroom experiments.
-
-## Recreate the calculations
-
-The [Docsify tutorials](docs/README.md) cover all seven activities with course context, equations, worked settings, labelled figures and GIFs, executable Python calculations, and equivalent MATLAB commands. To read them as a site, run `python3 -m http.server 8000 --directory docs` from this repository and open `http://localhost:8000` in your browser. The rendered site uses CDN-hosted Docsify and MathJax; the tutorial Markdown and media are kept in the repository.
+## Study the calculations
+The [Docsify tutorials](docs/README.md) cover all nine activities with course context, equations, worked settings, labelled figures and GIFs, and commented Python and MATLAB calculations. The comments explain how library functions represent the equations, check stability and calculate response measures. Students can study and modify these models to investigate other plants. To read the tutorials as a site, run `python3 -m http.server 8000 --directory docs` from this repository and open `http://localhost:8000` in your browser. The rendered site uses CDN-hosted Docsify and MathJax; the tutorial Markdown and media are kept in the repository.
 
 Run `uv run --no-project --python .venv/bin/python python scripts/check_docs.py` to execute all tutorial Python examples and check local media and links. MATLAB examples require Control System Toolbox; they have been reviewed against the equations and remain unexecuted in MATLAB in this environment. See the documentation home page for asset regeneration and optional GitHub Pages setup.
-
 ## Export an animated GIF for Marp
-
 1. Open an activity and choose **Record GIF** under **Mode** in the sidebar.
 2. Set the controls and click **Capture initial state**.
 3. Move one or more numerical controls, then click **Capture final state**.
