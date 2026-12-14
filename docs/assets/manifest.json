@@ -1496,6 +1496,193 @@
         "png": 85158,
         "gif": 1235696
       }
+    },
+    "lect14-gain-margins": {
+      "activity": "gain_margin",
+      "initial": {
+        "gain": 3.0
+      },
+      "final": {
+        "gain": 11.0
+      },
+      "still": {
+        "gain": 5.0
+      },
+      "static_caption": "Lecture 14 · K = 5 · The unscaled plant's unity-loop level is −13.98 dB",
+      "axis_limits": {
+        "gif": {},
+        "still": {}
+      },
+      "axis_rationale": "The shared frequency axes retain both crossovers as K varies. The dashed green curve is the unscaled plant and the green level is −20 log₁₀ K.",
+      "duration_ms": 10000,
+      "fps": 5,
+      "endpoint_hold_seconds": 0.8,
+      "pause_at": [
+        0.25,
+        0.875
+      ],
+      "pause_seconds": 0.8,
+      "filenames": {
+        "png": "lect14-gain-margins.png",
+        "gif": "lect14-gain-margins.gif"
+      },
+      "bytes": {
+        "png": 86901,
+        "gif": 1463697
+      }
+    },
+    "lect16-lead": {
+      "activity": "margin_design",
+      "initial": {
+        "experiment": "Lead at 2 rad/s",
+        "phi": 0.0
+      },
+      "final": {
+        "experiment": "Lead at 2 rad/s",
+        "phi": 30.0
+      },
+      "still": {
+        "experiment": "Lead at 2 rad/s",
+        "phi": 30.0
+      },
+      "static_caption": "Lecture 16 · Lead at 2 rad/s · Phase margin 60.96° · Gain margin 14.73 dB · Ramp error 0.594",
+      "axis_limits": {
+        "gif": {},
+        "still": {}
+      },
+      "axis_rationale": "Fixed Bode axes show the lead phase lift and the lower low-frequency gain.",
+      "duration_ms": 8000,
+      "fps": 5,
+      "endpoint_hold_seconds": 0.8,
+      "pause_at": [],
+      "pause_seconds": 0.8,
+      "filenames": {
+        "png": "lect16-lead.png",
+        "gif": "lect16-lead.gif"
+      },
+      "bytes": {
+        "png": 88707,
+        "gif": 1240873
+      }
+    },
+    "lect16-lead-lag": {
+      "activity": "margin_design",
+      "initial": {
+        "experiment": "Lead and lag at 2 rad/s",
+        "phi": 30.0,
+        "ratio": 1.0
+      },
+      "final": {
+        "experiment": "Lead and lag at 2 rad/s",
+        "phi": 30.0,
+        "ratio": 2.0
+      },
+      "still": {
+        "experiment": "Lead and lag at 2 rad/s",
+        "phi": 30.0,
+        "ratio": 2.0
+      },
+      "static_caption": "Lecture 16 · 30° lead · Lag zero 0.08 rad/s · Gain boost 2 · Ramp error 0.297",
+      "axis_limits": {
+        "gif": {},
+        "still": {}
+      },
+      "axis_rationale": "The Bode axes retain the two crossovers and the low-frequency gain recovery.",
+      "duration_ms": 8000,
+      "fps": 5,
+      "endpoint_hold_seconds": 0.8,
+      "pause_at": [],
+      "pause_seconds": 0.8,
+      "filenames": {
+        "png": "lect16-lead-lag.png",
+        "gif": "lect16-lead-lag.gif"
+      },
+      "bytes": {
+        "png": 81189,
+        "gif": 1196467
+      }
+    },
+    "sampled-feedback": {
+      "activity": "sampled_feedback",
+      "initial": {
+        "gain": 2.0,
+        "interval": 0.34657359027997264,
+        "delay": false
+      },
+      "final": {
+        "gain": 8.0,
+        "interval": 0.34657359027997264,
+        "delay": false
+      },
+      "still": {
+        "gain": 8.0,
+        "interval": 0.34657359027997264,
+        "delay": false
+      },
+      "static_caption": "T = ln(2)/2 s · K = 8 · Continuous feedback stays stable while the held loop has z = −1.5",
+      "axis_limits": {
+        "gif": {},
+        "still": {}
+      },
+      "axis_rationale": "One range includes the unit circle, the path through z = −1 and all five hold intervals.",
+      "duration_ms": 8000,
+      "fps": 5,
+      "endpoint_hold_seconds": 0.8,
+      "pause_at": [
+        0.6666666666666666
+      ],
+      "pause_seconds": 0.8,
+      "filenames": {
+        "png": "sampled-feedback.png",
+        "gif": "sampled-feedback.gif"
+      },
+      "bytes": {
+        "png": 73924,
+        "gif": 999668
+      }
+    },
+    "observer": {
+      "activity": "observer",
+      "initial": {
+        "controller_rate": 4.0,
+        "observer_rate": 4.0,
+        "initial_position": 1.0,
+        "initial_velocity": 0.0,
+        "horizon": 3.0
+      },
+      "final": {
+        "controller_rate": 4.0,
+        "observer_rate": 6.0,
+        "initial_position": 1.0,
+        "initial_velocity": 0.0,
+        "horizon": 3.0
+      },
+      "still": {
+        "controller_rate": 4.0,
+        "observer_rate": 6.0,
+        "initial_position": 1.0,
+        "initial_velocity": 0.0,
+        "horizon": 3.0
+      },
+      "static_caption": "Lecture 18 · Controller poles −4, −5 · Observer poles −6, −7 · Only position is measured",
+      "axis_limits": {
+        "gif": {},
+        "still": {}
+      },
+      "axis_rationale": "Shared axes retain the fixed controller poles and show the change in estimation error.",
+      "duration_ms": 8000,
+      "fps": 5,
+      "endpoint_hold_seconds": 0.8,
+      "pause_at": [],
+      "pause_seconds": 0.8,
+      "filenames": {
+        "png": "observer.png",
+        "gif": "observer.gif"
+      },
+      "bytes": {
+        "png": 73087,
+        "gif": 1260769
+      }
     }
   }
 }

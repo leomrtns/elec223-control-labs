@@ -18,9 +18,10 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 ACTIVITIES = ("pid", "poles", "root-locus", "bode", "compensation", "sampling", "state-space", "lead-lag", "aliasing")
-TUTORIALS = (*ACTIVITIES, "margin-design")
+TUTORIALS = (*ACTIVITIES, "margin-design", "lead-lag-ramp", "sampled-feedback", "observer")
 MEDIA_EXAMPLES = (*ACTIVITIES, "pid-p", "pid-i", "pid-d", "pid-pi", "pid-id", "pid-pid", "lead-comparison", "lag-comparison",
-                  "margin-design-lead-dc", "margin-design-lead-crossover", "margin-design-lag")
+                  "margin-design-lead-dc", "margin-design-lead-crossover", "margin-design-lag",
+                  "lect14-gain-margins", "lect16-lead", "lect16-lead-lag", "sampled-feedback", "observer")
 
 
 def check_links():

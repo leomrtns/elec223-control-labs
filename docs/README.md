@@ -1,5 +1,5 @@
 # Recreate the control-lab calculations
-These tutorials connect ten activities to the ELEC223 lectures. Each explains why the experiment matters, states its equations, and uses figures, parameter tables and animations to develop an **engineering method**. The commented Python and MATLAB calculations are material for studying how equations become numerical models. Predict how a change in the plant or controller should affect the result before testing it.
+These tutorials connect the activities to the ELEC223 lectures. Each explains why the experiment matters, states its equations, and uses figures, parameter tables and animations to develop an **engineering method**. The commented Python and MATLAB calculations are material for studying how equations become numerical models. Predict how a change in the plant or controller should affect the result before testing it.
 
 | Activity | Course connection | Recreate and investigate |
 |---|---|---|
@@ -9,8 +9,11 @@ These tutorials connect ten activities to the ELEC223 lectures. Each explains wh
 | [Bode construction](tutorials/bode.md) | Lecture 14 | Combine gain, pole, zero and integrator contributions; interpret one frequency in time. |
 | [Margins and compensation](tutorials/compensation.md) | Lectures 9, 14–16 | Size PI, lead and lag controllers, reset crossover gain, then verify the full loop. |
 | [Bode margin design](tutorials/margin-design.md) | Lectures 9, 14–16 | Follow both margins against a fixed baseline and compare designs that preserve step error or crossover. |
+| [Lead–lag ramp tracking](tutorials/lead-lag-ramp.md) | Lecture 16 | Hold crossover at 2 rad/s while meeting both margins and the ramp error target. |
 | [Sampling and the z-plane](tutorials/sampling.md) | Lectures 10–13 | Recreate aliasing, hold phase loss, and stable or unstable numerical pole maps. |
+| [Sampled feedback](tutorials/sampled-feedback.md) | Lectures 12–13 and the 18 March provisional session | Compare continuous feedback with exact held commands and a one-tick delay. |
 | [State space and hidden modes](tutorials/state-space.md) | Lectures 4, 17–18 | Set initial states, distinguish internal stability from output behaviour, and test controllability/observability. |
+| [Observer and state feedback](tutorials/observer.md) | Lecture 18 | Assign controller and observer poles and reconstruct velocity from measured position. |
 | [Lead, lag and PID](tutorials/lead-lag.md) | Lectures 9, 14–16 | Compare step responses on a common plant and relate lead to filtered PD and lag to leaky integral action. |
 | [Analogue signals and aliasing](tutorials/aliasing.md) | Lectures 10–13 | Compare candidate frequencies against fixed reference samples and a common zero-order hold. |
 ## Use each figure as engineering evidence
@@ -70,7 +73,7 @@ The image generator evaluates the app's numerical scene builders at each paramet
 uv run --no-project --python .venv/bin/python python scripts/generate_docs_assets.py
 ```
 
-The generator also supports `--only pid pid-pi` and `--stills-only`; use `--help` for the complete example names. It writes twenty PNG/GIF pairs, including all seven PID term combinations, three Bode margin designs, and a candidate-frequency sweep against fixed reference samples. The [parameter and range manifest](assets/manifest.json) records their settings. Regeneration overwrites those generated files. The control-response and Bode margin GIFs loop over **eight seconds**. The aliasing GIF uses **fifteen seconds** and pauses at exact sample matches. All use five frames/s during movement and a one-second hold at each endpoint. Axes remain fixed across each sweep. Playback duration and physical response interval are specified independently. The P, PD and PID close-ups show 0–1 s; I shows 0–8 s, D 0–10 s with a 1 s inset, and PI and ID 0–12 s. [Axis and animation choices](axis-ranges.md) describe the transient features and remaining tails in these views.
+The generator also supports `--only pid pid-pi` and `--stills-only`; use `--help` for the complete example names. It writes 25 PNG/GIF pairs and the Lecture 16 step-response still, including all seven PID term combinations, three Bode margin designs, and a candidate-frequency sweep against fixed reference samples. The [parameter and range manifest](assets/manifest.json) records their settings. Regeneration overwrites those generated files. Most sweeps loop over **eight seconds**. The Lecture 14 gain sweep uses **ten seconds** with pauses at K=5 and K=10. The aliasing GIF uses **fifteen seconds** and pauses at exact sample matches. All use five frames/s during movement and a one-second hold at each endpoint. Axes remain fixed across each sweep. Playback duration and physical response interval are specified independently. The P, PD and PID close-ups show 0–1 s; I shows 0–8 s, D 0–10 s with a 1 s inset, and PI and ID 0–12 s. [Axis and animation choices](axis-ranges.md) describe the transient features and remaining tails in these views.
 
 The app is an optional way to explore the same model. To make your own export there, use **Record GIF** to capture two numerical settings of the same experiment and create/download the result; its playback duration defaults to eight seconds, or fifteen seconds for the analogue-to-digital activity, and includes endpoint pauses. Keep the model, input, controller family and overlays the same in both snapshots. A saved GIF can be inserted in Marp with an ordinary Markdown image:
 

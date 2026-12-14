@@ -39,6 +39,7 @@ os.environ["TMPDIR"] = str(LOCAL_TEMP_ROOT)
 from PIL import Image  # noqa: E402
 
 from control_labs.pid import pid_scene  # noqa: E402
+from control_labs.margin_design import gain_margin_scene, margin_design_scene, ramp_step_figure  # noqa: E402
 from control_labs.recording import (  # noqa: E402
     TITLES, equation_caption, make_gif, parameter_caption, recording_title,
 )
@@ -79,9 +80,14 @@ def _analogue_digital_renderer(parameters):
     return analogue_digital_scene(parameters)
 
 
-def _margin_design_renderer(parameters):
-    from control_labs.margin_design import margin_design_scene
-    return margin_design_scene(parameters)
+def _sampled_feedback_renderer(parameters):
+    from control_labs.sampled_feedback import sampled_feedback_scene
+    return sampled_feedback_scene(parameters)
+
+
+def _observer_renderer(parameters):
+    from control_labs.observer import observer_scene
+    return observer_scene(parameters)
 
 
 def _example(activity, initial, final_changes, still_changes, still_caption, *,
@@ -91,7 +97,8 @@ def _example(activity, initial, final_changes, still_changes, still_caption, *,
     renderer = {"pid": pid_scene, "state_space": state_space_scene,
                 "lead_lag": _lead_lag_renderer,
                 "analogue_digital": _analogue_digital_renderer,
-                "margin_design": _margin_design_renderer}.get(activity)
+                "margin_design": margin_design_scene, "gain_margin": gain_margin_scene,
+                "sampled_feedback": _sampled_feedback_renderer, "observer": _observer_renderer}.get(activity)
     if renderer is None:
         renderer = lambda values: scene_figures(activity, values)
     return Example(activity, initial, dict(initial, **final_changes),
@@ -103,6 +110,32 @@ def _example(activity, initial, final_changes, still_changes, still_caption, *,
 def examples():
     """Lecture recipes; numerical values use the app's physical units."""
     recipes = {
+        "lect14-gain-margins": _example(
+            "gain_margin", dict(gain=3.), dict(gain=11.), dict(gain=5.),
+            "Lecture 14 · K = 5 · The unscaled plant's unity-loop level is −13.98 dB",
+            axis_rationale="The shared frequency axes retain both crossovers as K varies. "
+                           "The dashed green curve is the unscaled plant and the green level is −20 log₁₀ K.",
+            duration_seconds=10., pause_at=(.25, .875)),
+        "lect16-lead": _example(
+            "margin_design", dict(experiment="Lead at 2 rad/s", phi=0.),
+            dict(phi=30.), dict(phi=30.),
+            "Lecture 16 · Lead at 2 rad/s · Phase margin 60.96° · Gain margin 14.73 dB · Ramp error 0.594",
+            axis_rationale="Fixed Bode axes show the lead phase lift and the lower low-frequency gain."),
+        "lect16-lead-lag": _example(
+            "margin_design", dict(experiment="Lead and lag at 2 rad/s", phi=30., ratio=1.),
+            dict(ratio=2.), dict(ratio=2.),
+            "Lecture 16 · 30° lead · Lag zero 0.08 rad/s · Gain boost 2 · Ramp error 0.297",
+            axis_rationale="The Bode axes retain the two crossovers and the low-frequency gain recovery."),
+        "sampled-feedback": _example(
+            "sampled_feedback", dict(gain=2., interval=math.log(2)/2, delay=False), dict(gain=8.), dict(gain=8.),
+            "T = ln(2)/2 s · K = 8 · Continuous feedback stays stable while the held loop has z = −1.5",
+            axis_rationale="One range includes the unit circle, the path through z = −1 and all five hold intervals.",
+            pause_at=(2/3,)),
+        "observer": _example(
+            "observer", dict(controller_rate=4., observer_rate=4., initial_position=1., initial_velocity=0., horizon=3.),
+            dict(observer_rate=6.), dict(observer_rate=6.),
+            "Lecture 18 · Controller poles −4, −5 · Observer poles −6, −7 · Only position is measured",
+            axis_rationale="Shared axes retain the fixed controller poles and show the change in estimation error."),
         "poles": _example(
             "poles",
             dict(family="Second order", constraint="Same natural frequency", zeta=.1,
@@ -377,6 +410,10 @@ def generate(example, name, destination, stills_only=False):
     render_frame(_figures(example, example.still, still=True), title=title,
                  caption=example.still_caption).save(still_path, optimize=True)
     print(f"{still_path.relative_to(destination)}: {still_path.stat().st_size / 1024:.0f} KiB", flush=True)
+    if name == "lect16-lead-lag":
+        render_frame([ramp_step_figure()], title="Lecture 16 · Compare the three designs at 2 rad/s",
+                     caption="Gain only, lead and lead + lag · Unity negative feedback").save(
+                         destination / "lect16-step-comparison.png", optimize=True)
     if stills_only:
         return
 

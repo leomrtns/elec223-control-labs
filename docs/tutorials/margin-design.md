@@ -1,5 +1,7 @@
 # Bode margin design
 [Tutorial home and interactive workflow](../README.md)
+
+For the Lecture 16 exercise with a plant integrator and a ramp-tracking target, choose **Lecture 16 · Unit-ramp tracking** in the app and follow the [lead–lag ramp tutorial](lead-lag-ramp.md).
 ## Summary and place in the course
 In Lectures 9 and 14–16, gain and phase margins describe how far the open loop is from the critical point at unity magnitude and $-180^\circ$. Open **Bode margin design** in the course application, or run `margin_design_app.py` as a standalone activity. The three experiments use the same plant so you can compare a lead that preserves steady-state error, a lead that fixes crossover, and a lag that improves steady-state tracking at fixed crossover.
 ## Read the margins

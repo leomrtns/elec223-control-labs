@@ -32,10 +32,12 @@ The last variable avoids retaining Python bytecode and trades a little startup t
 | Root-locus construction | 8 | Follow lecture examples from start points through breakaway and imaginary-axis crossing; test candidate poles | `root_locus_app.py` |
 | Bode construction | 14 | Add individual gain, pole, zero and integrator contributions; compare exact magnitude with asymptotes; probe a sinusoid | `bode_app.py` |
 | Margins and compensation | 9, 14–16 | Set PI, lead or lag parameters, reset gain at crossover, then inspect all margins, characteristic roots and step response | `compensation_app.py` |
-| Bode margin design | 14–16 | Animate lead and lag against a fixed baseline, hold DC gain or crossover, and compare both margins and step error | `margin_design_app.py` |
+| Bode margin design | 14–16 | Compare both margins as lead or lag changes, then cascade lead and lag to recover unit-ramp accuracy at fixed crossover | `margin_design_app.py` |
 | Sampling and the z-plane | 10–13 | Compare integration rules with the exact pole map; demonstrate aliasing, held samples and hold phase loss | `sampling_app.py` |
+| Sampled feedback | 12–13 | Compare continuous feedback, exact held commands and a one-tick delay in the z-plane and time domain | `sampled_feedback_app.py` |
 | Physical models and PID | 1–4 | Tune all P/I/D term combinations on the mass–spring–damper plant; overlay lecture presets and compare rise time, settling time, overshoot and steady-state error | Course application |
 | State space and hidden modes | 4, 17–18 | Set physical initial conditions, expose a hidden unstable state, and vary controllability/observability | Course application |
+| Observer and state feedback | 18 | Set controller and observer poles and compare true and estimated velocity using position measurements | `observer_app.py` |
 | Lead, lag and PID | 9, 14–16 | Compare controllers on the mass–spring–damper plant; relate lead to filtered PD and lag to leaky integral action | `lead_lag_app.py` |
 | Analogue to digital | 10–13 | Compare a changing candidate sine with a fixed reference, sample dots and zero-order hold | `analogue_digital_app.py` |
 
@@ -47,7 +49,7 @@ Feedback examples use unity negative feedback and start from rest; the state-spa
 
 See [LECTURE_REVIEW.md](LECTURE_REVIEW.md) for the review of all six supplied lecture-note documents, activity improvements, and suggested classroom experiments.
 ## Study the calculations
-The [Docsify tutorials](docs/README.md) cover all ten activities with course context, equations, worked settings, labelled figures and GIFs, and commented Python and MATLAB calculations. The comments explain how library functions represent the equations, check stability and calculate response measures. Students can study and modify these models to investigate other plants. To read the tutorials as a site, run `python3 -m http.server 8000 --directory docs` from this repository and open `http://localhost:8000` in your browser. The rendered site uses CDN-hosted Docsify and MathJax; the tutorial Markdown and media are kept in the repository.
+The [Docsify tutorials](docs/README.md) cover all activities with course context, equations, worked settings, labelled figures and GIFs, and commented Python and MATLAB calculations. The comments explain how library functions represent the equations, check stability and calculate response measures. Students can study and modify these models to investigate other plants. To read the tutorials as a site, run `python3 -m http.server 8000 --directory docs` from this repository and open `http://localhost:8000` in your browser. The rendered site uses CDN-hosted Docsify and MathJax; the tutorial Markdown and media are kept in the repository.
 
 Run `uv run --no-project --python .venv/bin/python python scripts/check_docs.py` to execute all tutorial Python examples and check local media and links. MATLAB examples require Control System Toolbox; they have been reviewed against the equations and remain unexecuted in MATLAB in this environment. See the documentation home page for asset regeneration and optional GitHub Pages setup.
 ## Export an animated GIF for Marp

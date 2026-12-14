@@ -15,9 +15,12 @@ TITLES = {
     "bode": "Bode construction",
     "compensation": "Margins and compensation",
     "margin_design": "Bode margin design",
+    "gain_margin": "Reading margins after a gain increase",
     "sampling": "Sampling and the z-plane",
+    "sampled_feedback": "Sampled feedback",
     "pid": "Mass–spring–damper and PID control",
     "state_space": "State space and hidden modes",
+    "observer": "Observer and state feedback",
     "lead_lag": "Lead, lag and PID",
     "analogue_digital": "Analogue signals and digital samples",
 }
@@ -36,6 +39,7 @@ LABELS = {
     "phase": "phase (rad)", "amplitude": "amplitude", "filter_time": "derivative filter Tᶠ (s)",
     "reference_frequency": "reference f (Hz)", "candidate_frequency": "candidate f (Hz)",
     "reference_phase": "reference phase (rad)", "candidate_phase": "candidate phase (rad)",
+    "controller_rate": "controller pole rate (s⁻¹)", "observer_rate": "observer pole rate (s⁻¹)",
 }
 
 
@@ -142,8 +146,17 @@ def equation_caption(activity, values):
                  "Lag": "K(s + z)/(s + p), p < z", "Proportional": "K"}[kind]
         return f"C(s) = {shape}; closed-loop T(s) = C(s)P(s)/(1 + C(s)P(s))"
     if activity == "margin_design":
+        if values["experiment"] in ("Lead at 2 rad/s", "Lead and lag at 2 rad/s"):
+            return "P(s) = 1/[s(1 + s/2)(1 + s/8)] · Gain crossover held at 2 rad/s"
         shape = "K(s + z)/(s + p)" if values["experiment"].startswith("Lag") else "K(1 + s/z)/(1 + s/p)"
         return f"P(s) = 1/(s + 1)³ · C(s) = {shape} · Unity negative feedback"
+    if activity == "gain_margin":
+        return "G(s) = 1/(s³ + 3s² + 4s + 2) · Loop L(s) = K G(s)"
+    if activity == "sampled_feedback":
+        pole = "z² − az + bK = 0 with one-tick delay" if values.get("delay") else "z = a − bK"
+        return f"dy/dt = −2y + u · a = exp(−2T), b = (1 − a)/2 · {pole}"
+    if activity == "observer":
+        return "q̈ + 3q̇ + 2q = u, y = q · u = −Kx̂ · Estimation-error dynamics: A − LC"
     if activity == "sampling":
         if values.get("mode") == "Map a continuous pole":
             return "s = −a; z exact = exp(sT); z FE = 1 + sT; z BE = 1/(1 − sT); z trap = (1 + sT/2)/(1 − sT/2)"

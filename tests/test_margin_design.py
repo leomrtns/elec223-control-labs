@@ -6,7 +6,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from control_labs.margin_design import (BASELINE_GAIN, CROSSOVER, LAG_CROSSOVER, LEAD_CROSSOVER,
-                                        LEAD_DC, margin_design, margin_design_scene)
+                                        LEAD_DC, margin_design, margin_design_scene, ramp_design, ramp_error)
 
 
 EXPERIMENTS = (LEAD_DC, LEAD_CROSSOVER, LAG_CROSSOVER)
@@ -108,3 +108,26 @@ def test_margin_design_available_in_course_and_standalone():
     app.number_input(key="margin_design_zero").set_value(1.).run()
     assert not app.exception, [error.value for error in app.exception]
     assert any("Unstable" in item.value for item in app.markdown)
+
+
+@pytest.mark.parametrize("phi,ratio,expected", [
+    (0., 1., (30.9638, 10.7058, .3430)),
+    (30., 1., (60.9638, 14.7307, .5941)),
+    (30., 2., (59.8189, 14.6201, .2972)),
+])
+def test_lecture_16_design_preserves_crossover_and_reproduces_the_worked_results(phi, ratio, expected):
+    loop, _ = ramp_design(phi, ratio)
+    gm, pm, _, gain_cross = ct.margin(loop)
+    assert gain_cross == pytest.approx(2.)
+    assert np.all(ct.poles(ct.feedback(loop)).real < 0.)
+    assert (pm, 20*np.log10(gm), ramp_error(loop)) == pytest.approx(expected, abs=5e-5)
+
+
+def test_lecture_16_can_switch_from_lead_to_lead_and_lag():
+    root = Path(__file__).parents[1]
+    app = AppTest.from_file(str(root / "margin_design_app.py"), default_timeout=25).run()
+    app.radio(key="margin_design_exercise").set_value("Lecture 16 · Unit-ramp tracking").run()
+    assert not app.exception
+    app.selectbox(key="ramp_experiment").set_value("Lead and lag at 2 rad/s").run()
+    assert not app.exception
+    assert app.slider(key="ramp_ratio").value == 2.
