@@ -6,6 +6,7 @@
   - [Root-locus construction](/tutorials/root-locus.md)
   - [Bode construction](/tutorials/bode.md)
   - [Margins and compensation](/tutorials/compensation.md)
+  - [Bode margin design](/tutorials/margin-design.md)
   - [Sampling and the z-plane](/tutorials/sampling.md)
   - [State space and hidden modes](/tutorials/state-space.md)
   - [Lead, lag and PID](/tutorials/lead-lag.md)

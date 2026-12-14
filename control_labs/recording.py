@@ -14,6 +14,7 @@ TITLES = {
     "root": "Root-locus construction",
     "bode": "Bode construction",
     "compensation": "Margins and compensation",
+    "margin_design": "Bode margin design",
     "sampling": "Sampling and the z-plane",
     "pid": "Mass–spring–damper and PID control",
     "state_space": "State space and hidden modes",
@@ -140,6 +141,9 @@ def equation_caption(activity, values):
         shape = {"PI": "K(1 + ωᵢ/s)", "Lead": "K(1 + s/z)/(1 + s/p), z < p",
                  "Lag": "K(s + z)/(s + p), p < z", "Proportional": "K"}[kind]
         return f"C(s) = {shape}; closed-loop T(s) = C(s)P(s)/(1 + C(s)P(s))"
+    if activity == "margin_design":
+        shape = "K(s + z)/(s + p)" if values["experiment"].startswith("Lag") else "K(1 + s/z)/(1 + s/p)"
+        return f"P(s) = 1/(s + 1)³ · C(s) = {shape} · Unity negative feedback"
     if activity == "sampling":
         if values.get("mode") == "Map a continuous pole":
             return "s = −a; z exact = exp(sT); z FE = 1 + sT; z BE = 1/(1 − sT); z trap = (1 + sT/2)/(1 − sT/2)"
@@ -160,6 +164,8 @@ def equation_caption(activity, values):
 
 
 def recording_title(activity, values):
+    if activity == "margin_design":
+        return values["experiment"]
     if activity == "lead_lag":
         return values.get("family", "Lead") + " with P and " + values.get("comparator", "PID")
     return TITLES.get(activity, activity.replace("_", " ").title())

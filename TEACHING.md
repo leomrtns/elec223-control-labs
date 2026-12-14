@@ -41,6 +41,10 @@ For lead, use 30° at 4 rad s⁻¹. The activity gives zero −2.309, pole −6.
 Switch to the three-pole plant and proportional control. Disable automatic gain and set K=6, then K=10. Relate the margin display to the root-locus crossing from lecture 8. Every finite positive-frequency crossover is listed. Check the characteristic roots independently when interpreting margins. Steady-state error is reported only for an asymptotically stable loop.
 
 The uncompensated comparison retains the same scalar gain as the compensated loop. Lead is normalised to unity DC gain before K. Lag is normalised to unity high-frequency gain before K; its DC boost is z/p. These conventions match the worked lecture examples and must be considered when comparing controller magnitudes.
+## Lectures 14–16: design with Bode margins
+Open **Bode margin design** and start at 0° maximum lead. Ask students to locate both margins on the uncompensated loop. Increase the lead to 40° with fixed DC gain, then repeat with fixed crossover. Compare the two changes in phase margin with the phase added by the controller. The fixed-crossover case meets the design targets of 50° phase margin and 6 dB gain margin, while the step error increases because the gain is reduced.
+
+Switch to lag at fixed crossover and increase the DC gain boost from 1 to 4. Read the step error and both margins, then lower the zero and compare the phase at crossover. The [Bode margin design tutorial](docs/tutorials/margin-design.md) includes the three sweeps and the calculations behind the readouts.
 ## Lead, lag and PID on a common physical plant
 Open **Lead, lag and PID** to compare the same 1 m position-reference step on the mass–spring–damper plant. The selected lead or lag controller appears alongside a proportional baseline and an editable PI or filtered PID comparison. The table states the gains, complete characteristic roots and performance measures for each curve. These controllers share the plant and input; their gain normalisations are stated separately so that differences in response can be interpreted.
 

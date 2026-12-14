@@ -18,7 +18,9 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 ACTIVITIES = ("pid", "poles", "root-locus", "bode", "compensation", "sampling", "state-space", "lead-lag", "aliasing")
-MEDIA_EXAMPLES = (*ACTIVITIES, "pid-p", "pid-i", "pid-d", "pid-pi", "pid-id", "pid-pid", "lead-comparison", "lag-comparison")
+TUTORIALS = (*ACTIVITIES, "margin-design")
+MEDIA_EXAMPLES = (*ACTIVITIES, "pid-p", "pid-i", "pid-d", "pid-pi", "pid-id", "pid-pid", "lead-comparison", "lag-comparison",
+                  "margin-design-lead-dc", "margin-design-lead-crossover", "margin-design-lag")
 
 
 def check_links():
@@ -45,7 +47,7 @@ def check_media():
     if (manifest.get("schema_version") != 2 or manifest.get("default_duration_ms") != 8000
             or manifest.get("fps") != 5 or manifest.get("dimensions") != [1280, 720]
             or set(manifest.get("examples", {})) != set(MEDIA_EXAMPLES)):
-        raise ValueError("Media manifest must cover all seventeen tutorial examples and their playback settings.")
+        raise ValueError(f"Media manifest must cover all {len(MEDIA_EXAMPLES)} tutorial examples and their playback settings.")
     for name in MEDIA_EXAMPLES:
         entry = manifest["examples"][name]
         expected_duration = entry.get("duration_ms", manifest["default_duration_ms"])
@@ -73,7 +75,8 @@ def check_media():
                         raise ValueError(f"Missing readable endpoint pauses: {path.name}")
                 else:
                     image.verify()
-    print("Published media: 17 PNGs and 17 GIFs with recorded durations and endpoint pauses passed")
+    count = len(MEDIA_EXAMPLES)
+    print(f"Published media: {count} PNGs and {count} GIFs with recorded durations and endpoint pauses passed")
 
 
 def check_motion():
@@ -127,7 +130,7 @@ def check_motion():
 
 
 def check_python():
-    for name in ACTIVITIES:
+    for name in TUTORIALS:
         page = DOCS / "tutorials" / f"{name}.md"
         text = page.read_text(encoding="utf-8")
         blocks = re.findall(r"(?ms)^```python\s*\n(.*?)^```[ \t]*$", text)

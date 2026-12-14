@@ -1385,6 +1385,117 @@
         "png": 95863,
         "gif": 1520592
       }
+    },
+    "margin-design-lead-dc": {
+      "activity": "margin_design",
+      "initial": {
+        "experiment": "Lead with fixed DC gain",
+        "phi": 0.0,
+        "centre": 1.4142135623730951
+      },
+      "final": {
+        "experiment": "Lead with fixed DC gain",
+        "phi": 40.0,
+        "centre": 1.4142135623730951
+      },
+      "still": {
+        "experiment": "Lead with fixed DC gain",
+        "phi": 40.0,
+        "centre": 1.4142135623730951
+      },
+      "static_caption": "Lectures 14–16 · Maximum lead 40° at √2 rad/s · DC gain held at 3√3",
+      "axis_limits": {
+        "gif": {},
+        "still": {}
+      },
+      "axis_rationale": "A fixed logarithmic frequency range retains the loop curves and both crossovers as the gain crossover rises from approximately 1.41 to 2.24 rad/s and the phase crossover rises from approximately 1.73 to 2.92 rad/s.",
+      "duration_ms": 8000,
+      "fps": 5,
+      "endpoint_hold_seconds": 0.8,
+      "pause_at": [],
+      "pause_seconds": 0.8,
+      "filenames": {
+        "png": "margin-design-lead-dc.png",
+        "gif": "margin-design-lead-dc.gif"
+      },
+      "bytes": {
+        "png": 87553,
+        "gif": 1284908
+      }
+    },
+    "margin-design-lead-crossover": {
+      "activity": "margin_design",
+      "initial": {
+        "experiment": "Lead at fixed crossover",
+        "phi": 0.0,
+        "centre": 1.4142135623730951
+      },
+      "final": {
+        "experiment": "Lead at fixed crossover",
+        "phi": 40.0,
+        "centre": 1.4142135623730951
+      },
+      "still": {
+        "experiment": "Lead at fixed crossover",
+        "phi": 40.0,
+        "centre": 1.4142135623730951
+      },
+      "static_caption": "Lectures 14–16 · Maximum lead 40° at √2 rad/s · Gain crossover held at √2 rad/s",
+      "axis_limits": {
+        "gif": {},
+        "still": {}
+      },
+      "axis_rationale": "The same Bode axes retain the fall in low-frequency gain as the scalar gain is reduced. The gain crossover remains at √2 rad/s and the phase crossover moves within the plotted range.",
+      "duration_ms": 8000,
+      "fps": 5,
+      "endpoint_hold_seconds": 0.8,
+      "pause_at": [],
+      "pause_seconds": 0.8,
+      "filenames": {
+        "png": "margin-design-lead-crossover.png",
+        "gif": "margin-design-lead-crossover.gif"
+      },
+      "bytes": {
+        "png": 88428,
+        "gif": 1297306
+      }
+    },
+    "margin-design-lag": {
+      "activity": "margin_design",
+      "initial": {
+        "experiment": "Lag at fixed crossover",
+        "ratio": 1.0,
+        "zero": 0.15
+      },
+      "final": {
+        "experiment": "Lag at fixed crossover",
+        "ratio": 4.0,
+        "zero": 0.15
+      },
+      "still": {
+        "experiment": "Lag at fixed crossover",
+        "ratio": 4.0,
+        "zero": 0.15
+      },
+      "static_caption": "Lectures 14–16 · Lag zero corner 0.15 rad/s · z/p = 4 · Gain crossover held at √2 rad/s",
+      "axis_limits": {
+        "gif": {},
+        "still": {}
+      },
+      "axis_rationale": "The same Bode axes show the low-frequency gain boost and the phase lag below crossover. The phase crossover stays visible as it shifts from approximately 1.73 to 1.64 rad/s.",
+      "duration_ms": 8000,
+      "fps": 5,
+      "endpoint_hold_seconds": 0.8,
+      "pause_at": [],
+      "pause_seconds": 0.8,
+      "filenames": {
+        "png": "margin-design-lag.png",
+        "gif": "margin-design-lag.gif"
+      },
+      "bytes": {
+        "png": 85158,
+        "gif": 1235696
+      }
     }
   }
 }

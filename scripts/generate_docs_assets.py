@@ -40,7 +40,7 @@ from PIL import Image  # noqa: E402
 
 from control_labs.pid import pid_scene  # noqa: E402
 from control_labs.recording import (  # noqa: E402
-    TITLES, equation_caption, make_gif, parameter_caption,
+    TITLES, equation_caption, make_gif, parameter_caption, recording_title,
 )
 from control_labs.recording_raster import render_frame  # noqa: E402
 from control_labs.recording_scenes import scene_figures  # noqa: E402
@@ -79,13 +79,19 @@ def _analogue_digital_renderer(parameters):
     return analogue_digital_scene(parameters)
 
 
+def _margin_design_renderer(parameters):
+    from control_labs.margin_design import margin_design_scene
+    return margin_design_scene(parameters)
+
+
 def _example(activity, initial, final_changes, still_changes, still_caption, *,
              axis_limits=None, still_axis_limits=None, axis_rationale="",
              duration_seconds=GIF_SECONDS, pause_at=(), pause_seconds=ENDPOINT_HOLD_SECONDS):
     """Keep one complete parameter schema at both GIF endpoints."""
     renderer = {"pid": pid_scene, "state_space": state_space_scene,
                 "lead_lag": _lead_lag_renderer,
-                "analogue_digital": _analogue_digital_renderer}.get(activity)
+                "analogue_digital": _analogue_digital_renderer,
+                "margin_design": _margin_design_renderer}.get(activity)
     if renderer is None:
         renderer = lambda values: scene_figures(activity, values)
     return Example(activity, initial, dict(initial, **final_changes),
@@ -147,6 +153,30 @@ def examples():
                            "the PI low-frequency boost and the −180° margin reference. The Lead sweep "
                            "and same-gain baseline have worst 2% settling≈1.894 s, so a 3 s response "
                            "window is sufficient. The separate PI still uses 30 s to show its slow tail."),
+        "margin-design-lead-dc": _example(
+            "margin_design",
+            dict(experiment="Lead with fixed DC gain", phi=0., centre=math.sqrt(2)),
+            dict(phi=40.), dict(phi=40.),
+            "Lectures 14–16 · Maximum lead 40° at √2 rad/s · DC gain held at 3√3",
+            axis_rationale="A fixed logarithmic frequency range retains the loop curves and both crossovers "
+                           "as the gain crossover rises from approximately 1.41 to 2.24 rad/s and the "
+                           "phase crossover rises from approximately 1.73 to 2.92 rad/s."),
+        "margin-design-lead-crossover": _example(
+            "margin_design",
+            dict(experiment="Lead at fixed crossover", phi=0., centre=math.sqrt(2)),
+            dict(phi=40.), dict(phi=40.),
+            "Lectures 14–16 · Maximum lead 40° at √2 rad/s · Gain crossover held at √2 rad/s",
+            axis_rationale="The same Bode axes retain the fall in low-frequency gain as the scalar gain "
+                           "is reduced. The gain crossover remains at √2 rad/s and the phase crossover "
+                           "moves within the plotted range."),
+        "margin-design-lag": _example(
+            "margin_design",
+            dict(experiment="Lag at fixed crossover", ratio=1., zero=.15),
+            dict(ratio=4.), dict(ratio=4.),
+            "Lectures 14–16 · Lag zero corner 0.15 rad/s · z/p = 4 · Gain crossover held at √2 rad/s",
+            axis_rationale="The same Bode axes show the low-frequency gain boost and the phase lag below "
+                           "crossover. The phase crossover stays visible as it shifts from approximately "
+                           "1.73 to 1.64 rad/s."),
         "sampling": _example(
             "sampling",
             dict(mode="Map a continuous pole", a=1., interval=.5),
@@ -337,9 +367,11 @@ def _verify_gif(path, example=None):
 
 def generate(example, name, destination, stills_only=False):
     destination.mkdir(parents=True, exist_ok=True)
-    activity_title = (f"{example.initial['family']} with P and filtered PID"
-                      if name in ("lead-comparison", "lag-comparison")
-                      else TITLES[example.activity])
+    activity_title = TITLES[example.activity]
+    if name in ("lead-comparison", "lag-comparison"):
+        activity_title = f"{example.initial['family']} with P and filtered PID"
+    if example.activity == "margin_design":
+        activity_title = recording_title(example.activity, example.initial)
     title = activity_title + "\n" + equation_caption(example.activity, example.still)
     still_path = destination / f"{name}.png"
     render_frame(_figures(example, example.still, still=True), title=title,
